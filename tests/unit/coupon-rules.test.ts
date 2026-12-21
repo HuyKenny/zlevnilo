@@ -96,3 +96,20 @@ describe('classifyPage', () => {
     expect(classifyPage(u, 503, u)).toBe('unknown');
   });
 });
+
+import { cleanProductUrl, directLink, trackedLink } from '../../src/lib/url.ts';
+import { shopBySlug } from '../../src/data/catalog.ts';
+describe('Alza own affiliate link', () => {
+  const alza = shopBySlug('alza')!;
+  const feed = 'https://www.alza.cz//brit-premium-d5619140.htm?idp=2729&banner_id=22435';
+  it('cleans the feed URL and adds our parameters', () => {
+    expect(cleanProductUrl(alza, feed)).toBe('https://www.alza.cz/brit-premium-d5619140.htm');
+    expect(directLink(alza, feed)).toBe('https://www.alza.cz/brit-premium-d5619140.htm?idp=9648&banner_id=145760');
+  });
+  it('/go/ accepts only our parameters on the shop host', () => {
+    const page = 'https://www.alza.cz/brit-premium-d5619140.htm';
+    expect(trackedLink(directLink(alza, feed), page)).not.toBeNull();
+    expect(trackedLink(feed.replace('//brit', '/brit'), page)).toBeNull(); // someone else's idp
+    expect(trackedLink('https://evil.example/?idp=9648&banner_id=145760', page)).toBeNull();
+  });
+});

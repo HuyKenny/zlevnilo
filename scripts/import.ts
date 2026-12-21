@@ -43,7 +43,7 @@ if (CJ)
   for (const s of SHOPS.filter((x) => x.cj))
     feeds.push({ shop: s.slug, type: 'prepared', url: `data/feeds/cj/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
 if (EHUB)
-  for (const s of SHOPS.filter((x) => x.ehub))
+  for (const s of SHOPS.filter((x) => x.ehub || x.linkParams))
     feeds.push({ shop: s.slug, type: 'prepared', url: `data/feeds/ehub/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
 const snapFile = path.join(ROOT, 'data/snapshot', SAMPLE ? 'sample.json.gz' : PREPARED && !feedsFile && !inline ? 'prepared.json.gz' : 'feeds.json.gz');
 // the CJ-only runs before 21. 12. 2026 kept their snapshot in cj.json.gz

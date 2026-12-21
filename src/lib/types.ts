@@ -80,6 +80,11 @@ export interface Shop {
   staleFeed?: boolean;
   /** Erotic shop: its deals live only in the hidden 18+ category (age check, noindex, never in other listings). */
   adult?: boolean;
+  /**
+   * The shop's own affiliate program: our public parameters added to the product URL (Alza: idp + banner_id).
+   * Product feeds of such a shop are fetched like eHub feeds (FEEDS_JSON); same-named parameters in the feed are replaced.
+   */
+  linkParams?: Record<string, string>;
 }
 
 export interface Category {

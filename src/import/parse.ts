@@ -128,7 +128,7 @@ export function googleItem(it: Item, shop: string, now = new Date()): Offer | nu
     listPrice: saleActive && regular != null && price < regular ? regular : null,
     shipping: shipPrices.length ? Math.min(...shipPrices) : null,
     inStock: /^in[ _]stock$/i.test(gv(it, 'availability')),
-    isNew: !gv(it, 'condition') || gv(it, 'condition') === 'new',
+    isNew: !gv(it, 'condition') || gv(it, 'condition').toLowerCase() === 'new', // Alza writes "New"
     brand: gv(it, 'brand') || null,
     image: https(gv(it, 'image_link')),
     description: cleanDescription(it['g:description'] ?? it.description),

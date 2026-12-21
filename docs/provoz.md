@@ -112,6 +112,11 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - Spouštěč: 21. 12. vedlo 10 ze 16 akcí 4kids na zrušené LEGO sety.
 - Titulka „Oblíbené“ = (teplota + velikost úspory) / (stáří ve dnech + 1)^1,5; úspora = procenta × √(ušetřené Kč) / 50, srovnání mezi obchody váha 1, pokles 0,8, přeškrtnutá cena 0,6 (`dealScore` v `src/lib/ranking.ts`).
 
+## Alza vlastním affiliate programem (od 21. 12. 2026)
+- 18 kategoriových feedů `affiliate.alza.cz/feed.xml?id=…` (Google RSS) v `credentials/.zlevnilo-feeds.json` se `shop: alza` → secret `FEEDS_JSON`; stahuje `fetch-feeds.ts` jako eHub (~1,3 GB, 930 tis. položek, 442 tis. použitelných, ~3 min).
+- Odkaz: čistá URL produktu + `idp=9648&banner_id=145760` (`linkParams` v katalogu, `directLink` / `cleanProductUrl` v `src/lib/url.ts`); feedové `idp=2729&banner_id=22435` a dvojité lomítko se odstraní. `/go/` pustí jen URL Alzy s přesně našimi parametry.
+- Oprava parseru: `condition` „New“ s velkým písmenem dřív znamenalo „použité“ a celý feed vypadl.
+
 ## Erotika 18+ (od 21. 12. 2026, Kenny)
 - Obchody s `adult: true` (eHub: Willi, DeepLove, Sexíček, EroticCity, Intimidea) → kategorie `erotika` (`hidden`). `DEALS` je nikdy neobsahuje, takže titulka, výpisy, hledání, hlídání, e-maily, kupóny i sitemapa je nevidí; jen `/kategorie/erotika/`, stránky těch obchodů a detaily akcí (`ADULT_DEALS`).
 - Tyto stránky: potvrzení věku (localStorage `zl:18`, fotky rozmazané do potvrzení), `noindex, nofollow`, bez canonical. Odkaz jen v patičce „Pro dospělé (18+)“ (rel=nofollow), když je aspoň jedna živá akce.

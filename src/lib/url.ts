@@ -57,6 +57,31 @@ export function safeNext(next: unknown): string {
  * A network-tracked link (CJ clickUrl) is used for /go/ only when it starts at a CJ click host with our website id
  * and its destination is the same tracked shop as the deal itself. Otherwise null (the plain shop URL is used).
  */
+/** Product URL without the shop program's own link parameters (and the doubled slash Alza feeds put after the host). */
+export function cleanProductUrl(shop: Pick<Shop, 'linkParams'>, url: string): string {
+  if (!shop.linkParams) return url;
+  try {
+    const u = new URL(url);
+    for (const k of Object.keys(shop.linkParams)) u.searchParams.delete(k);
+    u.pathname = u.pathname.replace(/\/{2,}/g, '/');
+    return u.href;
+  } catch {
+    return url;
+  }
+}
+
+/** Direct affiliate link of a shop with its own program: the clean product URL plus our public parameters. */
+export function directLink(shop: Pick<Shop, 'linkParams'>, url: string): string | null {
+  if (!shop.linkParams) return null;
+  try {
+    const u = new URL(cleanProductUrl(shop, url));
+    for (const [k, v] of Object.entries(shop.linkParams)) u.searchParams.set(k, v);
+    return u.href;
+  } catch {
+    return null;
+  }
+}
+
 export function trackedLink(goUrl: string | null | undefined, dealUrl: string): string | null {
   if (!goUrl) return null;
   let u: URL;
@@ -76,5 +101,8 @@ export function trackedLink(goUrl: string | null | undefined, dealUrl: string): 
   // eHub: our publisher id and exactly the campaign of the deal's shop
   else if (u.hostname === 'ehub.cz' && u.pathname === '/system/scripts/click.php' && u.searchParams.get('a_aid') === EHUB_AID && !!shop.ehub && u.searchParams.get('a_bid') === shop.ehub)
     dest = u.searchParams.get('desturl');
+  // the shop's own program: a page of the shop itself carrying exactly our parameters
+  else if (shop.linkParams && shop.hosts.includes(u.hostname) && Object.entries(shop.linkParams).every(([k, v]) => u.searchParams.get(k) === v))
+    dest = goUrl;
   return dest && shop && shopForUrl(dest)?.slug === shop.slug ? goUrl : null;
 }

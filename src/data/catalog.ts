@@ -6,7 +6,8 @@ const EHUB_EXISTING = EHUB.existing as Record<string, string>;
 
 // Shops we track. `hosts` = the only redirect targets /go/ may send a visitor to.
 export const SHOPS: Shop[] = ([
-  { slug: 'alza', name: 'Alza.cz', domain: 'alza.cz', hosts: ['www.alza.cz', 'alza.cz'] },
+  // Alza's own affiliate program (Kenny 21. 12. 2026): 18 category feeds from affiliate.alza.cz, links with idp + banner_id
+  { slug: 'alza', name: 'Alza.cz', domain: 'alza.cz', hosts: ['www.alza.cz', 'alza.cz'], defaultCategory: 'elektronika', linkParams: { idp: '9648', banner_id: '145760' } },
   { slug: 'smarty', name: 'Smarty.cz', domain: 'smarty.cz', hosts: ['www.smarty.cz'] },
   { slug: 'bscom', name: 'BScom', domain: 'bscom.cz', hosts: ['www.bscom.cz'] },
   { slug: 'legenio', name: 'Legenio', domain: 'legenio.cz', hosts: ['www.legenio.cz'] },

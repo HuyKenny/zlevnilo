@@ -16,7 +16,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { EHUB_AID, SHOPS } from '../src/data/catalog.ts';
 import { THRESHOLDS } from '../src/import/evaluate.ts';
 import { effectivePrice, googleItem, heurekaItem, type Item, type Offer } from '../src/import/parse.ts';
-import { isPublicHost } from '../src/lib/url.ts';
+import { cleanProductUrl, directLink, isPublicHost } from '../src/lib/url.ts';
 import type { Shop } from '../src/lib/types.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -215,7 +215,7 @@ async function main() {
   const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
   const jobs = feeds
     .filter((f) => f.shop && (!only.length || only.includes(f.shop)))
-    .map((f) => ({ url: f.url, shop: SHOPS.find((s) => s.slug === f.shop && s.ehub) }))
+    .map((f) => ({ url: f.url, shop: SHOPS.find((s) => s.slug === f.shop && (s.ehub || s.linkParams)) }))
     .filter((j): j is { url: string; shop: Shop } => !!j.shop);
   fs.mkdirSync(OUT, { recursive: true });
   const reportFile = path.join(OUT, 'fetch-report.json');
@@ -241,7 +241,7 @@ async function main() {
         await streamFeed(u, (it, fmt) => {
           const o: Offer | null = fmt === 'google' ? googleItem(it, shop.slug, now) : heurekaItem(it, shop.slug);
           if (!o) { st.czkMiss++; return; }
-          o.url = unwrapTracked(o.url);
+          o.url = cleanProductUrl(shop, unwrapTracked(o.url));
           // product pages must be on the shop's own allow-listed hosts (no redirects through feed content)
           if (!shop.hosts.includes(hostOf(o.url))) { st.hostMiss++; return; }
           if (seen.has(o.offerId)) return;
@@ -249,7 +249,7 @@ async function main() {
           // only what can ever become a deal is stored (the importer drops the rest anyway): ~6 M → ~3 M lines
           if (!o.inStock || !o.isNew || effectivePrice(o) < THRESHOLDS.minPrice) { st.skipped++; return; }
           st.offers++;
-          gz.write(JSON.stringify({ ...o, go: ehubLink(shop, o.url) }) + '\n');
+          gz.write(JSON.stringify({ ...o, go: ehubLink(shop, o.url) ?? directLink(shop, o.url) }) + '\n');
         }, st);
       } catch (e) {
         // a cut stream (size cap, dropped connection) still leaves complete items behind: keep them, report the cut
