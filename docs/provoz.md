@@ -65,7 +65,7 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
 - E-maily zatím nejsou: `MAIL_MODE=off` → přihlášení vrací poctivou hlášku „spouštíme v nejbližších dnech“, nic se neukládá ani neposílá.
   Hlasování, komentáře a hlídání proto zatím nejdou (čeká na odesílatele pošty).
 - Obnova dat: `scripts/deploy-prod.sh` (import → D1 → export → build → deploy), `--fetch` stáhne i CJ (~45 min), `--quick` = jen rebuild.
-  **Automatický denní běh zatím není nastavený.**
+  Každou noc ve 23:05 SEČ to dělá GitHub Actions (`.github/workflows/refresh.yml`, veřejné repo = minuty zdarma); ruční běh Actions → refresh → `quick` (jen rebuild) / `import` / `full`.
 
 ## Rozhodnutí před nasazením (čeká na Kennyho)
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
