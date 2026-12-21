@@ -65,6 +65,7 @@ export const CATEGORIES: Category[] = [
   { slug: 'knihy', name: 'Knihy a papírnictví', icon: 'book-open' },
   { slug: 'auto-moto', name: 'Auto-moto', icon: 'car' },
   { slug: 'sluzby', name: 'Služby a předplatné', icon: 'ticket' },
+  { slug: 'erotika', name: 'Erotika', icon: 'eye-off', hidden: true }, // 18+ only, see ADULT_CATEGORY in src/lib/deals.ts
 ];
 
 export const BRANDS: Brand[] = [

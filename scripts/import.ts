@@ -13,7 +13,7 @@ import { BRANDS, SHOPS, shopBySlug } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
-import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, variantKey, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { ADULT_SHOPS, capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, variantKey, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { bestDescription } from '../src/import/describe.ts';
 import type { Coupon } from './fetch-coupons.ts';
 import { bestCode, pageKey, parseCouponRule, type CouponRule } from '../src/import/coupon-rules.ts';
@@ -161,7 +161,11 @@ const goodAll = representatives(allCands, live);
 const CODE_LANE = Number(opt('--code-lane') ?? 12);
 // colour variants named only by a trailing word ("JBL Charge 6 Red" / "… White") count once in the code lane
 const model = (o: Offer) => `${o.shop}|${variantKey(o.title).split(' ').slice(0, -1).join(' ')}`;
-function selectCands(good: Candidate[]): Candidate[] {
+const ADULT_LANE = Number(opt('--adult-lane') ?? 24);
+function selectCands(all: Candidate[]): Candidate[] {
+  // erotic shops (hidden 18+ category) never take front-page slots: own lane, same thresholds and per-shop limit
+  const adult = capCandidates(all.filter((c) => ADULT_SHOPS.has(c.offer.shop)), PER_SHOP, ADULT_LANE, live);
+  const good = all.filter((c) => !ADULT_SHOPS.has(c.offer.shop));
   const capped = capCandidates(good, PER_SHOP, MAX, live);
   // Products that qualify only thanks to a shop's coupon code rank low (small items, the code's own percent), so they get
   // a small lane of their own on top of the cap: same thresholds, same per-shop limit.
@@ -178,7 +182,7 @@ function selectCands(good: Candidate[]): Candidate[] {
     perShopUsed.set(c.offer.shop, n + 1);
     codeLane.push(c);
   }
-  return [...capped, ...codeLane];
+  return [...capped, ...codeLane, ...adult];
 }
 
 // Product pages: feeds keep products the shop no longer sells. Check what would be imported plus the live deals, drop the
@@ -268,7 +272,7 @@ const CAT_RULES: [RegExp, string][] = [
   [/krmivo|granule|pro ps[ay]|pro kočk|chovatel/iu, 'zvirata'],
   [/hračk/iu, 'hracky'],
 ];
-const categoryFor = (o: Offer, f?: FeedConf) => CAT_RULES.find(([re]) => re.test(`${o.category ?? ''} ${o.title}`))?.[1] ?? f?.defaultCategory ?? 'elektronika';
+const categoryFor = (o: Offer, f?: FeedConf) => ADULT_SHOPS.has(o.shop) ? 'erotika' : CAT_RULES.find(([re]) => re.test(`${o.category ?? ''} ${o.title}`))?.[1] ?? f?.defaultCategory ?? 'elektronika';
 const brandFor = (o: Offer) => BRANDS.find((b) => b.slug === slugify(o.brand ?? '') || new RegExp(`^${b.name}\\b`, 'i').test(o.title))?.slug ?? null;
 // feed titles sometimes end with an empty attribute ("…, velikost", "…, barva")
 const cleanTitle = (t: string) =>
@@ -417,7 +421,8 @@ if (APPLY) {
   const deals = d1json(`SELECT id, slug, title, category, price, comp_price, shipping, comp_same_delivery FROM deals WHERE source_key IN (${keys})`) as { id: number; slug: string; title: string; category: string; price: number | null; comp_price: number | null }[];
   const alerts = d1json('SELECT a.id, a.user_id, a.query, a.category, a.max_price, a.min_discount, a.email, u.email AS addr FROM alerts a JOIN users u ON u.id = a.user_id WHERE a.active = 1 AND u.banned = 0') as (AlertCond & { id: number; user_id: number; email: number; addr: string })[];
   const notif: string[] = [];
-  for (const d of deals) for (const a of alerts) if (alertMatches(a, d)) {
+  // alerts never announce erotic goods (hidden 18+ category)
+  for (const d of deals) for (const a of alerts) if (d.category !== 'erotika' && alertMatches(a, d)) {
     notif.push(`INSERT OR IGNORE INTO notifications (user_id, alert_id, deal_id, created_at) VALUES (${a.user_id}, ${a.id}, ${d.id}, ${q(nowIso)});`);
     // e-mail only for a NEW notification (changes() = 1)
     // queued for /api/cron/outbox, which sends one digest per recipient once a mail provider is configured

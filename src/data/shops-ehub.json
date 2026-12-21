@@ -731,6 +731,17 @@
    "defaultCategory": "potraviny"
   },
   {
+   "slug": "deeplove",
+   "name": "DeepLove.cz",
+   "domain": "deeplove.cz",
+   "hosts": [
+    "www.deeplove.cz"
+   ],
+   "ehub": "a815cacb",
+   "defaultCategory": "erotika",
+   "adult": true
+  },
+  {
    "slug": "detskeboty",
    "name": "Dětskéboty.cz",
    "domain": "detskeboty.cz",
@@ -939,6 +950,17 @@
    ],
    "ehub": "17b5f59d",
    "defaultCategory": "moda"
+  },
+  {
+   "slug": "eroticcity",
+   "name": "EroticCity.cz",
+   "domain": "eroticcity.cz",
+   "hosts": [
+    "www.eroticcity.cz"
+   ],
+   "ehub": "fe04fe84",
+   "defaultCategory": "erotika",
+   "adult": true
   },
   {
    "slug": "evolveo",
@@ -1299,6 +1321,17 @@
    ],
    "ehub": "0d66ac56",
    "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "intimidea",
+   "name": "Intimidea.cz",
+   "domain": "intimidea.cz",
+   "hosts": [
+    "www.intimidea.cz"
+   ],
+   "ehub": "1fbe41f3",
+   "defaultCategory": "erotika",
+   "adult": true
   },
   {
    "slug": "iphonemarket",
@@ -2481,6 +2514,17 @@
    "defaultCategory": "elektronika"
   },
   {
+   "slug": "sexicekshop",
+   "name": "SexíčekShop.cz",
+   "domain": "sexicekshop.cz",
+   "hosts": [
+    "www.sexicekshop.cz"
+   ],
+   "ehub": "253967b7",
+   "defaultCategory": "erotika",
+   "adult": true
+  },
+  {
    "slug": "shopcom",
    "name": "Shopcom.cz",
    "domain": "shopcom.cz",
@@ -3029,6 +3073,17 @@
    ],
    "ehub": "36a77eb5",
    "defaultCategory": "knihy"
+  },
+  {
+   "slug": "willi",
+   "name": "Willi.cz",
+   "domain": "willi.cz",
+   "hosts": [
+    "www.willi.cz"
+   ],
+   "ehub": "5fedde9e",
+   "defaultCategory": "erotika",
+   "adult": true
   },
   {
    "slug": "wood-style",

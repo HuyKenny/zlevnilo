@@ -1,5 +1,5 @@
 import { BRANDS, CATEGORIES, SHOPS } from '@/data/catalog';
-import { BUILD_NOW, DEALS, USING_SAMPLE, isNetworkCoupon } from './deals';
+import { ADULT_CATEGORY, ADULT_DEALS, BUILD_NOW, DEALS, USING_SAMPLE, isAdultShop, isNetworkCoupon } from './deals';
 import { isLive, sortDeals } from './ranking';
 import type { Deal } from './types';
 
@@ -10,6 +10,9 @@ export const MIN_LIVE_FOR_INDEX = 2;
 
 const inCat = (d: Deal, slug: string) => d.category === slug || CATEGORIES.find((c) => c.slug === d.category)?.parent === slug;
 
+/** The 18+ category and erotic shops' pages: their own deal list, age check, never indexed. */
+export const facetAdult = (type: FacetType, slug = '') => (type === 'kategorie' && slug === ADULT_CATEGORY) || (type === 'obchod' && isAdultShop(slug));
+
 export function facetDeals(type: FacetType, slug = ''): Deal[] {
   const match: Record<FacetType, (d: Deal) => boolean> = {
     kategorie: (d) => inCat(d, slug) && !isNetworkCoupon(d),
@@ -18,13 +21,13 @@ export function facetDeals(type: FacetType, slug = ''): Deal[] {
     kupony: (d) => d.kind === 'coupon',
     zdarma: (d) => d.kind === 'freebie' || d.price === 0,
   };
-  const all = sortDeals(DEALS.filter(match[type]), 'vse', BUILD_NOW);
+  const all = sortDeals((facetAdult(type, slug) ? ADULT_DEALS : DEALS).filter(match[type]), 'vse', BUILD_NOW);
   // live deals first (newest), ended ones after them so the page still answers "was there a deal?"
   return [...all.filter((d) => isLive(d, BUILD_NOW)), ...all.filter((d) => !isLive(d, BUILD_NOW))];
 }
 
 export function facetIndexable(type: FacetType, slug = ''): boolean {
-  if (USING_SAMPLE) return false;
+  if (USING_SAMPLE || facetAdult(type, slug)) return false;
   return facetDeals(type, slug).filter((d) => isLive(d, BUILD_NOW)).length >= MIN_LIVE_FOR_INDEX;
 }
 

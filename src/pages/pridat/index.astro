@@ -11,6 +11,6 @@ import { CATEGORIES, SHOPS } from '@/data/catalog';
 </SimplePage>
 ) : (
 <SimplePage title="Přidat akci" description="Sdílejte akci, kterou jste našli." h1="Přidat akci" noindex lead="Vložte odkaz a zkontrolujeme, jestli tu akce už není. Před zveřejněním ji projde moderátor.">
-  <Submit client:only="preact" categories={CATEGORIES} shops={SHOPS.map((s) => s.name)} />
+  <Submit client:only="preact" categories={CATEGORIES.filter((c) => !c.hidden)} shops={SHOPS.filter((s) => !s.adult).map((s) => s.name)} />
 </SimplePage>
 )}

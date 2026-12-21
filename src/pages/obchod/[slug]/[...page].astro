@@ -1,6 +1,6 @@
 ---
 import ListingPage from '@/components/ListingPage.astro';
-import { facetDeals, facetIndexable, facetMeta, facetSlugs } from '@/lib/facets';
+import { facetAdult, facetDeals, facetIndexable, facetMeta, facetSlugs } from '@/lib/facets';
 import { paginate, pageParams } from '@/lib/listing';
 import CouponCard from '@/components/CouponCard.astro';
 import CouponDialog from '@/components/CouponDialog.astro';
@@ -19,7 +19,7 @@ const { items, page, pages } = paginate(facetDeals('obchod', slug), Number(Astro
 <ListingPage title={m.title} description={m.description} h1={m.h1} lead={m.lead} deals={items} page={page} pages={pages}
   base={`/obchod/${slug}/`} listTitle={`Akce: ${m.name}`} listLead="Platné akce od nejnovějších, skončené na konci." crumbs={m.crumbs}
   active={null} filterPreset={{ obchod: slug }}
-  noindex={!facetIndexable('obchod', slug)} emptyText={coupons.length ? `Zlevněné zboží z ${m.name} teď nemáme, ale platí kódy výše.` : `V ${m.name} teď nemáme žádnou akci. Nastavte si hlídání a dáme vědět.`}>
+  noindex={!facetIndexable('obchod', slug)} adult={facetAdult('obchod', slug)} emptyText={coupons.length ? `Zlevněné zboží z ${m.name} teď nemáme, ale platí kódy výše.` : `V ${m.name} teď nemáme žádnou akci. Nastavte si hlídání a dáme vědět.`}>
   {coupons.length > 0 && page === 1 && (
     <section slot="top" class="shop-coupons" aria-labelledby="h-sc">
       <div class="sec-row"><h2 id="h-sc" class="sec-h">Slevové kódy {m.name}</h2><a href={`/kupony/${slug}/`}>Všech {coupons.length} kódů a akcí</a></div>

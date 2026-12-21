@@ -110,6 +110,12 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - Spouštěč: 21. 12. vedlo 10 ze 16 akcí 4kids na zrušené LEGO sety.
 - Titulka „Oblíbené“ = (teplota + velikost úspory) / (stáří ve dnech + 1)^1,5; úspora = procenta × √(ušetřené Kč) / 50, srovnání mezi obchody váha 1, pokles 0,8, přeškrtnutá cena 0,6 (`dealScore` v `src/lib/ranking.ts`).
 
+## Erotika 18+ (od 21. 12. 2026, Kenny)
+- Obchody s `adult: true` (eHub: Willi, DeepLove, Sexíček, EroticCity, Intimidea) → kategorie `erotika` (`hidden`). `DEALS` je nikdy neobsahuje, takže titulka, výpisy, hledání, hlídání, e-maily, kupóny i sitemapa je nevidí; jen `/kategorie/erotika/`, stránky těch obchodů a detaily akcí (`ADULT_DEALS`).
+- Tyto stránky: potvrzení věku (localStorage `zl:18`, fotky rozmazané do potvrzení), `noindex, nofollow`, bez canonical. Odkaz jen v patičce „Pro dospělé (18+)“ (rel=nofollow), když je aspoň jedna živá akce.
+- Import: vlastní kvóta 24 akcí (`--adult-lane`) mimo limit 160; filtr erotických názvů platí dál pro všechny ostatní obchody.
+- E-cigarety a tabák ne: reklama na ně na internetu je zakázaná (zákon č. 40/1995 Sb., § 3 odst. 3).
+
 ## Rozhodnutí před nasazením (čeká na Kennyho)
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
    Varianta B: uvolnit jeden nepoužívaný Worker. Kód funguje v obou (Worker je jen `fetch` handler).

@@ -7,7 +7,7 @@ import VoteBox from '@/components/VoteBox.astro';
 import Avatar from '@/components/Avatar.astro';
 import DealCard from '@/components/DealCard.astro';
 import Comments from '@/client/Comments.tsx';
-import { DEALS, FEED, COMMENTS, dealPath, imageSrc, BUILD_NOW, USING_SAMPLE } from '@/lib/deals';
+import { ALL_DEALS, ADULT_DEALS, FEED, COMMENTS, dealPath, imageSrc, BUILD_NOW, USING_SAMPLE, isAdult } from '@/lib/deals';
 import { dealIndexable } from '@/lib/seo';
 import { priceView } from '@/lib/price-view';
 import { typo, formatDateTime, formatCzk } from '@/lib/format';
@@ -16,7 +16,7 @@ import { shopBySlug, categoryBySlug, brandBySlug } from '@/data/catalog';
 import type { Deal } from '@/lib/types';
 
 export function getStaticPaths() {
-  return DEALS.map((d) => ({ params: { slug: `${d.slug}-${d.id}` }, props: { deal: d } }));
+  return ALL_DEALS.map((d) => ({ params: { slug: `${d.slug}-${d.id}` }, props: { deal: d } }));
 }
 const { deal: d } = Astro.props as { deal: Deal };
 const pv = priceView(d, BUILD_NOW);
@@ -28,7 +28,8 @@ const brand = d.brand ? brandBySlug(d.brand) : null;
 const img = imageSrc(d.image, 400);
 const comments = COMMENTS.filter((c) => c.dealId === d.id);
 // related: live deals from the same category, then the same brand, then the parent category
-const related = FEED.filter((x) => x.id !== d.id && isLive(x, BUILD_NOW))
+const adult = isAdult(d);
+const related = (adult ? ADULT_DEALS : FEED).filter((x) => x.id !== d.id && isLive(x, BUILD_NOW))
   .map((x) => ({ x, s: (x.category === d.category ? 3 : 0) + (d.brand && x.brand === d.brand ? 2 : 0) + (parent && categoryBySlug(x.category)?.parent === parent.slug ? 1 : 0) }))
   .filter((r) => r.s > 0)
   .sort((a, b) => b.s - a.s || b.x.temperature - a.x.temperature)
@@ -57,7 +58,7 @@ if (d.price !== null && d.price > 0 && d.kind !== 'coupon' && !USING_SAMPLE) {
 const noindex = !dealIndexable(d);
 const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v ${shop.name}` : ''}. ${pv.note ?? d.summary}`.slice(0, 158);
 ---
-<Base title={d.title} description={description} canonical={dealPath(d)} noindex={noindex} jsonLd={ld} ogImage={img ?? undefined}>
+<Base title={d.title} description={description} canonical={adult ? null : dealPath(d)} noindex={noindex || adult} adult={adult} jsonLd={ld} ogImage={img ?? undefined}>
   <Crumbs items={crumbs} />
   <div class="detail-wrap">
     <div class="page">

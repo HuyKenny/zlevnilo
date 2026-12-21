@@ -5,7 +5,9 @@ import Icon from '@/components/Icon.astro';
 import { guestMode } from '@/lib/features';
 import { availableCategories, hasFree, hasDiscussion, hasCoupons, couponShops } from '@/lib/navigation';
 import { listingTabs, sortMeta } from '@/lib/listing';
-import { USING_SAMPLE } from '@/lib/deals';
+import { USING_SAMPLE, ADULT_DEALS, BUILD_NOW } from '@/lib/deals';
+import { isLive } from '@/lib/ranking';
+const hasAdult = ADULT_DEALS.some((d) => isLive(d, BUILD_NOW));
 
 interface Props {
   title: string;
@@ -18,24 +20,27 @@ interface Props {
   active?: 'kategorie' | 'kupony' | 'zdarma' | 'akce' | 'diskuze' | 'komunita' | null;
   prev?: string | null;
   next?: string | null;
+  /** Erotic goods: age check first (photos blurred until confirmed), never indexed. */
+  adult?: boolean;
 }
-const { title, description, canonical, noindex: noindexProp = false, ogImage = '/brand/og.png', jsonLd, active = null, prev, next } = Astro.props;
+const { title, description, canonical, noindex: noindexProp = false, ogImage = '/brand/og.png', jsonLd, active = null, prev, next, adult = false } = Astro.props;
 const site = Astro.site!;
 // local sample data is never indexable, whatever the page says
-const noindex = noindexProp || USING_SAMPLE;
+const noindex = noindexProp || USING_SAMPLE || adult;
 const canonicalUrl = canonical ? new URL(canonical, site).href : null;
 const fullTitle = title.includes('Zlevnilo') ? title : `${title} | Zlevnilo.cz`;
 const topCats = availableCategories.filter(c => !c.parent);
 ---
 <!doctype html>
-<html lang="cs">
+<html lang="cs" class={adult ? 'adult-locked' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonicalUrl && !noindex && <link rel="canonical" href={canonicalUrl} />}
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {noindex && <meta name="robots" content={adult ? 'noindex, nofollow' : 'noindex, follow'} />}
+    {adult && <script is:inline>try{if(localStorage.getItem('zl:18')==='1')document.documentElement.classList.remove('adult-locked')}catch(e){}</script>}
     {prev && <link rel="prev" href={new URL(prev, site).href} />}
     {next && <link rel="next" href={new URL(next, site).href} />}
     <meta name="theme-color" content="#ffffff" />
@@ -55,6 +60,19 @@ const topCats = availableCategories.filter(c => !c.parent);
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body data-guest={guestMode ? "true" : undefined}>
+    {adult && (
+      <div class="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-h">
+        <div class="age-box">
+          <h2 id="age-h">Obsah pro dospělé</h2>
+          <p>Tahle část obsahuje erotické zboží. Pokračujte, jen pokud je vám alespoň 18 let.</p>
+          <div class="age-acts">
+            <button type="button" class="btn btn-primary" data-age-ok>Je mi 18, pokračovat</button>
+            <a class="btn btn-outline" href="/">Odejít</a>
+          </div>
+        </div>
+      </div>
+      <script is:inline>document.querySelector('[data-age-ok]').addEventListener('click',function(){try{localStorage.setItem('zl:18','1')}catch(e){}document.documentElement.classList.remove('adult-locked')})</script>
+    )}
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
     <div class="strip">Z odkazů označených * můžeme získat provizi. <a href="/jak-to-funguje/">Jak to funguje?</a></div>
     <header class="hdr">
@@ -114,6 +132,7 @@ const topCats = availableCategories.filter(c => !c.parent);
             {hasCoupons && (<li><a href="/kupony/">Kupóny</a></li>)}
             {hasFree && (<li><a href="/zdarma/">Zdarma</a></li>)}
             <li><a href="/vse/">Všechny akce</a></li>
+            {hasAdult && (<li><a href="/kategorie/erotika/" rel="nofollow">Pro dospělé (18+)</a></li>)}
           </ul>
         </div>
         <div>

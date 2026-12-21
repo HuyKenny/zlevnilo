@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { Comment, Deal, Discussion } from './types';
 import { slugify } from './format';
 import { temperatureOf } from './ranking';
+import { SHOPS } from '@/data/catalog';
 
 /**
  * Build-time data source.
@@ -57,7 +58,7 @@ export function imageSrc(key: string | null | undefined, size: 200 | 400): strin
   return `/img/${IS_SAMPLE ? 'sample' : 'p'}/${key}-${size}.webp`;
 }
 
-export const DEALS: Deal[] = file.deals.map((r) => {
+export const ALL_DEALS: Deal[] = file.deals.map((r) => {
   const createdAt = r.createdAt ?? ago(r.ageMin ?? 0);
   const comparison = r.comparison
     ? { ...r.comparison, checkedAt: r.comparison.checkedAt ?? ago(r.comparison.ageMin ?? 0) }
@@ -76,6 +77,17 @@ export const DEALS: Deal[] = file.deals.map((r) => {
   } as Deal;
 });
 
+/**
+ * Erotic goods (Kenny 21. 12. 2026): only in the hidden 18+ category /kategorie/erotika/ and on their own deal and shop pages,
+ * behind an age check and noindex. DEALS (everything else on the site reads it) never contains them.
+ */
+export const ADULT_CATEGORY = 'erotika';
+const ADULT_SHOPS = new Set(SHOPS.filter((s) => s.adult).map((s) => s.slug));
+export const isAdultShop = (slug: string) => ADULT_SHOPS.has(slug);
+export const isAdult = (d: Pick<Deal, 'category' | 'shop'>) => d.category === ADULT_CATEGORY || ADULT_SHOPS.has(d.shop);
+export const DEALS: Deal[] = ALL_DEALS.filter((d) => !isAdult(d));
+export const ADULT_DEALS: Deal[] = ALL_DEALS.filter(isAdult);
+
 export const COMMENTS: Comment[] = (file.comments ?? []).map((c) => ({ ...c, createdAt: c.createdAt ?? ago(c.ageMin ?? 0) }) as Comment);
 export const DISCUSSIONS: Discussion[] = (file.discussions ?? []).map(
   (d) => ({ ...d, slug: slugify(d.title), createdAt: d.createdAt ?? ago(d.ageMin ?? 0) }) as Discussion,
@@ -86,4 +98,4 @@ export const dealPath = (d: Pick<Deal, 'slug' | 'id'>) => `/akce/${d.slug}-${d.i
 export const isNetworkCoupon = (d: Pick<Deal, 'kind' | 'origin'>) => d.kind === 'coupon' && d.origin === 'import';
 /** Everything that belongs to the main feeds (home, sorts, categories, brands, sidebar, related deals). */
 export const FEED = DEALS.filter((d) => !isNetworkCoupon(d));
-export const dealById = (id: number) => DEALS.find((d) => d.id === id);
+export const dealById = (id: number) => ALL_DEALS.find((d) => d.id === id);

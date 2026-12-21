@@ -256,7 +256,7 @@ const SubmitSchema = z.object({
   listPrice: czk.nullable().optional(),
   shipping: czk.nullable().optional(),
   code: z.string().trim().max(40).regex(/^[A-Za-z0-9_-]*$/, 'Kód smí obsahovat jen písmena, číslice, - a _.').optional().default(''),
-  category: z.string().refine((s) => CATEGORIES.some((c) => c.slug === s), 'Vyberte kategorii.'),
+  category: z.string().refine((s) => CATEGORIES.some((c) => c.slug === s && !c.hidden), 'Vyberte kategorii.'),
   description: z.string().trim().min(30, 'Popis: aspoň 30 znaků, ať je jasné, proč je to výhodné.').max(3000),
   expiresAt: z.iso.datetime({ offset: true }).nullable().optional(),
   confirmDuplicate: z.boolean().optional(),
@@ -360,7 +360,7 @@ const postModerate: Handler = async (req, env) => {
 /* ------------------------------------------------------------------ price alerts */
 const AlertSchema = z.object({
   query: z.string().trim().min(2, 'Zadejte, co hlídat (aspoň 2 znaky).').max(60),
-  category: z.string().refine((s) => !s || CATEGORIES.some((c) => c.slug === s)).optional().default(''),
+  category: z.string().refine((s) => !s || CATEGORIES.some((c) => c.slug === s && !c.hidden)).optional().default(''),
   maxPrice: czk.nullable().optional(),
   minDiscount: z.coerce.number().int().min(1).max(95).nullable().optional(),
   email: z.boolean().optional().default(false),

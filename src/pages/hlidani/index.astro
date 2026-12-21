@@ -25,7 +25,7 @@ const groups = [
 ---
 <SimplePage title="Hlídání slev" description="Vyberte, co chcete koupit, a dáme vědět, až se objeví akce nebo slevový kód." h1="Hlídání slev" canonical="/hlidani/" noindex={false} wide
   lead="Vyberte, co chcete koupit. Když se objeví akce nebo nový slevový kód, dáme vědět.">
-  <AlertsOnboarding client:only="preact" categories={CATEGORIES} groups={groups} mail={!guestMode} />
+  <AlertsOnboarding client:only="preact" categories={CATEGORIES.filter((c) => !c.hidden)} groups={groups} mail={!guestMode} />
   <noscript><p class="panel">Hlídání potřebuje zapnutý JavaScript.</p></noscript>
   {guestMode && (
     <section class="panel" aria-labelledby="h-saved" style="margin-top:8px">

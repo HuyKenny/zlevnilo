@@ -78,6 +78,8 @@ export interface Shop {
   ignoreListPrice?: boolean;
   /** The feed keeps products the shop no longer sells: a deal needs a product page proven to exist (blocked = skipped). */
   staleFeed?: boolean;
+  /** Erotic shop: its deals live only in the hidden 18+ category (age check, noindex, never in other listings). */
+  adult?: boolean;
 }
 
 export interface Category {
@@ -85,6 +87,8 @@ export interface Category {
   name: string;
   parent?: string;
   icon?: string;
+  /** Not in menus, category lists or the sitemap; reachable by its URL (and a discreet footer link). */
+  hidden?: boolean;
 }
 
 export interface Brand {

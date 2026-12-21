@@ -1,4 +1,5 @@
 import { effectivePrice, type Offer } from './parse.ts';
+import { SHOPS } from '../data/catalog.ts';
 
 // Storefront check, 2026-12-21. Ignore only unchanged legacy listings that
 // were missing, unavailable or priced differently. Fresh data remains eligible.
@@ -22,7 +23,9 @@ export function isStaleListing(o: Offer): boolean {
 export const NOT_COMPARABLE = /po expiraci|datum spot[řr]eby|minimáln[íi] trvanlivost|\bII\.?\s*jakost|druhá jakost|rozbalen|poškozen|bazarov|vystaven[éý] kus/iu;
 /** Adult products stay off a general deals site, whichever shop sells them. */
 export const ADULT = /vibrátor|dildo|erotick|lubrika[čc]n|análn|penisov|masturbát|sexuáln[íi] pomůc/iu;
-export const comparable = (o: Offer) => !NOT_COMPARABLE.test(o.title) && !ADULT.test(o.title);
+/** Erotic shops (catalog `adult`): their goods go only to the hidden 18+ category, so the adult filter does not apply. */
+export const ADULT_SHOPS = new Set(SHOPS.filter((s) => s.adult).map((s) => s.slug));
+export const comparable = (o: Offer) => !NOT_COMPARABLE.test(o.title) && (ADULT_SHOPS.has(o.shop) || !ADULT.test(o.title));
 
 export const THRESHOLDS = {
   nextOfferPct: 15, // cheapest offer at least 15 % below the next cheapest comparable offer

@@ -29,6 +29,7 @@ interface Props {
   filterPreset?: Record<string, string>;
   noindex?: boolean;
   emptyText?: string;
+  adult?: boolean;
 }
 const p = Astro.props;
 const canonical = p.page === 1 ? p.base : `${p.base}${p.page}/`;
@@ -40,7 +41,7 @@ const jsonLd = p.crumbs ? {
   itemListElement: p.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: new URL(c.href, Astro.site).href } : {}) })),
 } : undefined;
 ---
-<Base title={title} description={p.description} canonical={p.noindex ? null : canonical} noindex={p.noindex} prev={prev} next={next} active={p.active} jsonLd={jsonLd}>
+<Base title={title} description={p.description} canonical={p.noindex ? null : canonical} noindex={p.noindex} adult={p.adult} prev={prev} next={next} active={p.active} jsonLd={jsonLd}>
   {p.crumbs && <Crumbs items={p.crumbs} />}
   <section class="hero">
     <div class="page hero-in">
