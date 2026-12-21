@@ -57,6 +57,8 @@ Sportisimo, inSPORTline, Husky, Notino, Dr.Max, Bambule, 4kids, Albi, SUPERZOO, 
 
 Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů za běh = zlomek limitu Free.
 
+- 21. 12. 2026 přidán **Lidl** (lidl-shop.cz, CJ advertiser 5954793, ~26 000 produktů, EAN u 99,8 %, přeškrtnutá cena u 38 %). lidl.cz neodpovídá HTTP klientu Node (kontrola stránek = neznámé, akce zůstávají); curl i prohlížeč dostanou 200.
+
 ## Produkce (od 20. 12. 2026)
 - **https://zlevnilo.cz** = Cloudflare Pages projekt `zlevnilo` (statický `dist/` + `dist/_worker.js` jen pro `/api/*` a `/go/*`
   podle `_routes.json`), D1 `zlevnilo-prod` (weur), tarif Free, 0 Kč. Worker slot se nepoužil (účet má 100/100 Workerů).

@@ -33,6 +33,8 @@ export const SHOPS: Shop[] = ([
   { slug: 'tescoma', name: 'Tescoma', domain: 'tescoma.cz', hosts: ['www.tescoma.cz'], cj: '4356323', defaultCategory: 'kuchyne' },
   { slug: 'philips', name: 'Philips', domain: 'philips.cz', hosts: ['www.philips.cz'], cj: '5223984', defaultCategory: 'domaci-spotrebice' },
   { slug: 'gorenje', name: 'Gorenje', domain: 'cz.gorenje.com', hosts: ['cz.gorenje.com'], cj: '6112132', defaultCategory: 'domaci-spotrebice' },
+  // added 21. 12. 2026 (Kenny asked for Lidl): lidl-shop.cz, joined in CJ, ~27 000 products with EAN
+  { slug: 'lidl', name: 'Lidl', domain: 'lidl.cz', hosts: ['www.lidl.cz'], cj: '5954793', defaultCategory: 'dum-zahrada' },
   { slug: 'freshlabels', name: 'Freshlabels', domain: 'freshlabels.cz', hosts: ['www.freshlabels.cz'], cj: '4643822', defaultCategory: 'moda' },
   ...(EHUB.shops as Shop[]),
 ] as Shop[]).map((s) => (EHUB_EXISTING[s.slug] ? { ...s, ehub: EHUB_EXISTING[s.slug] } : s));
