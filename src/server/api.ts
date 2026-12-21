@@ -458,6 +458,7 @@ async function goShop(env: Env, slug: string): Promise<Response> {
     if (d) {
       try {
         const u = new URL(d.go_url);
+        u.search = ''; // drop the product's own parameters (cjsku…), keep only the destination
         u.searchParams.set('url', home);
         if (trackedLink(u.href, home)) return redirect(u.href, 302, headers);
       } catch { /* fall through to the plain homepage */ }
