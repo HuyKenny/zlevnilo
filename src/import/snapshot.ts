@@ -3,15 +3,47 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import type { Snapshot } from './evaluate.ts';
 
-/** Last seen prices live in a gzip file (CI cache / R2 in production), never in D1: ~100k rows would cost writes every run. */
+/**
+ * Last seen prices live in a gzip file (CI cache), never in D1: millions of rows would cost writes every run.
+ * Format: one line per offer, "shop:offerId<TAB>price<TAB>shipping<TAB>seenAt" (shipping empty = unknown).
+ * Files from before 21. 12. 2026 are one JSON object and are still read.
+ */
 export function readSnapshot(file: string): Snapshot {
   if (!fs.existsSync(file)) return {};
-  return JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8')) as Snapshot;
+  const buf = zlib.gunzipSync(fs.readFileSync(file));
+  if (buf[0] === 0x7b) return JSON.parse(buf.toString('utf8')) as Snapshot; // legacy JSON
+  const snap: Snapshot = {};
+  for (let a = 0, b = buf.indexOf(10); a < buf.length; a = b + 1, b = buf.indexOf(10, a)) {
+    if (b < 0) b = buf.length;
+    if (b === a) continue;
+    const [k, price, ship, seenAt] = buf.toString('utf8', a, b).split('\t');
+    if (k && price) snap[k] = { price: Number(price), shipping: ship ? Number(ship) : null, seenAt: seenAt ?? '' };
+  }
+  return snap;
 }
 
-export function writeSnapshot(file: string, snap: Snapshot) {
+/** Streams the snapshot out in chunks (no giant JSON string); atomic replace, so a crashed run leaves the old file. */
+export async function writeSnapshot(file: string, snap: Snapshot) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, zlib.gzipSync(JSON.stringify(snap), { level: 9 }));
-  fs.renameSync(tmp, file); // atomic replace: a crashed run never leaves a half-written snapshot
+  const gz = zlib.createGzip({ level: 6 });
+  const done = new Promise<void>((resolve, reject) => {
+    const ws = fs.createWriteStream(tmp);
+    gz.pipe(ws);
+    ws.on('close', () => resolve());
+    ws.on('error', reject);
+    gz.on('error', reject);
+  });
+  let chunk = '';
+  for (const k in snap) {
+    const v = snap[k]!;
+    chunk += `${k.replace(/[\t\n]/g, ' ')}\t${v.price}\t${v.shipping ?? ''}\t${v.seenAt}\n`;
+    if (chunk.length > 1 << 20) {
+      if (!gz.write(chunk)) await new Promise((r) => gz.once('drain', r));
+      chunk = '';
+    }
+  }
+  gz.end(chunk);
+  await done;
+  fs.renameSync(tmp, file);
 }

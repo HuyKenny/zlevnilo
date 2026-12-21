@@ -15,6 +15,7 @@ import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
 import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { bestDescription } from '../src/import/describe.ts';
+import type { Coupon } from './fetch-coupons.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
@@ -253,6 +254,28 @@ editors_pick = CASE WHEN deals.price = excluded.price AND deals.ean IS excluded.
 checked_at = excluded.checked_at, status = 'active', expires_at = NULL
 WHERE deals.origin = 'import' AND deals.ean IS excluded.ean;`,
 );
+// Coupons and shop-wide promotions from the networks (scripts/fetch-coupons.ts), only in the prepared (production) run
+const couponFile = path.join(ROOT, 'data/feeds/coupons.json');
+const coupons: Coupon[] = PREPARED && fs.existsSync(couponFile) ? JSON.parse(fs.readFileSync(couponFile, 'utf8')).coupons : [];
+const couponKeys = new Set<string>();
+const today = nowIso.slice(0, 10);
+for (const c of coupons) {
+  const shop = shopBySlug(c.shop);
+  if (!shop || (c.validTill && c.validTill < today) || (c.validFrom && c.validFrom > today)) continue;
+  couponKeys.add(c.key);
+  const head = `${shop.name}: ${c.text.replace(/[.\s]+$/, '')}`;
+  const title = head.length > 110 ? `${head.slice(0, head.lastIndexOf(' ', 107))}…` : head;
+  const till = c.validTill ? ` Platí do ${new Date(`${c.validTill}T12:00:00Z`).toLocaleDateString('cs-CZ')}.` : '';
+  const summary = `${c.text.replace(/[.\s]+$/, '')}.${till}${c.code ? '' : ' Bez slevového kódu, sleva se uplatní přímo v obchodě.'}`;
+  const expires = c.validTill ? `${c.validTill}T22:59:59.000Z` : null;
+  sql.push(`INSERT INTO deals (slug, kind, origin, moderation, title, price, shop, category, url, url_norm, go_url, affiliate, code, summary, expires_at, created_at, checked_at, source_key)
+SELECT ${[slugify(title), 'coupon', 'import', 'approved', title, null, shop.slug, shop.defaultCategory, c.url, normalizeUrl(c.url) ?? c.url, c.go, 1, c.code, summary, expires, nowIso, nowIso, c.key].map(q).join(', ')}
+ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET title = excluded.title, code = excluded.code, go_url = excluded.go_url, url = excluded.url,
+summary = excluded.summary, expires_at = excluded.expires_at, checked_at = excluded.checked_at, status = 'active'
+WHERE deals.origin = 'import' AND deals.kind = 'coupon';`);
+}
+const couponsFetched = coupons.length > 0;
+
 // live deals outside today's top list that still lack photos: fill them from the same-EAN offers
 const inRows = new Set(rows.map((r) => r.source_key));
 const liveBySource = new Map(liveRows.map((d) => [d.source_key, d]));
@@ -274,12 +297,17 @@ fs.writeFileSync(
   JSON.stringify({ at: nowIso, feeds: report, offers: offers.length, candidatesBeforeCap: allCands.length, listShare: Object.fromEntries(share), candidates: rows }, null, 2),
 );
 // keep the last known prices of shops that failed in this run, so their "since the last check" basis survives
-const keptSnap = Object.fromEntries(Object.entries(prev).filter(([k]) => !okShops.has(k.slice(0, k.indexOf(':')))));
-if (!SAMPLE) writeSnapshot(snapFile, { ...keptSnap, ...nextSnapshot(offers, nowIso), ...preparedSnap });
-else writeSnapshot(snapFile, nextSnapshot(offers, nowIso));
+// (merged in place: copying millions of entries with object spread would need gigabytes)
+if (!SAMPLE) {
+  const next = preparedSnap;
+  for (const [k, v] of Object.entries(nextSnapshot(offers.filter((o) => !preparedShare.has(o.shop)), nowIso))) next[k] = v;
+  for (const k in prev) if (!(k in next) && !okShops.has(k.slice(0, k.indexOf(':')))) next[k] = prev[k]!;
+  await writeSnapshot(snapFile, next);
+} else await writeSnapshot(snapFile, nextSnapshot(offers, nowIso));
 
 console.log(`feeds: ${report.map((r) => `${r.shop}=${r.error ? `ERROR ${r.error}` : r.offers}`).join(', ')}`);
 console.log(`offers: ${offers.length}, candidates: ${allCands.length} → imported ${rows.length} (max ${PER_SHOP}/shop, ${MAX} total)`);
+console.log(`coupons: ${couponKeys.size} from the networks (${coupons.filter((c) => couponKeys.has(c.key) && c.code).length} with a code)`);
 const byKind = allCands.reduce<Record<string, number>>((a, c) => ((a[c.reason] = (a[c.reason] ?? 0) + 1), a), {});
 console.log(`by kind: ${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(', ')}`);
 console.log(`shops whose struck prices are ignored (>40 % "on sale" or set in catalog): ${[...share].filter(([k, v]) => v > 0.4 || ignoreList.has(k)).map(([k, v]) => `${k} ${Math.round(v * 100)} %`).join(', ') || '-'}`);
@@ -292,7 +320,9 @@ if (APPLY) {
   // expire imported deals that no longer qualify (price back up, sold out, gone) — only for shops fetched OK in this run
   const stillGood = new Set(goodCands.map((c) => `${c.offer.shop}:${c.offer.offerId}`)); // one variant per model
   const active = d1json(`SELECT id, shop, source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string }[];
-  const expire = active.filter((d) => okShops.has(d.shop) && !stillGood.has(d.source_key));
+  // network coupons expire when they leave the network's list; product deals when they stop qualifying
+  const isCoupon = (k: string) => /^(ehub-v|cj-l):/.test(k);
+  const expire = active.filter((d) => (isCoupon(d.source_key) ? couponsFetched && !couponKeys.has(d.source_key) : okShops.has(d.shop) && !stillGood.has(d.source_key)));
   if (expire.length) {
     fs.writeFileSync(path.join(outDir, 'last-expire.sql'), expire.map((d) => `UPDATE deals SET status = 'expired', expires_at = ${q(nowIso)} WHERE id = ${d.id};`).join('\n') + '\n');
     d1(path.join(outDir, 'last-expire.sql'));

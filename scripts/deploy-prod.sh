@@ -15,7 +15,9 @@ if [[ "${1:-}" == "--fetch" ]]; then
   node scripts/fetch-cj.ts || echo "fetch-cj failed, previous CJ files kept"
   wait $feeds || echo "fetch-feeds failed, previous feed files kept"
 fi
-if [[ "${1:-}" != "--quick" ]]; then node scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-160}" --apply-remote; fi
+# coupons and promotions change daily and take seconds: fetched on every non-quick run (EHUB_* + CJ_API_KEY)
+if [[ "${1:-}" != "--quick" ]]; then node scripts/fetch-coupons.ts || echo "fetch-coupons failed, previous coupons kept"; fi
+if [[ "${1:-}" != "--quick" ]]; then node --max-old-space-size=4096 scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-160}" --apply-remote; fi
 node scripts/export-deals.mjs --remote
 node scripts/images.mjs
 ZL_ENV=production npx astro build

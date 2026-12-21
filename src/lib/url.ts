@@ -68,7 +68,11 @@ export function trackedLink(goUrl: string | null | undefined, dealUrl: string): 
   const shop = shopForUrl(dealUrl);
   if (!shop || u.protocol !== 'https:') return null;
   let dest: string | null = null;
-  if (CJ_CLICK_HOSTS.includes(u.hostname) && u.pathname.startsWith(`/click-${CJ_PID}-`)) dest = u.searchParams.get('url');
+  if (CJ_CLICK_HOSTS.includes(u.hostname) && u.pathname.startsWith(`/click-${CJ_PID}-`)) {
+    dest = u.searchParams.get('url');
+    // CJ coupon text links carry no destination: allowed only as a bare link of our website id for a CJ shop
+    if (!dest && !u.search && shop.cj && new RegExp(`^/click-${CJ_PID}-\\d+(-\\d+)?$`).test(u.pathname)) return goUrl;
+  }
   // eHub: our publisher id and exactly the campaign of the deal's shop
   else if (u.hostname === 'ehub.cz' && u.pathname === '/system/scripts/click.php' && u.searchParams.get('a_aid') === EHUB_AID && !!shop.ehub && u.searchParams.get('a_bid') === shop.ehub)
     dest = u.searchParams.get('desturl');

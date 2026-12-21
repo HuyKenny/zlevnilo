@@ -114,3 +114,13 @@ describe('offers that are not comparable', () => {
     expect(NOT_COMPARABLE.test('Numoco dámské šaty - výprodej') || ADULT.test('Sencor kulmofén')).toBe(false);
   });
 });
+
+describe('CJ coupon text links', () => {
+  const link = 'https://www.kqzyfj.com/click-101965333-17400331-1795990692000';
+  it('are accepted bare, only for a CJ shop and only with our website id', () => {
+    expect(trackedLink(link, 'https://cz.gorenje.com/')).toBe(link);
+    expect(trackedLink(link, 'https://www.alza.cz/')).toBeNull();
+    expect(trackedLink(link.replace('101965333', '100000000'), 'https://cz.gorenje.com/')).toBeNull();
+    expect(trackedLink(`${link}?sid=x`, 'https://cz.gorenje.com/')).toBeNull();
+  });
+});
