@@ -4,8 +4,8 @@ import type { Deal } from './types';
  * Listing order. Every sort has a stable secondary key (newer first, then higher id) so the same data
  * always gives the same order and pagination never shows a deal twice.
  *
- * - oblibene    (Oblíbené / popular): temperature with time decay, Hacker-News style:
- *               score = max(temp, 0) / (ageHours + 2)^1.5; expired deals drop out.
+ * - oblibene    (Oblíbené / popular): temperature plus the size of the saving, with time decay:
+ *               score = (max(temp, 0) + dealScore) / (ageDays + 1)^1.5; expired deals drop out.
  * - nejzhavejsi (Nejžhavější / hottest): highest temperature among deals posted in the chosen period
  *               (default 7 days).
  * - trendy      (Trendy): net votes in the last 24 hours; ties by temperature.
@@ -17,7 +17,7 @@ import type { Deal } from './types';
 export type SortKey = 'oblibene' | 'nejzhavejsi' | 'trendy' | 'vse';
 
 export const SORTS: { key: SortKey; label: string; path: string; title: string; lead: string }[] = [
-  { key: 'oblibene', label: 'Oblíbené', path: '/', title: 'Oblíbené akce', lead: 'Kombinace hlasů komunity a stáří nabídky.' },
+  { key: 'oblibene', label: 'Oblíbené', path: '/', title: 'Oblíbené akce', lead: 'Kombinace hlasů komunity, velikosti slevy a stáří nabídky.' },
   { key: 'nejzhavejsi', label: 'Nejžhavější', path: '/nejzhavejsi/', title: 'Nejžhavější akce', lead: 'Nejvyšší teplota za posledních 7 dní.' },
   { key: 'trendy', label: 'Trendy', path: '/trendy/', title: 'Akce v trendu', lead: 'Nejvíc nových hlasů za posledních 24 hodin.' },
   { key: 'vse', label: 'Vše', path: '/vse/', title: 'Všechny akce', lead: 'Od nejnovějších.' },
@@ -27,11 +27,26 @@ export const MIN_VOTES = 10;
 
 const tieBreak = (a: Deal, b: Deal) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id;
 
+/** How the deal's price was compared: a gap to other shops is the strongest evidence, a shop's own struck price the weakest. */
+const KIND_WEIGHT = { next_offer: 1, last_check: 0.8, shop_list: 0.6 } as const;
+
+/**
+ * Size of the saving in "degrees", so a big real discount can lead the page before anyone votes: percent × √(Kč saved) / 50.
+ * LEGO at 3 999 instead of 8 495 Kč (−53 %, 4 496 Kč) ≈ 71°; a −15 % code on a 2 300 Kč item ≈ 5°. One hot vote = 4°.
+ */
+export function dealScore(d: Deal): number {
+  const s = saving(d);
+  if (!s || !d.comparison) return 0;
+  return (KIND_WEIGHT[d.comparison.kind] ?? 0.6) * ((s.ratio * 100 * Math.sqrt(s.difference / 100)) / 50);
+}
+
 export function popularScore(d: Deal, now: Date): number {
   const ageH = Math.max(0, (now.getTime() - new Date(d.createdAt).getTime()) / 3_600_000);
   const votes = d.votesUp + d.votesDown;
-  const base = votes < MIN_VOTES ? (d.editorsPick ? 50 : 0) + Math.max(d.temperature, 0) : Math.max(d.temperature, 0);
-  return base / Math.pow(ageH + 2, 1.5);
+  const pick = votes < MIN_VOTES && d.editorsPick ? 50 : 0;
+  // decay per day, not per hour: imports land in batches hours apart, and an hour-scale decay let whatever came last
+  // (however small) bury the day's best discounts
+  return (pick + Math.max(d.temperature, 0) + dealScore(d)) / Math.pow(ageH / 24 + 1, 1.5);
 }
 
 export function isLive(d: Deal, now: Date): boolean {

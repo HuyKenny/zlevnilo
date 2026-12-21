@@ -103,6 +103,11 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - Akce s kódem mají vlastní kvótu (`--code-lane`, výchozí 12) nad limitem 160, se stejnými prahy a limitem 8 na obchod; končí spolu s kódem (`expires_at`).
 - Karta: štítek „s kódem“ u ceny a cena bez kódu v textu. Log importu vypíše přiřazení (`--show-codes`).
 
+## Kontrola stránek produktů a pořadí titulky (od 21. 12. 2026)
+- Import před zveřejněním otevře stránku každé vybrané i živé akce (`src/import/page-check.ts`, 8 souběžně, 15 s). 404/410 nebo přesměrování na kategorii či titulku = akce se nevydá a živá skončí; místo ní se doplní další kandidát. 403/429/5xx/timeout = neznámé, akce zůstává. Obchod, kde se přesměrovává víc než 60 % odkazů, se na „přesměrováno“ nehodnotí. Vypnutí: `--no-page-check`.
+- Spouštěč: 21. 12. vedlo 10 ze 16 akcí 4kids na zrušené LEGO sety.
+- Titulka „Oblíbené“ = (teplota + velikost úspory) / (stáří ve dnech + 1)^1,5; úspora = procenta × √(ušetřené Kč) / 50, srovnání mezi obchody váha 1, pokles 0,8, přeškrtnutá cena 0,6 (`dealScore` v `src/lib/ranking.ts`).
+
 ## Rozhodnutí před nasazením (čeká na Kennyho)
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
    Varianta B: uvolnit jeden nepoužívaný Worker. Kód funguje v obou (Worker je jen `fetch` handler).

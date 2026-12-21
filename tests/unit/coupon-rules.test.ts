@@ -79,3 +79,20 @@ describe('codes for one named model', () => {
     expect(ruleApplies(r, offer({ title: 'Robotický vysavač VR4130', url: 'https://www.concept.cz/vr4130.htm' }))).toBe(true);
   });
 });
+
+import { classifyPage } from '../../src/import/page-check.ts';
+describe('classifyPage', () => {
+  const u = 'https://www.4kids.cz/lego-technic-42110-land-rover-defender/';
+  it('404 and redirects to a listing or the homepage mean the product is gone', () => {
+    expect(classifyPage(u, 404, u)).toBe('gone');
+    expect(classifyPage(u, 200, 'https://www.4kids.cz/lego-technic/')).toBe('moved');
+    expect(classifyPage(u, 200, 'https://www.4kids.cz/')).toBe('moved');
+  });
+  it('same page, slug or id is fine; blocked is unknown', () => {
+    expect(classifyPage(u, 200, u)).toBe('ok');
+    expect(classifyPage('http://shop.cz/p/abc', 200, 'https://www.shop.cz/p/abc/')).toBe('ok');
+    expect(classifyPage('https://shop.cz/p/123456-old-name', 200, 'https://shop.cz/p/123456-new-name')).toBe('ok');
+    expect(classifyPage(u, 403, u)).toBe('unknown');
+    expect(classifyPage(u, 503, u)).toBe('unknown');
+  });
+});

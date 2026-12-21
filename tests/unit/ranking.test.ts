@@ -23,6 +23,14 @@ describe('ranking', () => {
     expect(popularScore(pick, NOW)).toBeGreaterThan(popularScore(same, NOW));
     expect(popularScore({ ...pick, votesUp: 20 }, NOW)).toBe(popularScore({ ...same, votesUp: 20 }, NOW));
   });
+  it('a big real saving outranks a small newer one while votes are few', () => {
+    const cmp = (price: number, kind: 'next_offer' | 'shop_list' = 'next_offer') => ({ kind, price, sameDelivery: false });
+    const lego = deal({ origin: 'import', price: 399900, comparison: cmp(849500), createdAt: '2026-12-20T03:00:00Z' } as Partial<Deal>);
+    const small = deal({ origin: 'import', price: 172400, comparison: cmp(204300), createdAt: '2026-12-20T11:50:00Z' } as Partial<Deal>);
+    expect(sortDeals([small, lego], 'oblibene', NOW).map((d) => d.id)).toEqual([lego.id, small.id]);
+    // community votes still win once they come
+    expect(sortDeals([lego, { ...small, temperature: 200, votesUp: 50 }], 'oblibene', NOW)[0]!.id).toBe(small.id);
+  });
   it('affiliate status never changes order', () => {
     const a = deal({ temperature: 50, votesUp: 20, affiliate: true });
     const b = deal({ ...a, id: a.id + 1000, affiliate: false });

@@ -17,6 +17,7 @@ import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, repre
 import { bestDescription } from '../src/import/describe.ts';
 import type { Coupon } from './fetch-coupons.ts';
 import { bestCode, pageKey, parseCouponRule, type CouponRule } from '../src/import/coupon-rules.ts';
+import { checkPage, mapPool, type PageState } from '../src/import/page-check.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
@@ -156,27 +157,64 @@ const liveRows = APPLY
   ? (d1json(`SELECT source_key, image, image_more, (body IS NOT NULL AND body <> '') AS has_body FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { source_key: string; image: string | null; image_more: string | null; has_body: number }[])
   : [];
 const live = new Set(liveRows.map((d) => d.source_key));
-const goodCands = representatives(allCands, live);
-const capped = capCandidates(goodCands, PER_SHOP, MAX, live);
-// Products that qualify only thanks to a shop's coupon code rank low (small items, the code's own percent), so they get
-// a small lane of their own on top of the cap: same thresholds, same per-shop limit.
+const goodAll = representatives(allCands, live);
 const CODE_LANE = Number(opt('--code-lane') ?? 12);
-const perShopUsed = new Map<string, number>();
-for (const c of capped) perShopUsed.set(c.offer.shop, (perShopUsed.get(c.offer.shop) ?? 0) + 1);
-const codeLane: Candidate[] = [];
-// colour variants named only by a trailing word ("JBL Charge 6 Red" / "… White") count once in this lane
+// colour variants named only by a trailing word ("JBL Charge 6 Red" / "… White") count once in the code lane
 const model = (o: Offer) => `${o.shop}|${variantKey(o.title).split(' ').slice(0, -1).join(' ')}`;
-const laneModels = new Set<string>();
-for (const c of goodCands) {
-  if (codeLane.length >= CODE_LANE) break;
-  if (capped.includes(c) || !c.offer.coupon || !ruleOf(c.offer.shop, c.offer.coupon.code) || laneModels.has(model(c.offer))) continue;
-  laneModels.add(model(c.offer));
-  const n = perShopUsed.get(c.offer.shop) ?? 0;
-  if (n >= PER_SHOP) continue;
-  perShopUsed.set(c.offer.shop, n + 1);
-  codeLane.push(c);
+function selectCands(good: Candidate[]): Candidate[] {
+  const capped = capCandidates(good, PER_SHOP, MAX, live);
+  // Products that qualify only thanks to a shop's coupon code rank low (small items, the code's own percent), so they get
+  // a small lane of their own on top of the cap: same thresholds, same per-shop limit.
+  const perShopUsed = new Map<string, number>();
+  for (const c of capped) perShopUsed.set(c.offer.shop, (perShopUsed.get(c.offer.shop) ?? 0) + 1);
+  const codeLane: Candidate[] = [];
+  const laneModels = new Set<string>();
+  for (const c of good) {
+    if (codeLane.length >= CODE_LANE) break;
+    if (capped.includes(c) || !c.offer.coupon || !ruleOf(c.offer.shop, c.offer.coupon.code) || laneModels.has(model(c.offer))) continue;
+    laneModels.add(model(c.offer));
+    const n = perShopUsed.get(c.offer.shop) ?? 0;
+    if (n >= PER_SHOP) continue;
+    perShopUsed.set(c.offer.shop, n + 1);
+    codeLane.push(c);
+  }
+  return [...capped, ...codeLane];
 }
-const cands = [...capped, ...codeLane];
+
+// Product pages: feeds keep products the shop no longer sells. Check what would be imported plus the live deals, drop the
+// gone ones (they expire below) and refill from the next candidates, a few rounds at most.
+const dead = new Set<string>();
+if (PREPARED && !flag('--no-page-check')) {
+  const checked = new Map<string, PageState>();
+  for (let round = 0; round < 4; round++) {
+    const good = goodAll.filter((c) => !dead.has(snapKey(c.offer)));
+    const want = [...new Set([...selectCands(good), ...good.filter((c) => live.has(snapKey(c.offer)))])].filter((c) => !checked.has(snapKey(c.offer)));
+    if (!want.length) break;
+    await mapPool(want, 8, async (c) => {
+      const state = await checkPage(c.offer.url);
+      checked.set(snapKey(c.offer), state);
+      if (state === 'gone' || state === 'moved') dead.add(snapKey(c.offer));
+    });
+    // a shop that redirects most feed URLs (tracking or old URL scheme) is not trusted on "moved"
+    const byShop = new Map<string, { n: number; moved: number }>();
+    for (const [k, st] of checked) {
+      const shop = k.slice(0, k.indexOf(':'));
+      const v = byShop.get(shop) ?? { n: 0, moved: 0 };
+      v.n++;
+      if (st === 'moved') v.moved++;
+      byShop.set(shop, v);
+    }
+    for (const [k, st] of checked) {
+      const v = byShop.get(k.slice(0, k.indexOf(':')))!;
+      if (st === 'moved' && v.n >= 4 && v.moved / v.n > 0.6) dead.delete(k);
+    }
+  }
+  const count = (st: PageState) => [...checked.values()].filter((x) => x === st).length;
+  console.log(`product pages: ${checked.size} checked — ${count('gone')} gone (404), ${count('moved')} redirected away, ${count('unknown')} unknown (blocked/slow); ${dead.size} skipped or expired`);
+  for (const k of dead) console.log(`  page ${checked.get(k)}: ${k} ${goodAll.find((c) => snapKey(c.offer) === k)?.offer.url ?? ''}`);
+}
+const goodCands = goodAll.filter((c) => !dead.has(snapKey(c.offer)));
+const cands = selectCands(goodCands);
 if (flag('--show-codes')) {
   // review aid: which products got a network code and what it did to the price
   for (const c of goodCands.filter((x) => x.offer.coupon && ruleOf(x.offer.shop, x.offer.coupon.code)))
