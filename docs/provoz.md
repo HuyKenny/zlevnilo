@@ -58,6 +58,8 @@ Sportisimo, inSPORTline, Husky, Notino, Dr.Max, Bambule, 4kids, Albi, SUPERZOO, 
 Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů za běh = zlomek limitu Free.
 
 - 21. 12. 2026 přidán **Lidl** (lidl-shop.cz, CJ advertiser 5954793, ~26 000 produktů, EAN u 99,8 %, přeškrtnutá cena u 38 %). lidl.cz neodpovídá HTTP klientu Node (kontrola stránek = neznámé, akce zůstávají); curl i prohlížeč dostanou 200.
+- **Várka 2 (21. 12. 2026):** 24 českých obchodů, jejichž zboží se potkává s ostatními přes EAN (Vivantis, Knihy Dobrovský, Baumax, Lékárna.cz, Mojelékárna, Lemon, Rossmann, Sephora, Brasty, Ahifi, Moje dílna, HS Sport, TIPA, D-Sport, Feedo, KitchenShop, Home and Cook, GrilyKrby, E-sportshop, 2sport, Amix, Reedog, Veselý drak, LG) + erotika Sexshop.cz a Lolipop. ~500 tis. produktů, stahování CJ ≈ +1 h; `timeout-minutes` 240.
+- **Schválené, ale vynechané:** z 197 programů CJ s produkty v Kč. Tržiště (Allegro 6,7 mil., Aukro 4 mil., OnBuy), B2B (Farnell), zahraniční a slovenské, katalogy bez srovnání (VidaXL, XXXLutz, Answear, Martinus…), digitální zboží. Limit: CJ běh musí skončit před 00:50 UTC (CJ běhy jiných projektů se stejným klíčem); rychlost ~150–280 produktů/s.
 
 ## Produkce (od 20. 12. 2026)
 - **https://zlevnilo.cz** = Cloudflare Pages projekt `zlevnilo` (statický `dist/` + `dist/_worker.js` jen pro `/api/*` a `/go/*`
