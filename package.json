@@ -54,5 +54,8 @@
     "workerd@1.20261216.1": true,
     "sharp@0.35.5": true,
     "sharp@0.35.6": true
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }
