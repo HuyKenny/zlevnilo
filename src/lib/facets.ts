@@ -1,5 +1,5 @@
 import { BRANDS, CATEGORIES, SHOPS } from '@/data/catalog';
-import { BUILD_NOW, DEALS, USING_SAMPLE } from './deals';
+import { BUILD_NOW, DEALS, USING_SAMPLE, isNetworkCoupon } from './deals';
 import { isLive, sortDeals } from './ranking';
 import type { Deal } from './types';
 
@@ -12,9 +12,9 @@ const inCat = (d: Deal, slug: string) => d.category === slug || CATEGORIES.find(
 
 export function facetDeals(type: FacetType, slug = ''): Deal[] {
   const match: Record<FacetType, (d: Deal) => boolean> = {
-    kategorie: (d) => inCat(d, slug),
+    kategorie: (d) => inCat(d, slug) && !isNetworkCoupon(d),
     obchod: (d) => d.shop === slug,
-    znacka: (d) => d.brand === slug,
+    znacka: (d) => d.brand === slug && !isNetworkCoupon(d),
     kupony: (d) => d.kind === 'coupon',
     zdarma: (d) => d.kind === 'freebie' || d.price === 0,
   };

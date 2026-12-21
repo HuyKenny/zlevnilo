@@ -1,4 +1,4 @@
-import { BUILD_NOW, DEALS, USING_SAMPLE, dealPath } from './deals';
+import { BUILD_NOW, DEALS, USING_SAMPLE, dealPath, isNetworkCoupon } from './deals';
 import { facetIndexable, facetSlugs } from './facets';
 import { guestMode } from './features';
 import { hasDiscussion } from './navigation';
@@ -8,6 +8,7 @@ import type { Deal } from './types';
 /** Expired deals keep their page indexable only with lasting value (enough votes and comments). */
 export function dealIndexable(d: Deal): boolean {
   if (USING_SAMPLE) return false;
+  if (isNetworkCoupon(d)) return false; // a code and one sentence: listed on /kupony/ and the shop page, not indexed alone
   const lasting = d.votesUp + d.votesDown >= 30 && d.comments >= 5;
   return isLive(d, BUILD_NOW) || lasting;
 }

@@ -82,4 +82,8 @@ export const DISCUSSIONS: Discussion[] = (file.discussions ?? []).map(
 );
 
 export const dealPath = (d: Pick<Deal, 'slug' | 'id'>) => `/akce/${d.slug}-${d.id}/`;
+/** Coupons and shop promotions from the affiliate networks: listed under /kupony/ and on shop pages, not in the deal feed. */
+export const isNetworkCoupon = (d: Pick<Deal, 'kind' | 'origin'>) => d.kind === 'coupon' && d.origin === 'import';
+/** Everything that belongs to the main feeds (home, sorts, categories, brands, sidebar, related deals). */
+export const FEED = DEALS.filter((d) => !isNetworkCoupon(d));
 export const dealById = (id: number) => DEALS.find((d) => d.id === id);

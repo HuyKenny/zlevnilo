@@ -7,7 +7,7 @@ import VoteBox from '@/components/VoteBox.astro';
 import Avatar from '@/components/Avatar.astro';
 import DealCard from '@/components/DealCard.astro';
 import Comments from '@/client/Comments.tsx';
-import { DEALS, COMMENTS, dealPath, imageSrc, BUILD_NOW, USING_SAMPLE } from '@/lib/deals';
+import { DEALS, FEED, COMMENTS, dealPath, imageSrc, BUILD_NOW, USING_SAMPLE } from '@/lib/deals';
 import { dealIndexable } from '@/lib/seo';
 import { priceView } from '@/lib/price-view';
 import { typo, formatDateTime, formatCzk } from '@/lib/format';
@@ -28,7 +28,7 @@ const brand = d.brand ? brandBySlug(d.brand) : null;
 const img = imageSrc(d.image, 400);
 const comments = COMMENTS.filter((c) => c.dealId === d.id);
 // related: live deals from the same category, then the same brand, then the parent category
-const related = DEALS.filter((x) => x.id !== d.id && isLive(x, BUILD_NOW))
+const related = FEED.filter((x) => x.id !== d.id && isLive(x, BUILD_NOW))
   .map((x) => ({ x, s: (x.category === d.category ? 3 : 0) + (d.brand && x.brand === d.brand ? 2 : 0) + (parent && categoryBySlug(x.category)?.parent === parent.slug ? 1 : 0) }))
   .filter((r) => r.s > 0)
   .sort((a, b) => b.s - a.s || b.x.temperature - a.x.temperature)

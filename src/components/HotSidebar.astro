@@ -1,10 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { DEALS, dealPath, imageSrc, BUILD_NOW } from '@/lib/deals';
+import { FEED, dealPath, imageSrc, BUILD_NOW } from '@/lib/deals';
 import { priceOrder, saving, sortDeals } from '@/lib/ranking';
 import { formatCzk, formatTemp, typo } from '@/lib/format';
-const community = sortDeals(DEALS, 'nejzhavejsi', BUILD_NOW).filter(d => d.status === 'active' && d.temperature > 0);
-const priced = priceOrder(DEALS,'difference',BUILD_NOW).filter(d => d.comparison?.kind === 'next_offer' && saving(d));
+const community = sortDeals(FEED, 'nejzhavejsi', BUILD_NOW).filter(d => d.status === 'active' && d.temperature > 0);
+const priced = priceOrder(FEED,'difference',BUILD_NOW).filter(d => d.comparison?.kind === 'next_offer' && saving(d));
 const delivered = priced.filter(d => d.comparison?.sameDelivery);
 const fallback = !community.length;
 const heading = !fallback ? 'Nejžhavější akce' : delivered.length ? 'Včetně dopravy' : 'Rozdíly v cenách';

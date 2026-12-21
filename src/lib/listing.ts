@@ -1,7 +1,7 @@
-import { DEALS, BUILD_NOW } from './deals';
+import { FEED, BUILD_NOW } from './deals';
 import { SORTS, isLive, priceOrder, sortDeals, paginate, PAGE_SIZE, type SortKey } from './ranking';
 
-const live = DEALS.filter(d => isLive(d, BUILD_NOW));
+const live = FEED.filter(d => isLive(d, BUILD_NOW));
 export const priceMode = live.length > 0 && live.every(d => d.votesUp + d.votesDown === 0);
 const curated = live.some(d => d.editorsPick);
 const priceLabels = [
@@ -18,7 +18,7 @@ export function sortedListing(key: SortKey) {
     if (key === 'oblibene' && !curated) return priceOrder(live, 'ratio', BUILD_NOW)
       .sort((a,b) => Number(!!b.comparison?.sameDelivery) - Number(!!a.comparison?.sameDelivery));
   }
-  return sortDeals(DEALS, key, BUILD_NOW);
+  return sortDeals(FEED, key, BUILD_NOW);
 }
 
 /** getStaticPaths helper: page 1 is the base path, pages 2..n are `${base}${n}/`. */
