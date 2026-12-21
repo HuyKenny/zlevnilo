@@ -1,4 +1,4 @@
-import { CJ_CLICK_HOSTS, CJ_PID, SHOPS } from '../data/catalog.ts';
+import { CJ_CLICK_HOSTS, CJ_PID, EHUB_AID, SHOPS } from '../data/catalog.ts';
 import type { Shop } from './types.ts';
 
 /** Query parameters that only track the visitor and never change the product. */
@@ -65,8 +65,12 @@ export function trackedLink(goUrl: string | null | undefined, dealUrl: string): 
   } catch {
     return null;
   }
-  if (u.protocol !== 'https:' || !CJ_CLICK_HOSTS.includes(u.hostname) || !u.pathname.startsWith(`/click-${CJ_PID}-`)) return null;
-  const dest = u.searchParams.get('url');
   const shop = shopForUrl(dealUrl);
+  if (!shop || u.protocol !== 'https:') return null;
+  let dest: string | null = null;
+  if (CJ_CLICK_HOSTS.includes(u.hostname) && u.pathname.startsWith(`/click-${CJ_PID}-`)) dest = u.searchParams.get('url');
+  // eHub: our publisher id and exactly the campaign of the deal's shop
+  else if (u.hostname === 'ehub.cz' && u.pathname === '/system/scripts/click.php' && u.searchParams.get('a_aid') === EHUB_AID && !!shop.ehub && u.searchParams.get('a_bid') === shop.ehub)
+    dest = u.searchParams.get('desturl');
   return dest && shop && shopForUrl(dest)?.slug === shop.slug ? goUrl : null;
 }

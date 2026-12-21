@@ -68,7 +68,7 @@ export interface Shop {
   /** Allowed redirect hosts for /go/ links. */
   hosts: string[];
   /** CJ advertiser id when the shop's products come from CJ (website id = CJ_PID). */
-  cj?: string;
+  cj?: string; /** eHub campaign a_bid (public, part of every click link) */ ehub?: string;
   /** Category for products whose own category does not match a rule. */
   defaultCategory?: string;
   /**

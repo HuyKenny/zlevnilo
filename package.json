@@ -23,8 +23,9 @@
     "export:local": "node scripts/export-deals.mjs --local",
     "test:prep": "npm run db:reset && npm run import:local && npm run build",
     "fetch:cj": "node scripts/fetch-cj.ts",
-    "import:cj": "node scripts/import.ts --cj --apply-local && node scripts/export-deals.mjs --local && node scripts/images.mjs",
-    "real:prep": "npm run db:migrate && node scripts/seed.mjs --empty && npm run import:cj && npm run build"
+    "import:cj": "node scripts/import.ts --cj --ehub --max 160 --apply-local && node scripts/export-deals.mjs --local && node scripts/images.mjs",
+    "real:prep": "npm run db:migrate && node scripts/seed.mjs --empty && npm run import:cj && npm run build",
+    "fetch:feeds": "node scripts/fetch-feeds.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

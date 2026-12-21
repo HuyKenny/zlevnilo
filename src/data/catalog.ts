@@ -1,7 +1,11 @@
 import type { Brand, Category, Shop, User } from '@/lib/types';
+// eHub shops: generated from the eHub API (public data only: name, domain, campaign a_bid). `existing` adds the a_bid
+// to shops that are already listed below.
+import EHUB from './shops-ehub.json' with { type: 'json' };
+const EHUB_EXISTING = EHUB.existing as Record<string, string>;
 
 // Shops we track. `hosts` = the only redirect targets /go/ may send a visitor to.
-export const SHOPS: Shop[] = [
+export const SHOPS: Shop[] = ([
   { slug: 'alza', name: 'Alza.cz', domain: 'alza.cz', hosts: ['www.alza.cz', 'alza.cz'] },
   { slug: 'smarty', name: 'Smarty.cz', domain: 'smarty.cz', hosts: ['www.smarty.cz'] },
   { slug: 'bscom', name: 'BScom', domain: 'bscom.cz', hosts: ['www.bscom.cz'] },
@@ -30,10 +34,13 @@ export const SHOPS: Shop[] = [
   { slug: 'philips', name: 'Philips', domain: 'philips.cz', hosts: ['www.philips.cz'], cj: '5223984', defaultCategory: 'domaci-spotrebice' },
   { slug: 'gorenje', name: 'Gorenje', domain: 'cz.gorenje.com', hosts: ['cz.gorenje.com'], cj: '6112132', defaultCategory: 'domaci-spotrebice' },
   { slug: 'freshlabels', name: 'Freshlabels', domain: 'freshlabels.cz', hosts: ['www.freshlabels.cz'], cj: '4643822', defaultCategory: 'moda' },
-];
+  ...(EHUB.shops as Shop[]),
+] as Shop[]).map((s) => (EHUB_EXISTING[s.slug] ? { ...s, ehub: EHUB_EXISTING[s.slug] } : s));
 
 /** CJ website id of zlevnilo.cz (public: part of every CJ click link). */
 export const CJ_PID = '101965333';
+/** eHub publisher id (public: part of every eHub click link). */
+export const EHUB_AID = '052443b7';
 /** CJ click domains a tracked link may start with. */
 export const CJ_CLICK_HOSTS = ['www.anrdoezrs.net', 'www.dpbolvw.net', 'www.jdoqocy.com', 'www.kqzyfj.com', 'www.tkqlhce.com', 'www.emjcd.com'];
 
@@ -52,7 +59,9 @@ export const CATEGORIES: Category[] = [
   { slug: 'dum-zahrada', name: 'Dům a zahrada', icon: 'sofa' },
   { slug: 'kuchyne', name: 'Kuchyně', parent: 'dum-zahrada' },
   { slug: 'zvirata', name: 'Chovatelské potřeby', icon: 'house' },
-  { slug: 'potraviny', name: 'Potraviny a nápoje', icon: 'store' },
+  { slug: 'potraviny', name: 'Potraviny a nápoje', icon: 'coffee' },
+  { slug: 'knihy', name: 'Knihy a papírnictví', icon: 'book-open' },
+  { slug: 'auto-moto', name: 'Auto-moto', icon: 'car' },
   { slug: 'sluzby', name: 'Služby a předplatné', icon: 'ticket' },
 ];
 

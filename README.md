@@ -29,7 +29,8 @@ Bez D1 jde jen statický náhled: `npm run build && npx astro preview` (hlasová
 | `npm run e2e` | Playwright, desktop 1363 px + mobil 390 px (Chromium; WebKit v CI s `--with-deps`) |
 | `npm run import:sample` | importér nad `samples/feeds/` jen na zkoušku (vypíše kandidáty, nic nezapíše do D1) |
 | `npm run fetch:cj` | stáhne produkty obchodů z CJ (`CJ_API_KEY`, `CJ_CID` v prostředí) do `data/feeds/cj/` |
-| `npm run import:cj` | vyhodnotí CJ obchody (srovnání EAN, pokles od minulé kontroly, sleva obchodu), zapíše do lokální D1, export pro build |
+| `npm run fetch:feeds` | stáhne XML feedy eHub obchodů (`FEEDS_JSON` = JSON nebo cesta k souboru; URL nesou tokeny, nikdy do repa) do `data/feeds/ehub/` |
+| `npm run import:cj` | vyhodnotí CJ i eHub obchody (srovnání EAN, pokles od minulé kontroly, sleva obchodu), zapíše do lokální D1, export pro build |
 | `npm run import:local` | importér + zápis do lokální D1 + export pro build |
 | `node scripts/visual-check.mjs` | geometrie a snímky pro vizuální porovnání |
 

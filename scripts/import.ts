@@ -1,7 +1,8 @@
 // Feed importer. Local only unless run in CI with real secrets:
 //   node scripts/import.ts --sample [--apply-local]      sample feeds from samples/feeds
 //   node scripts/import.ts --feeds <file.json> [--apply-local]
-//   node scripts/import.ts --cj [--apply-local]          CJ shops downloaded by scripts/fetch-cj.ts (data/feeds/cj/)
+//   node scripts/import.ts --cj --ehub [--apply-local]   shops prepared by scripts/fetch-cj.ts (data/feeds/cj/) and
+//                                                        scripts/fetch-feeds.ts (eHub XML feeds → data/feeds/ehub/)
 // Caps per run: --per-shop N (default 8), --max N (default 80).
 // Prints a report, writes SQL (idempotent upserts) and the new price snapshot (gzip, outside D1).
 import { execFileSync } from 'node:child_process';
@@ -12,12 +13,12 @@ import { BRANDS, SHOPS } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
-import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
 
-interface FeedConf { shop: string; type: 'google' | 'heureka' | 'cj'; url: string; defaultCategory?: string; affiliate?: boolean; maxBytes?: number }
+interface FeedConf { shop: string; type: 'google' | 'heureka' | 'prepared'; url: string; defaultCategory?: string; affiliate?: boolean; maxBytes?: number }
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -25,17 +26,25 @@ const flag = (n: string) => args.includes(n);
 const opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const SAMPLE = flag('--sample');
 const CJ = flag('--cj');
+const EHUB = flag('--ehub');
+const PREPARED = CJ || EHUB;
 const PER_SHOP = Number(opt('--per-shop') ?? 8);
 const MAX = Number(opt('--max') ?? 80);
 // FEEDS_JSON (CI secret) may hold the JSON itself; --feeds takes a file. Feed URLs carry tokens: never print them.
-const inline = !SAMPLE && !opt('--feeds') && process.env.FEEDS_JSON?.trim().startsWith('[') ? process.env.FEEDS_JSON : null;
-const feedsFile = SAMPLE ? path.join(ROOT, 'samples/feeds/feeds.json') : opt('--feeds') ?? (CJ ? undefined : process.env.FEEDS_JSON);
-if (!feedsFile && !inline && !CJ) throw new Error('usage: --sample | --feeds <file.json> (or FEEDS_JSON) | --cj');
+const inline = !SAMPLE && !PREPARED && !opt('--feeds') && process.env.FEEDS_JSON?.trim().startsWith('[') ? process.env.FEEDS_JSON : null;
+const feedsFile = SAMPLE ? path.join(ROOT, 'samples/feeds/feeds.json') : opt('--feeds') ?? (PREPARED ? undefined : process.env.FEEDS_JSON);
+if (!feedsFile && !inline && !PREPARED) throw new Error('usage: --sample | --feeds <file.json> (or FEEDS_JSON) | --cj | --ehub');
 const feeds: FeedConf[] = feedsFile || inline ? (JSON.parse(inline ?? fs.readFileSync(feedsFile!, 'utf8')) as FeedConf[]) : [];
 if (CJ)
   for (const s of SHOPS.filter((x) => x.cj))
-    feeds.push({ shop: s.slug, type: 'cj', url: `data/feeds/cj/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
-const snapFile = path.join(ROOT, 'data/snapshot', SAMPLE ? 'sample.json.gz' : CJ && !feedsFile && !inline ? 'cj.json.gz' : 'feeds.json.gz');
+    feeds.push({ shop: s.slug, type: 'prepared', url: `data/feeds/cj/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
+if (EHUB)
+  for (const s of SHOPS.filter((x) => x.ehub))
+    feeds.push({ shop: s.slug, type: 'prepared', url: `data/feeds/ehub/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
+const snapFile = path.join(ROOT, 'data/snapshot', SAMPLE ? 'sample.json.gz' : PREPARED && !feedsFile && !inline ? 'prepared.json.gz' : 'feeds.json.gz');
+// the CJ-only runs before 21. 12. 2026 kept their snapshot in cj.json.gz
+const legacySnap = path.join(ROOT, 'data/snapshot/cj.json.gz');
+if (PREPARED && !fs.existsSync(snapFile) && fs.existsSync(legacySnap)) fs.copyFileSync(legacySnap, snapFile);
 const now = new Date(process.env.ZL_NOW ?? Date.now());
 const nowIso = now.toISOString();
 
@@ -46,11 +55,20 @@ for (const f of feeds) {
   if (!SHOPS.some((s) => s.slug === f.shop)) { report.push({ shop: f.shop, offers: 0, error: 'unknown shop (not in catalog allow-list)' }); continue; }
   try {
     let parsed: Offer[];
-    if (f.type === 'cj') {
-      // already normalised by scripts/fetch-cj.ts (haléře, sale window, tracked link)
+    if (f.type === 'prepared') {
+      // already normalised by scripts/fetch-cj.ts / fetch-feeds.ts (haléře, sale window, tracked link)
       const file = path.resolve(ROOT, f.url);
-      if (!fs.existsSync(file)) throw new Error('not downloaded yet (run scripts/fetch-cj.ts)');
-      parsed = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Offer);
+      if (!fs.existsSync(file)) throw new Error('not downloaded yet');
+      // ~2 M prepared offers: keep only those that can ever become a deal (in stock, new, from the minimum price);
+      // the rest would only cost memory. Lines are parsed one by one, never as one giant array of strings.
+      parsed = [];
+      const text = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8');
+      for (let a = 0, b = text.indexOf('\n'); a < text.length; a = b + 1, b = text.indexOf('\n', a)) {
+        if (b < 0) b = text.length;
+        if (b === a) continue;
+        const o = JSON.parse(text.slice(a, b)) as Offer;
+        if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice) parsed.push(o);
+      }
     } else {
       const src = /^https?:/.test(f.url) ? f.url : path.resolve(ROOT, f.url);
       const xml = await fetchFeed(src, { ...DEFAULT_LIMITS, maxBytes: f.maxBytes ?? DEFAULT_LIMITS.maxBytes });
@@ -58,7 +76,7 @@ for (const f of feeds) {
     }
     // product URLs must belong to the shop's allow-listed hosts (no open redirects via feed content)
     const ok = parsed.filter((o) => shopForUrl(o.url)?.slug === f.shop && !isStaleListing(o));
-    offers.push(...ok);
+    for (const o of ok) offers.push(o); // no spread: a 240k-item feed overflows the call stack
     report.push({ shop: f.shop, offers: ok.length });
   } catch (e) {
     report.push({ shop: f.shop, offers: 0, error: (e as Error).message });
@@ -96,7 +114,12 @@ const CAT_RULES: [RegExp, string][] = [
 const categoryFor = (o: Offer, f?: FeedConf) => CAT_RULES.find(([re]) => re.test(`${o.category ?? ''} ${o.title}`))?.[1] ?? f?.defaultCategory ?? 'elektronika';
 const brandFor = (o: Offer) => BRANDS.find((b) => b.slug === slugify(o.brand ?? '') || new RegExp(`^${b.name}\\b`, 'i').test(o.title))?.slug ?? null;
 // feed titles sometimes end with an empty attribute ("…, velikost", "…, barva")
-const cleanTitle = (t: string) => t.replace(/,\s*(velikost|barva|varianta)\s*$/i, '').replace(/\s+/g, ' ').trim();
+const cleanTitle = (t: string) =>
+  t
+    .replace(/&(amp|quot|apos|lt|gt);/g, (_, e: string) => ({ amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' })[e]!) // double-escaped feeds
+    .replace(/,\s*(velikost|barva|varianta)\s*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 const kc = (h: number) => `${(h / 100).toLocaleString('cs-CZ').replace(/\s/g, '\u00a0')}\u00a0Kč`;
 
 function summary(c: Candidate): string {

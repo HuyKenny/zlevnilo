@@ -40,86 +40,107 @@ const parser = new XMLParser({
   isArray: (name) => ['item', 'entry', 'SHOPITEM', 'DELIVERY', 'g:shipping', 'PARAM'].includes(name),
 });
 
-const unescape = (s: unknown) =>
-  typeof s === 'string' ? s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&') : s == null ? '' : String((s as { '#text'?: string })['#text'] ?? s);
+// Only the five XML escapes and numeric character references are decoded (no entity expansion of any kind).
+const decodeRefs = (s: string) =>
+  s
+    .replace(/&#x([0-9a-f]{1,6});/gi, (m, h) => { const n = parseInt(h, 16); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m; })
+    .replace(/&#(\d{1,7});/g, (m, d) => { const n = Number(d); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m; })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const first = (v: unknown): unknown => (Array.isArray(v) ? v.find((x) => x != null && x !== '') : v);
+const unescape = (v: unknown): string => {
+  const s = first(v);
+  if (typeof s === 'string') return decodeRefs(s);
+  if (s == null) return '';
+  if (typeof s === 'object') { const t = (s as { '#text'?: unknown })['#text']; return t == null ? '' : decodeRefs(String(t)); }
+  return String(s);
+};
 const str = (v: unknown) => unescape(v).trim();
+/** Product names: some feeds escape twice ("Light &amp;amp; Sterilised"); one more pass is safe because pages escape on output. */
+const name = (v: unknown) => { const s = str(v); return /&(amp|quot|apos|lt|gt|#\d+|#x[0-9a-f]+);/i.test(s) ? decodeRefs(s) : s; };
 const https = (u: string) => (/^https:\/\//i.test(u) ? u : null);
 
-/** Google Merchant (RSS 2.0 or Atom) feed. */
+export type Item = Record<string, unknown>;
+/** Value of a Google field with or without the g: prefix (stream parsing strips prefixes). */
+const gv = (it: Item, k: string) => str(it[`g:${k}`] ?? it[k]);
+
+/** One Google Merchant item (RSS item or Atom entry) → Offer, or null when it lacks a usable CZK price or https link. */
+export function googleItem(it: Item, shop: string, now = new Date()): Offer | null {
+  const regular = parseMoney(gv(it, 'price'));
+  const sale = parseMoney(gv(it, 'sale_price'));
+  let saleActive = sale != null;
+  const eff = gv(it, 'sale_price_effective_date');
+  if (sale != null && eff.includes('/')) {
+    const [from, to] = eff.split('/').map((x) => new Date(x));
+    saleActive = !(from && now < from) && !(to && now > to);
+  }
+  const price = saleActive && sale != null && regular != null && sale < regular ? sale : regular;
+  if (price == null || price <= 0) return null;
+  const linkAttr = (first(it.link) as { '@href'?: string } | undefined)?.['@href'];
+  const url = https(gv(it, 'link') || str(linkAttr));
+  if (!url) return null;
+  const ships = [it['g:shipping'] ?? it.shipping].flat().filter(Boolean) as Item[];
+  const shipPrices = ships.map((s) => parseMoney(str(s['g:price'] ?? s.price))).filter((x): x is number => x != null);
+  return {
+    shop,
+    offerId: gv(it, 'id') || url,
+    ean: normalizeGtin(gv(it, 'gtin')),
+    title: name(it['g:title'] ?? it.title),
+    url,
+    price,
+    listPrice: saleActive && regular != null && price < regular ? regular : null,
+    shipping: shipPrices.length ? Math.min(...shipPrices) : null,
+    inStock: /^in[ _]stock$/i.test(gv(it, 'availability')),
+    isNew: !gv(it, 'condition') || gv(it, 'condition') === 'new',
+    brand: gv(it, 'brand') || null,
+    image: https(gv(it, 'image_link')),
+    category: gv(it, 'product_type') || gv(it, 'google_product_category') || null,
+    coupon: null,
+  };
+}
+
+/** One Heureka SHOPITEM → Offer. PRICE_VAT is the final price; DELIVERY gives per-carrier prices. */
+export function heurekaItem(it: Item, shop: string): Offer | null {
+  const price = parseMoney(str(it.PRICE_VAT));
+  if (price == null || price <= 0) return null;
+  const url = https(str(it.URL));
+  if (!url) return null;
+  const deliveries = ([it.DELIVERY].flat().filter(Boolean) as Item[]).map((d) => parseMoney(str(d.DELIVERY_PRICE))).filter((x): x is number => x != null);
+  const dd = str(it.DELIVERY_DATE);
+  // Optional extension used by some affiliate feeds: VOUCHER code with the price AFTER the voucher in PRICE_VAT.
+  const vCode = str(it.VOUCHER_CODE);
+  const list = parseMoney(str(it.PRICE_VAT_ORIGINAL)); // non-standard; null in plain Heureka feeds
+  return {
+    shop,
+    offerId: str(it.ITEM_ID) || url,
+    ean: normalizeGtin(str(it.EAN)),
+    title: name(it.PRODUCTNAME) || name(it.PRODUCT),
+    url,
+    price,
+    listPrice: list != null && list > price ? list : null,
+    shipping: deliveries.length ? Math.min(...deliveries) : null,
+    inStock: dd === '0' || dd === '',
+    isNew: !/bazar|rozbalen|použit|repas/i.test(str(it.PRODUCTNAME) + ' ' + str(it.ITEM_TYPE)),
+    brand: str(it.MANUFACTURER) || null,
+    image: https(str(it.IMGURL)),
+    category: str(it.CATEGORYTEXT) || null,
+    coupon: vCode ? { code: vCode, amount: parseMoney(str(it.VOUCHER_AMOUNT)), percent: null, included: str(it.VOUCHER_INCLUDED) !== '0' } : null,
+  };
+}
+
+/** Google Merchant (RSS 2.0 or Atom) feed held in memory (fixtures, small feeds). */
 export function parseGoogle(xml: string, shop: string, now = new Date()): Offer[] {
   assertNoDoctype(xml);
   const doc = parser.parse(xml);
-  const items: Record<string, unknown>[] = doc?.rss?.channel?.item ?? doc?.feed?.entry ?? [];
-  const out: Offer[] = [];
-  for (const it of items) {
-    const g = (k: string) => str(it[`g:${k}`]);
-    const regular = parseMoney(g('price'));
-    const sale = parseMoney(g('sale_price'));
-    let saleActive = sale != null;
-    const eff = g('sale_price_effective_date');
-    if (sale != null && eff.includes('/')) {
-      const [from, to] = eff.split('/').map((x) => new Date(x));
-      saleActive = !(from && now < from) && !(to && now > to);
-    }
-    const price = saleActive && sale != null && regular != null && sale < regular ? sale : regular;
-    if (price == null || price <= 0) continue;
-    const url = https(g('link') || str(it.link));
-    if (!url) continue;
-    const ships = (it['g:shipping'] as Record<string, unknown>[] | undefined) ?? [];
-    const shipPrices = ships.map((s) => parseMoney(str(s['g:price']))).filter((x): x is number => x != null);
-    out.push({
-      shop,
-      offerId: g('id'),
-      ean: normalizeGtin(g('gtin')),
-      title: g('title') || str(it.title),
-      url,
-      price,
-      listPrice: saleActive && regular != null && price < regular ? regular : null,
-      shipping: shipPrices.length ? Math.min(...shipPrices) : null,
-      inStock: /^in[ _]stock$/i.test(g('availability')),
-      isNew: !g('condition') || g('condition') === 'new',
-      brand: g('brand') || null,
-      image: https(g('image_link')),
-      category: g('product_type') || g('google_product_category') || null,
-      coupon: null,
-    });
-  }
-  return out;
+  const items: Item[] = doc?.rss?.channel?.item ?? doc?.feed?.entry ?? [];
+  return items.map((it) => googleItem(it, shop, now)).filter((o): o is Offer => o !== null);
 }
 
-/** Heureka XML feed (SHOP/SHOPITEM). PRICE_VAT is the final price; DELIVERY gives per-carrier prices. */
+/** Heureka XML feed (SHOP/SHOPITEM) held in memory. */
 export function parseHeureka(xml: string, shop: string): Offer[] {
   assertNoDoctype(xml);
   const doc = parser.parse(xml);
-  const items: Record<string, unknown>[] = doc?.SHOP?.SHOPITEM ?? [];
-  const out: Offer[] = [];
-  for (const it of items) {
-    const price = parseMoney(str(it.PRICE_VAT));
-    if (price == null || price <= 0) continue;
-    const url = https(str(it.URL));
-    if (!url) continue;
-    const deliveries = ((it.DELIVERY as Record<string, unknown>[] | undefined) ?? []).map((d) => parseMoney(str(d.DELIVERY_PRICE))).filter((x): x is number => x != null);
-    const dd = str(it.DELIVERY_DATE);
-    // Optional extension used by some affiliate feeds: VOUCHER code with the price AFTER the voucher in PRICE_VAT.
-    const vCode = str(it.VOUCHER_CODE);
-    out.push({
-      shop,
-      offerId: str(it.ITEM_ID) || url,
-      ean: normalizeGtin(str(it.EAN)),
-      title: str(it.PRODUCTNAME) || str(it.PRODUCT),
-      url,
-      price,
-      listPrice: parseMoney(str(it.PRICE_VAT_ORIGINAL)), // non-standard; null in plain Heureka feeds
-      shipping: deliveries.length ? Math.min(...deliveries) : null,
-      inStock: dd === '0' || dd === '',
-      isNew: !/bazar|rozbalen|použit|repas/i.test(str(it.PRODUCTNAME) + ' ' + str(it.ITEM_TYPE)),
-      brand: str(it.MANUFACTURER) || null,
-      image: https(str(it.IMGURL)),
-      category: str(it.CATEGORYTEXT) || null,
-      coupon: vCode ? { code: vCode, amount: parseMoney(str(it.VOUCHER_AMOUNT)), percent: null, included: str(it.VOUCHER_INCLUDED) !== '0' } : null,
-    });
-  }
-  return out;
+  const items: Item[] = doc?.SHOP?.SHOPITEM ?? [];
+  return items.map((it) => heurekaItem(it, shop)).filter((o): o is Offer => o !== null);
 }
 
 /** Price after a coupon, subtracting it only when the feed price does NOT already include it. */

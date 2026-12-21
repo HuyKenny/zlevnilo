@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 # Production refresh of zlevnilo.cz (Cloudflare Pages project "zlevnilo", D1 "zlevnilo-prod").
 #   scripts/deploy-prod.sh            import CJ feeds already in data/feeds/cj/ → D1 → export → build → deploy
-#   scripts/deploy-prod.sh --fetch    download the CJ feeds first (~45 min, sequential; needs CJ_API_KEY + CJ_CID)
+#   scripts/deploy-prod.sh --fetch    download CJ (~35 min, sequential; CJ_API_KEY + CJ_CID) and, at the same time,
+#                                     the eHub XML feeds (FEEDS_JSON = inline JSON or a file; the URLs carry tokens)
 #   scripts/deploy-prod.sh --quick    no import: rebuild from the current production data (CSS/JS/text fixes)
 # Needs CLOUDFLARE_API_TOKEN (or CLOUDFLARE_EMAIL + CLOUDFLARE_API_KEY) and CLOUDFLARE_ACCOUNT_ID in the environment.
 # Runs nightly in GitHub Actions (.github/workflows/refresh.yml); manual runs: Actions → refresh → mode.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ "${1:-}" == "--fetch" ]]; then node scripts/fetch-cj.ts; fi
-if [[ "${1:-}" != "--quick" ]]; then node scripts/import.ts --cj --apply-remote; fi
+if [[ "${1:-}" == "--fetch" ]]; then
+  # different servers: CJ (one API, strictly sequential) and the eHub shops' feeds run side by side.
+  # A failed fetch keeps the previous files, so the import still runs on what is there.
+  node scripts/fetch-feeds.ts & feeds=$!
+  node scripts/fetch-cj.ts || echo "fetch-cj failed, previous CJ files kept"
+  wait $feeds || echo "fetch-feeds failed, previous feed files kept"
+fi
+if [[ "${1:-}" != "--quick" ]]; then node scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-160}" --apply-remote; fi
 node scripts/export-deals.mjs --remote
 node scripts/images.mjs
 ZL_ENV=production npx astro build
