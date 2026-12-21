@@ -13,7 +13,7 @@ import { BRANDS, SHOPS } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
-import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, snapKey, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
@@ -128,7 +128,17 @@ for (const f of feeds) {
 const ignoreList = new Set(SHOPS.filter((x) => x.ignoreListPrice).map((x) => x.slug));
 const share = new Map([...listShare(offers), ...preparedShare]); // prepared shops: share over all their usable offers
 const allCands = evaluate(offers, prev, undefined, ignoreList, share);
-const cands = capCandidates(allCands, PER_SHOP, MAX);
+// deals already live: within a group of size/colour variants the live one stays (stable URL), the others expire
+const APPLY = flag('--apply-local') || flag('--apply-remote');
+const d1Target = flag('--apply-remote') ? ['--remote', '--env', 'production'] : ['--local'];
+const d1Name = d1Target[0] === '--remote' ? 'zlevnilo-prod' : 'zlevnilo';
+const d1json = (cmd: string) =>
+  JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', d1Name, ...d1Target, '--json', '--command', cmd], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString())[0].results;
+const live = APPLY
+  ? new Set((d1json(`SELECT source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { source_key: string }[]).map((d) => d.source_key))
+  : new Set<string>();
+const goodCands = representatives(allCands, live);
+const cands = capCandidates(goodCands, PER_SHOP, MAX, live);
 const okShops = new Set(report.filter((r) => !r.error).map((r) => r.shop));
 
 // 3) map to deal rows
@@ -237,13 +247,11 @@ console.log(`shops whose struck prices are ignored (>40 % "on sale" or set in ca
 for (const r of rows) console.log(`  ${r.comp_kind.padEnd(10)} −${String(r.pct).padStart(2)} %  ${kc(r.price).padStart(12)}  ${r.shop.padEnd(8)} ${r.title}`);
 
 // 5) apply to D1 (local, or production with --apply-remote) and evaluate price alerts
-if (flag('--apply-local') || flag('--apply-remote')) {
-  const target = flag('--apply-remote') ? ['--remote', '--env', 'production'] : ['--local'];
-  const d1 = (file: string) => execFileSync('npx', ['wrangler', 'd1', 'execute', target[0] === '--remote' ? 'zlevnilo-prod' : 'zlevnilo', ...target, '--yes', '--file', file], { cwd: ROOT, stdio: 'pipe' });
-  const d1json = (cmd: string) => JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', target[0] === '--remote' ? 'zlevnilo-prod' : 'zlevnilo', ...target, '--json', '--command', cmd], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString())[0].results;
+if (APPLY) {
+  const d1 = (file: string) => execFileSync('npx', ['wrangler', 'd1', 'execute', d1Name, ...d1Target, '--yes', '--file', file], { cwd: ROOT, stdio: 'pipe' });
   if (sql.length) d1(path.join(outDir, 'last-run.sql'));
   // expire imported deals that no longer qualify (price back up, sold out, gone) — only for shops fetched OK in this run
-  const stillGood = new Set(allCands.map((c) => `${c.offer.shop}:${c.offer.offerId}`));
+  const stillGood = new Set(goodCands.map((c) => `${c.offer.shop}:${c.offer.offerId}`)); // one variant per model
   const active = d1json(`SELECT id, shop, source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string }[];
   const expire = active.filter((d) => okShops.has(d.shop) && !stillGood.has(d.source_key));
   if (expire.length) {
@@ -264,5 +272,5 @@ if (flag('--apply-local') || flag('--apply-remote')) {
     fs.writeFileSync(path.join(outDir, 'last-notify.sql'), notif.join('\n') + '\n');
     d1(path.join(outDir, 'last-notify.sql'));
   }
-  console.log(`applied to ${target[0] === '--remote' ? 'PRODUCTION' : 'local'} D1: ${deals.length} deals, alert checks: ${notif.length ? notif.filter((s) => s.startsWith('INSERT OR IGNORE')).length : 0} matches`);
+  console.log(`applied to ${d1Target[0] === '--remote' ? 'PRODUCTION' : 'local'} D1: ${deals.length} deals, alert checks: ${notif.length ? notif.filter((s) => s.startsWith('INSERT OR IGNORE')).length : 0} matches`);
 }

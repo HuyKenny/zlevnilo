@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toOffer } from '../../scripts/fetch-cj';
 import { shopBySlug } from '../../src/data/catalog';
-import { ADULT, capCandidates, evaluate, listShare, NOT_COMPARABLE, variantKey } from '../../src/import/evaluate';
+import { ADULT, capCandidates, evaluate, listShare, NOT_COMPARABLE, representatives, variantKey } from '../../src/import/evaluate';
 import type { Offer } from '../../src/import/parse';
 import { trackedLink } from '../../src/lib/url';
 
@@ -77,6 +77,20 @@ describe('capCandidates', () => {
   });
 });
 
+describe('representatives', () => {
+  it('keeps one size per model and prefers the one already live', () => {
+    const c = ['42', '43 1/3', '44 2/3'].map((v, i) => ({
+      offer: { shop: 'a', offerId: `s${i}`, title: `adidas BARREDA DECODE, bílá, velikost ${v}` } as Offer,
+      total: 100000, reason: 'next_offer' as const, compPrice: 150000, pct: 33, sameDelivery: true, shopList: null,
+    }));
+    const live = new Set(['a:s2']);
+    const r = representatives(c, live).filter((x) => x.offer.title.includes('BARREDA'));
+    expect(r).toHaveLength(1);
+    expect(r[0]!.offer.offerId).toBe('s2');
+    expect(representatives(c).filter((x) => x.offer.title.includes('BARREDA'))).toHaveLength(1);
+  });
+});
+
 describe('variants', () => {
   it('colour codes of one model collapse, different models stay', () => {
     expect(variantKey('Sonicare DiamondClean 9900 - HX9813/91')).toBe(variantKey('Sonicare DiamondClean 9900 - HX9813/98'));
@@ -86,6 +100,9 @@ describe('variants', () => {
     expect(variantKey('JBL Tune 680NC barva Blue JBLT680NCBLU')).toBe(variantKey('JBL Tune 680NC barva Beige JBLT680NCBEG'));
     expect(variantKey('Dámské boty Cassia Sl W 385279 02 - Puma 40')).toBe(variantKey('Dámské boty Cassia Sl W 385279 02 - Puma 38,5'));
     expect(variantKey('Schwarzkopf barva na vlasy 5.0')).not.toBe(variantKey('Schwarzkopf barva na vlasy 6.0'));
+    expect(variantKey('adidas BARREDA DECODE Pánská volnočasová obuv, bílá, velikost 43 1/3')).toBe(variantKey('adidas BARREDA DECODE Pánská volnočasová obuv, bílá, velikost 44 2/3'));
+    expect(variantKey('adidas BARREDA DECODE Pánská volnočasová obuv, bílá, velikost 42')).toBe(variantKey('adidas BARREDA DECODE Pánská volnočasová obuv, bílá, velikost 43 1/3'));
+    expect(variantKey('adidas BARREDA DECODE Pánská volnočasová obuv, bílá')).not.toBe(variantKey('adidas BARREDA DECODE Pánská volnočasová obuv, černá'));
   });
 });
 

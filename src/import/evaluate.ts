@@ -148,21 +148,35 @@ export function listShare(offers: Offer[]): Map<string, number> {
  * Caps how many candidates one run imports: the most trustworthy kinds first (next offer, last check, shop list),
  * then the biggest discount; at most `perShop` per shop and `total` overall, so one clearance sale cannot flood the site.
  */
-export function capCandidates(c: Candidate[], perShop: number, totalMax: number): Candidate[] {
+export function capCandidates(c: Candidate[], perShop: number, totalMax: number, prefer: ReadonlySet<string> = new Set()): Candidate[] {
   const used = new Map<string, number>();
-  const seen = new Set<string>();
   const out: Candidate[] = [];
-  for (const x of c) {
+  for (const x of representatives(c, prefer)) {
     if (out.length >= totalMax) break;
-    const vk = `${x.offer.shop}|${variantKey(x.offer.title)}`;
-    if (seen.has(vk)) continue; // colour/size variants of one product become one deal
-    seen.add(vk);
     const n = used.get(x.offer.shop) ?? 0;
     if (n >= perShop) continue;
     used.set(x.offer.shop, n + 1);
     out.push(x);
   }
   return out;
+}
+
+const groupKey = (o: Offer) => `${o.shop}|${variantKey(o.title)}`;
+
+/**
+ * One candidate per shop and product model: colour/size variants (each with its own EAN) become one deal. The variant
+ * already live on the site wins (`prefer` = its shop:offerId), so deal URLs stay stable; otherwise the best-ranked one.
+ * Order follows the input ranking.
+ */
+export function representatives(c: Candidate[], prefer: ReadonlySet<string> = new Set()): Candidate[] {
+  const pick = new Map<string, Candidate>();
+  for (const x of c) {
+    const g = groupKey(x.offer);
+    const cur = pick.get(g);
+    if (!cur || (!prefer.has(snapKey(cur.offer)) && prefer.has(snapKey(x.offer)))) pick.set(g, x);
+  }
+  const chosen = new Set(pick.values());
+  return c.filter((x) => chosen.has(x));
 }
 
 export function nextSnapshot(offers: Offer[], seenAt: string): Snapshot {
@@ -178,8 +192,9 @@ export function variantKey(title: string): string {
     .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[,\s]*\b(barva|velikost|varianta|veľkosť|size|color)\s*:.*$/u, '') // "… Barva: Modrá, Velikost: S"
+    .replace(/[,\s]+(velikost|vel\.|veľkosť|size)\s+[0-9a-z.,/ ]{1,14}$/u, '') // "…, bílá, velikost 43 1/3"
     .replace(/\s+barva\s+\p{L}+\s+[a-z0-9]{6,}$/u, '') // "JBL Tune 680NC barva Blue JBLT680NCBLU"
-    .replace(/(\s+(xxs|xs|s|m|l|xl|xxl|xxxl|[2-5]xl|us [a-z0-9]+|eu \d+|(?:3[4-9]|4[0-9])(?:[.,]5)?))+\s*$/u, '') // trailing size
+    .replace(/(\s+(xxs|xs|s|m|l|xl|xxl|xxxl|[2-5]xl|us [a-z0-9]+|eu \d+|(?:3[4-9]|4[0-9])(?:[.,]5| [12]\/3)?))+\s*$/u, '') // trailing size
     .replace(/([a-z]*\d+[a-z0-9]*)[/-]\d{2,3}\s*$/u, '$1')
     .replace(/\s+/g, ' ')
     .trim();
