@@ -1,0 +1,30 @@
+---
+import Base from '@/layouts/Base.astro';
+import Crumbs from './Crumbs.astro';
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  lead?: string;
+  canonical?: string | null;
+  noindex?: boolean;
+  crumbs?: { name: string; href?: string }[];
+  active?: 'kategorie' | 'kupony' | 'zdarma' | 'akce' | 'diskuze' | 'komunita' | null;
+  wide?: boolean;
+}
+const p = Astro.props;
+const jsonLd = p.crumbs && !p.noindex ? {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: p.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: new URL(c.href, Astro.site).href } : {}) })),
+} : undefined;
+---
+<Base title={p.title} description={p.description} canonical={p.noindex ? null : p.canonical} noindex={p.noindex} active={p.active} jsonLd={jsonLd}>
+  {p.crumbs && <Crumbs items={p.crumbs} />}
+  <div class:list={['doc', { 'doc-wide page': p.wide }]}>
+    <header style="margin-bottom:16px">
+      <h1>{p.h1}</h1>
+      {p.lead && <p class="lead">{p.lead}</p>}
+    </header>
+    <slot />
+  </div>
+</Base>

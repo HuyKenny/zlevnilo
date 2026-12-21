@@ -1,0 +1,18 @@
+---
+import ListingPage from '@/components/ListingPage.astro';
+import { facetDeals, facetIndexable, facetMeta, facetSlugs } from '@/lib/facets';
+import { paginate, pageParams } from '@/lib/listing';
+export function getStaticPaths() {
+  return facetSlugs.kategorie.flatMap((slug) => [
+    { params: { slug, page: undefined } },
+    ...pageParams(facetDeals('kategorie', slug).length).map((n) => ({ params: { slug, page: String(n) } })),
+  ]);
+}
+const slug = Astro.params.slug!;
+const m = facetMeta('kategorie', slug)!;
+const { items, page, pages } = paginate(facetDeals('kategorie', slug), Number(Astro.params.page ?? 1));
+---
+<ListingPage title={m.title} description={m.description} h1={m.h1} lead={m.lead} deals={items} page={page} pages={pages}
+  base={`/kategorie/${slug}/`} listTitle={`Akce: ${m.name}`} listLead="Platné akce od nejnovějších, skončené na konci." crumbs={m.crumbs}
+  active={'kategorie'} filterPreset={{ kategorie: slug }}
+  noindex={!facetIndexable('kategorie', slug)} emptyText={`V ${m.name} teď nemáme žádnou akci. Nastavte si hlídání a dáme vědět.`} />

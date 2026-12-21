@@ -1,0 +1,88 @@
+---
+import type { Deal } from '@/lib/types';
+import Icon from './Icon.astro';
+import VoteBox from './VoteBox.astro';
+import Avatar from './Avatar.astro';
+import { dealPath, imageSrc, BUILD_NOW } from '@/lib/deals';
+import { priceView } from '@/lib/price-view';
+import { typo, relativeTime, formatDate } from '@/lib/format';
+import { shopBySlug } from '@/data/catalog';
+import { isLive } from '@/lib/ranking';
+
+interface Props { deal: Deal; eager?: boolean; headingLevel?: 'h2' | 'h3' }
+const { deal: d, eager = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const href = dealPath(d);
+const pv = priceView(d, BUILD_NOW);
+const shop = shopBySlug(d.shop);
+const live = isLive(d, BUILD_NOW);
+const dead = !live;
+const img200 = imageSrc(d.image, 200);
+const img400 = imageSrc(d.image, 400);
+const goHref = `/go/${d.id}/`;
+const expiringSoon = live && d.expiresAt && new Date(d.expiresAt).getTime() - BUILD_NOW.getTime() < 3 * 86_400_000;
+const deadLabel = d.status === 'soldout' ? 'Vyprodáno' : 'Akce skončila';
+const ctaLabel = d.affiliate ? 'Do obchodu*' : 'Do obchodu';
+const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
+---
+<article class:list={['card', { 'is-dead': dead }]} data-deal={d.id} data-temp={d.temperature}>
+  <a class="card-img" href={href} tabindex="-1" aria-hidden="true">
+    <span class="frame">
+      {img200 ? (
+        <img src={img200} srcset={`${img200} 200w, ${img400} 400w`} sizes="(max-width: 767.98px) 108px, 198px"
+          width="198" height="198" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+      ) : (
+        <Icon name={d.kind === 'coupon' ? 'ticket' : 'image-off'} class="noimg" />
+      )}
+    </span>
+  </a>
+  <div class="card-head">
+    <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={dead} />
+    <div class="head-chips">
+      {d.editorsPick && (d.votesUp + d.votesDown) < 10 && <span class="chip is-pick" title="Vybrala redakce; komunitních hlasů je zatím málo">Redakční výběr</span>}
+      {dead ? (
+        <span class="chip is-dead">{deadLabel}</span>
+      ) : expiringSoon ? (
+        <span class="chip is-warn"><Icon name="clock" />Platí do {formatDate(d.expiresAt!)}</span>
+      ) : (
+        <span class="chip"><time datetime={d.createdAt}>{relativeTime(d.createdAt, BUILD_NOW)}</time></span>
+      )}
+    </div>
+  </div>
+  <div class="card-body">
+    <H class="card-title"><a href={href}>{typo(d.title)}</a></H>
+    <div class="price-row">
+      <span class="pr-main">{pv.price && (
+        <span class="prices">
+          <span class:list={['price', { 'is-dead': dead }]}>{pv.price}</span>
+          {pv.struck && <span class="ref" title={pv.refTitle}><span class="sr-only">původně </span><s>{pv.struck}</s></span>}
+          {pv.refText && <span class="ref" title={pv.refTitle}>{pv.refText}</span>}
+          {pv.badge && !dead && <span class="badge">{pv.badge}</span>}
+        </span>
+      )}{pv.shipping && <span class="ship"><Icon name="truck" /><span class="sr-only">Doprava: </span>{pv.shipping}</span>}</span>
+      <span class="meta">
+        {shop && <span class="shop">v <a href={`/obchod/${shop.slug}/`}><b>{shop.name}</b></a></span>}
+        <span class="author"><Avatar name={d.author} /><span class="sr-only">Přidal(a) </span>{d.author}</span>
+      </span>
+    </div>
+    {pv.note && <p class="cmp-note">{pv.note}</p>}
+    <p class="summary">{typo(d.summary)}</p>
+  </div>
+  <div class="card-foot">
+    <div class="acts">
+      <a class="act" href={`${href}#komentare`} aria-label={`${d.comments} komentářů`}><Icon name="message-square" />{d.comments}</a>
+      <button type="button" class="act share-act" data-share={href} aria-label="Sdílet"><Icon name="share-2" /></button>
+      <button type="button" class="act save-act" data-save={d.id} aria-pressed="false" aria-label="Uložit do oblíbených"><Icon name="bookmark" /></button>
+    </div>
+    {dead ? (
+      <a class="cta is-dead" href={href}>Zobrazit podobné</a>
+    ) : d.code ? (
+      <span class="code-cta">
+        <span class="code" aria-label={`Slevový kód ${d.code}`}>{d.code}</span>
+        <a class="cta" href={goHref} rel={rel} target="_blank" data-copy={d.code}>Kopírovat a jít{d.affiliate ? '*' : ''}<Icon name="external-link" /></a>
+      </span>
+    ) : (
+      <a class="cta" href={goHref} rel={rel} target="_blank">{ctaLabel}<Icon name="external-link" /></a>
+    )}
+  </div>
+</article>

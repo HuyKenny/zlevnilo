@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import { CATEGORIES, SHOPS, BRANDS } from '@/data/catalog';
+interface Props { preset?: Record<string, string> }
+const { preset = {} } = Astro.props;
+---
+<dialog class="filters" id="filtry" aria-labelledby="filtry-h">
+  <form action="/hledat/" method="get">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 id="filtry-h" style="font-size:20px">Filtry</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Zavřít filtry"><Icon name="x" /></button>
+    </div>
+    <div class="field"><label for="f-q">Hledaný výraz</label><input class="input" id="f-q" name="q" value={preset.q ?? ''} placeholder="např. lego technic" /></div>
+    <div class="grid2">
+      <div class="field"><label for="f-kat">Kategorie</label>
+        <select class="select" id="f-kat" name="kategorie"><option value="">Všechny</option>{CATEGORIES.map((c) => <option value={c.slug} selected={preset.kategorie === c.slug}>{c.parent ? '– ' : ''}{c.name}</option>)}</select></div>
+      <div class="field"><label for="f-obchod">Obchod</label>
+        <select class="select" id="f-obchod" name="obchod"><option value="">Všechny</option>{SHOPS.map((s) => <option value={s.slug} selected={preset.obchod === s.slug}>{s.name}</option>)}</select></div>
+      <div class="field"><label for="f-znacka">Značka</label>
+        <select class="select" id="f-znacka" name="znacka"><option value="">Všechny</option>{BRANDS.map((b) => <option value={b.slug} selected={preset.znacka === b.slug}>{b.name}</option>)}</select></div>
+      <div class="field"><label for="f-typ">Typ</label>
+        <select class="select" id="f-typ" name="typ"><option value="">Vše</option><option value="deal" selected={preset.typ === 'deal'}>Akce</option><option value="coupon" selected={preset.typ === 'coupon'}>Kupóny</option><option value="freebie" selected={preset.typ === 'freebie'}>Zdarma</option></select></div>
+      <div class="field"><label for="f-od">Cena od (Kč)</label><input class="input" id="f-od" name="cena_od" inputmode="numeric" pattern="[0-9]*" /></div>
+      <div class="field"><label for="f-do">Cena do (Kč)</label><input class="input" id="f-do" name="cena_do" inputmode="numeric" pattern="[0-9]*" /></div>
+    </div>
+    <div class="field"><label><input type="checkbox" name="doprava" value="zdarma" /> Jen s dopravou zdarma</label></div>
+    <div class="field"><label><input type="checkbox" name="stav" value="vse" /> Zobrazit i skončené akce</label></div>
+    <div class="filters-actions">
+      <a class="btn btn-outline" href="/hledat/">Zrušit filtry</a>
+      <button class="btn btn-primary" type="submit">Zobrazit akce</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { formatTemp } from '@/lib/format';
+interface Props { id: number; temperature: number; title: string; disabled?: boolean }
+const { id, temperature, title, disabled = false } = Astro.props;
+const cls = temperature < 0 ? 'is-cold' : temperature < 100 ? 'is-warm' : '';
+---
+<div class="vote" data-vote={id} role="group" aria-label={`Hlasování o akci ${title}`}>
+  <button type="button" class="v v-down" data-dir="-1" aria-pressed="false" aria-label="Studené: akce není výhodná" disabled={disabled}><Icon name="arrow-down" /></button>
+  <span class:list={['temp', cls]} data-temp aria-live="polite" title="Teplota = hlasy komunity">{formatTemp(temperature)}</span>
+  <button type="button" class="v v-up" data-dir="1" aria-pressed="false" aria-label="Horké: akce je výhodná" disabled={disabled}><Icon name="arrow-up" /></button>
+</div>

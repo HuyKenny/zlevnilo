@@ -1,0 +1,6 @@
+[
+  { "shop": "alza", "type": "google", "url": "samples/feeds/google-alza.xml", "defaultCategory": "elektronika", "affiliate": true },
+  { "shop": "bscom", "type": "google", "url": "samples/feeds/google-bscom.xml", "defaultCategory": "elektronika", "affiliate": true },
+  { "shop": "legenio", "type": "heureka", "url": "samples/feeds/heureka-legenio.xml", "defaultCategory": "hracky", "affiliate": true },
+  { "shop": "pompo", "type": "heureka", "url": "samples/feeds/heureka-pompo.xml", "defaultCategory": "hracky", "affiliate": false }
+]

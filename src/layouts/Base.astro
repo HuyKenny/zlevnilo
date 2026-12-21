@@ -1,0 +1,165 @@
+---
+import '@fontsource-variable/dm-sans/wght.css';
+import '@/styles/global.css';
+import Icon from '@/components/Icon.astro';
+import { CATEGORIES, SHOPS } from '@/data/catalog';
+import { USING_SAMPLE } from '@/lib/deals';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Canonical path; omit for noindex pages. */
+  canonical?: string | null;
+  noindex?: boolean;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  active?: 'kategorie' | 'kupony' | 'zdarma' | 'akce' | 'diskuze' | 'komunita' | null;
+  prev?: string | null;
+  next?: string | null;
+}
+const { title, description, canonical, noindex: noindexProp = false, ogImage = '/brand/og.png', jsonLd, active = null, prev, next } = Astro.props;
+const site = Astro.site!;
+// local sample data is never indexable, whatever the page says
+const noindex = noindexProp || USING_SAMPLE;
+const canonicalUrl = canonical ? new URL(canonical, site).href : null;
+const fullTitle = title.includes('Zlevnilo') ? title : `${title} | Zlevnilo.cz`;
+const topCats = CATEGORIES.filter((c) => !c.parent);
+const couponShops = SHOPS.slice(0, 6);
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && !noindex && <link rel="canonical" href={canonicalUrl} />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {prev && <link rel="prev" href={new URL(prev, site).href} />}
+    {next && <link rel="next" href={new URL(next, site).href} />}
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/brand/icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/brand/icon-16.png" sizes="16x16" type="image/png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Zlevnilo.cz" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={new URL(ogImage, site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <div class="strip">Z odkazů označených * můžeme získat provizi. <a href="/jak-to-funguje/">Jak to funguje?</a></div>
+    <header class="hdr">
+      <div class="nav">
+        <div class="page nav-in">
+          <a class="logo" href="/" aria-label="Zlevnilo.cz – úvodní stránka"><img src="/brand/logo-284.png" srcset="/brand/logo-284.png 2x, /brand/logo-426.png 3x" width="142" height="32" alt="Zlevnilo.cz" /></a>
+          <button type="button" class="btn btn-outline menu-btn" data-open-drawer aria-haspopup="dialog" aria-controls="menu"><Icon name="menu" /><span class="lbl">Menu</span></button>
+          <form class="search" action="/hledat/" method="get" role="search">
+            <Icon name="search" />
+            <label class="sr-only" for="q">Hledat akce</label>
+            <input id="q" name="q" type="search" placeholder="Hledat akce a obchody…" autocomplete="off" enterkeyhint="search" />
+          </form>
+          <div class="nav-actions">
+            <a class="nav-link" href="/hlidani/"><Icon name="bell" />Hlídat slevy</a>
+            <a class="nav-link" href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit se</span></a>
+            <a class="btn btn-add" href="/pridat/"><Icon name="plus" />Přidat</a>
+          </div>
+        </div>
+      </div>
+      <nav class="subnav" aria-label="Sekce">
+        <div class="page subnav-in">
+          <div class="dd" data-dd>
+            <button type="button" class:list={['tag', { on: active === 'kategorie' }]} aria-expanded="false" aria-controls="dd-kat"><Icon name="layout-grid" />Kategorie<Icon name="chevron-down" class="chev" /></button>
+            <div class="dd-panel" id="dd-kat">
+              {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
+            </div>
+          </div>
+          <div class="dd" data-dd>
+            <button type="button" class:list={['tag', { on: active === 'kupony' }]} aria-expanded="false" aria-controls="dd-kup"><Icon name="ticket" />Kupóny<Icon name="chevron-down" class="chev" /></button>
+            <div class="dd-panel" id="dd-kup">
+              <a href="/kupony/"><Icon name="ticket" /><b>Všechny kupóny</b></a>
+              {couponShops.map((s) => <a href={`/obchod/${s.slug}/`}><Icon name="store" />{s.name}</a>)}
+            </div>
+          </div>
+          <a class="tag" href="/zdarma/" aria-current={active === 'zdarma' ? 'page' : undefined}><Icon name="gift" />Zdarma</a>
+          <a class="tag" href="/vse/" aria-current={active === 'akce' ? 'page' : undefined}><Icon name="tag" />Akce</a>
+          <a class="tag" href="/diskuze/" aria-current={active === 'diskuze' ? 'page' : undefined}><Icon name="messages-square" />Diskuze</a>
+          <a class="tag" href="/komunita/" aria-current={active === 'komunita' ? 'page' : undefined}><Icon name="users" />Komunita</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="obsah">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="page foot-in">
+        <div>
+          <img src="/brand/logo-284.png" width="142" height="32" alt="Zlevnilo.cz" loading="lazy" />
+          <p style="margin-top:10px;max-width:36ch">Komunita, která hledá a hodnotí výhodné nabídky z českých e-shopů. Ceny porovnáváme se stejným zbožím v dalších obchodech.</p>
+        </div>
+        <div>
+          <h2>Akce</h2>
+          <ul>
+            <li><a href="/nejzhavejsi/">Nejžhavější</a></li>
+            <li><a href="/kupony/">Kupóny</a></li>
+            <li><a href="/zdarma/">Zdarma</a></li>
+            <li><a href="/vse/">Všechny akce</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Komunita</h2>
+          <ul>
+            <li><a href="/pridat/">Přidat akci</a></li>
+            <li><a href="/diskuze/">Diskuze</a></li>
+            <li><a href="/hlidani/">Hlídání slev</a></li>
+            <li><a href="/komunita/">Pravidla komunity</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>O webu</h2>
+          <ul>
+            <li><a href="/jak-to-funguje/">Jak vybíráme a vyděláváme</a></li>
+            <li><a href="/jak-to-funguje/#ceny">Jak porovnáváme ceny</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="bottom-bar" aria-label="Rychlá navigace">
+      <button type="button" data-open-drawer aria-haspopup="dialog" aria-controls="menu"><Icon name="menu" />Menu</button>
+      <a href="/hlidani/"><Icon name="bell" />Hlídání</a>
+      <a href="/pridat/"><Icon name="plus" />Přidat</a>
+      <a href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit</span></a>
+    </nav>
+
+    <dialog class="drawer" id="menu" aria-label="Menu">
+      <div class="drawer-head">
+        <img src="/brand/logo-284.png" width="112" height="25" alt="Zlevnilo.cz" />
+        <button type="button" class="icon-btn" data-close aria-label="Zavřít menu"><Icon name="x" /></button>
+      </div>
+      <nav>
+        <h2>Výpis</h2>
+        <a href="/">Oblíbené</a><a href="/nejzhavejsi/">Nejžhavější</a><a href="/trendy/">Trendy</a><a href="/vse/">Vše</a>
+        <h2>Kategorie</h2>
+        {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
+        <h2>Další</h2>
+        <a href="/kupony/"><Icon name="ticket" />Kupóny</a>
+        <a href="/zdarma/"><Icon name="gift" />Zdarma</a>
+        <a href="/diskuze/"><Icon name="messages-square" />Diskuze</a>
+        <a href="/komunita/"><Icon name="users" />Komunita</a>
+        <a href="/hlidani/"><Icon name="bell" />Hlídání slev</a>
+        <a href="/jak-to-funguje/"><Icon name="info" />Jak to funguje</a>
+      </nav>
+    </dialog>
+    <script src="../client/app.ts"></script>
+  </body>
+</html>

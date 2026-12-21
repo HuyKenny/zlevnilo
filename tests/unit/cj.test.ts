@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+import { toOffer } from '../../scripts/fetch-cj';
+import { shopBySlug } from '../../src/data/catalog';
+import { capCandidates, evaluate, listShare, variantKey } from '../../src/import/evaluate';
+import type { Offer } from '../../src/import/parse';
+import { trackedLink } from '../../src/lib/url';
+
+const NOW = new Date('2026-12-20T12:00:00Z');
+const bambule = shopBySlug('bambule')!;
+const base = {
+  id: 'X1', title: 'Odstrkovadlo traktor', brand: 'Rolly Toys', gtin: '3016200020028', link: 'https://www.bambule.cz/odstrkovadlo/',
+  imageLink: 'https://www.bambule.cz/img.jpg', productType: ['Hračky', 'Odrážedla'], availability: 'in_stock', condition: 'New',
+  price: { amount: '1999.00', currency: 'CZK' }, salePrice: null, salePriceEffectiveDateStart: null, salePriceEffectiveDateEnd: null,
+  shipping: { price: { amount: '99.00', currency: 'CZK' }, service: 'PPL, doprava zdarma od 1500 CZK' },
+  linkCode: { clickUrl: 'https://www.kqzyfj.com/click-101965333-13734995?url=https%3A%2F%2Fwww.bambule.cz%2Fodstrkovadlo%2F&cjsku=X1' },
+};
+
+describe('CJ product → offer', () => {
+  it('converts to haléře, keeps the tracked link and applies "free delivery from"', () => {
+    expect(toOffer(bambule, base, NOW)).toMatchObject({ shop: 'bambule', price: 199900, listPrice: null, shipping: 0, ean: '3016200020028', inStock: true });
+    expect(toOffer(bambule, base, NOW)!.go).toContain('click-101965333-');
+    expect(toOffer(bambule, { ...base, price: { amount: '499.00', currency: 'CZK' } }, NOW)!.shipping).toBe(9900);
+  });
+  it('uses the sale price only inside its window', () => {
+    const sale = { ...base, salePrice: { amount: '1299.00' } };
+    expect(toOffer(bambule, sale, NOW)).toMatchObject({ price: 129900, listPrice: 199900 });
+    expect(toOffer(bambule, { ...sale, salePriceEffectiveDateEnd: '2026-12-01T00:00:00Z' }, NOW)).toMatchObject({ price: 199900, listPrice: null });
+  });
+  it('drops foreign hosts, other currencies and click links with another website id', () => {
+    expect(toOffer(bambule, { ...base, link: 'https://evil.example/x' }, NOW)).toBeNull();
+    expect(toOffer(bambule, { ...base, price: { amount: '80', currency: 'EUR' } }, NOW)).toBeNull();
+    expect(toOffer(bambule, { ...base, linkCode: { clickUrl: 'https://www.kqzyfj.com/click-100000000-1?url=x' } }, NOW)!.go).toBeNull();
+  });
+});
+
+describe('trackedLink (/go/)', () => {
+  const go = base.linkCode.clickUrl;
+  it('accepts our CJ link to the same shop', () => expect(trackedLink(go, base.link)).toBe(go));
+  it('rejects other hosts, other website ids and other destinations', () => {
+    expect(trackedLink(go.replace('www.kqzyfj.com', 'evil.example'), base.link)).toBeNull();
+    expect(trackedLink(go.replace('101965333', '100000001'), base.link)).toBeNull();
+    expect(trackedLink(go.replace('bambule.cz', 'evil.example'), base.link)).toBeNull();
+    expect(trackedLink(go, 'https://www.notino.cz/x/')).toBeNull();
+    expect(trackedLink(null, base.link)).toBeNull();
+  });
+});
+
+const offer = (shop: string, id: string, price: number, listPrice: number | null): Offer => ({
+  shop, offerId: id, ean: null, title: id, url: `https://${shop}.cz/${id}`, price, listPrice, shipping: null,
+  inStock: true, isNew: true, brand: null, image: null, category: null, coupon: null,
+});
+
+describe("the shop's own discount", () => {
+  const shopA = [offer('a', '1', 60000, 100000), ...Array.from({ length: 9 }, (_, i) => offer('a', `n${i}`, 50000, null))];
+  it('counts from 30 % in a shop where few items are "on sale"', () => {
+    const c = evaluate(shopA, {});
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ reason: 'shop_list', pct: 40, compPrice: 100000 });
+    expect(evaluate([offer('a', '1', 71000, 100000), ...shopA.slice(1)], {})).toHaveLength(0);
+  });
+  it('is ignored where most of the range is permanently "on sale" or the catalog says so', () => {
+    const sale = Array.from({ length: 10 }, (_, i) => offer('b', `${i}`, 50000, 100000));
+    expect(listShare(sale).get('b')).toBe(1);
+    expect(evaluate(sale, {})).toHaveLength(0);
+    expect(evaluate(shopA, {}, undefined, new Set(['a']))).toHaveLength(0);
+  });
+  it('ignores cheap items', () => expect(evaluate([offer('a', '1', 9900, 30000), ...shopA.slice(1)], {})).toHaveLength(0));
+});
+
+describe('capCandidates', () => {
+  it('limits per shop and overall, keeping the order', () => {
+    const list = Array.from({ length: 30 }, (_, i) => offer(i % 2 ? 'a' : 'b', `${i}`, 60000, 100000));
+    const c = evaluate([...list, ...Array.from({ length: 200 }, (_, i) => offer(i % 2 ? 'a' : 'b', `n${i}`, 1000, null))], {});
+    const capped = capCandidates(c, 3, 5);
+    expect(capped).toHaveLength(5);
+    expect(capped.filter((x) => x.offer.shop === 'a').length).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('variants', () => {
+  it('colour codes of one model collapse, different models stay', () => {
+    expect(variantKey('Sonicare DiamondClean 9900 - HX9813/91')).toBe(variantKey('Sonicare DiamondClean 9900 - HX9813/98'));
+    expect(variantKey('Gorenje Sušička potravin - FDK24DW')).not.toBe(variantKey('Gorenje Sušička potravin - FDK500GCW'));
+  });
+});

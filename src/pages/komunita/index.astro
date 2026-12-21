@@ -1,0 +1,36 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+import Avatar from '@/components/Avatar.astro';
+import { DEALS, USING_SAMPLE } from '@/lib/deals';
+const byAuthor = new Map<string, { deals: number; temp: number }>();
+for (const d of DEALS) {
+  if (d.origin !== 'community') continue;
+  const a = byAuthor.get(d.author) ?? { deals: 0, temp: 0 };
+  a.deals++; a.temp += d.temperature; byAuthor.set(d.author, a);
+}
+const top = [...byAuthor.entries()].sort((a, b) => b[1].temp - a[1].temp || a[0].localeCompare(b[0])).slice(0, 10);
+---
+<SimplePage title="Komunita a pravidla" description="Pravidla komunity Zlevnilo.cz a nejaktivnější přispěvatelé." h1="Komunita" active="komunita"
+  lead="Akce přidávají lidé, kteří je sami našli. Pár pravidel, aby to tu bylo k užitku." canonical="/komunita/" noindex={USING_SAMPLE}
+  crumbs={[{ name: 'Zlevnilo', href: '/' }, { name: 'Komunita' }]}>
+  <div class="panel prose">
+    <h2 style="margin-top:0">Pravidla</h2>
+    <ul>
+      <li>Přidávejte jen akce, které jste ověřili. Uveďte cenu včetně podmínek (kód, doprava, minimální nákup).</li>
+      <li>Jedna akce = jeden příspěvek. Před přidáním vám ukážeme, jestli už tu stejný odkaz není.</li>
+      <li>Žádné vlastní reklamy, referral kódy ani odkazy na stránky, které nejsou obchod.</li>
+      <li>Hlasujte podle výhodnosti, ne podle sympatií k obchodu. Studený hlas je v pořádku, urážky ne.</li>
+      <li>Nefunkční kód nebo skončenou akci nahlaste tlačítkem u akce. Moderátoři ji označí.</li>
+    </ul>
+    <h2>Role</h2>
+    <p><b>Člen</b> přidává akce (před zveřejněním je zkontroluje moderátor), hlasuje a komentuje. <b>Moderátor</b> schvaluje akce, skrývá komentáře a řeší nahlášení. <b>Správce</b> navíc přiděluje role.</p>
+  </div>
+  <div class="panel">
+    <h2>Nejaktivnější přispěvatelé</h2>
+    {top.length ? (
+      <ol class="rows">
+        {top.map(([name, s]) => <li><span style="display:flex;gap:8px;align-items:center"><Avatar name={name} /><b>{name}</b></span><span class="sub">{s.deals} {s.deals === 1 ? 'akce' : s.deals < 5 ? 'akce' : 'akcí'} · {s.temp}°</span></li>)}
+      </ol>
+    ) : <p class="empty">Zatím nikdo.</p>}
+  </div>
+</SimplePage>

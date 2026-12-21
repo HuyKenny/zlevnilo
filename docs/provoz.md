@@ -1,0 +1,98 @@
+# Provoz, náklady a stav integrací
+
+## Architektura
+
+| Vrstva | Co | Kde |
+|---|---|---|
+| Stránky | Astro 7, čistě statické HTML (výpisy, detail, kategorie, obchody, značky, kupóny, zdarma, hledání, info) | `dist/`, servíruje Cloudflare jako statické soubory |
+| Dynamika | jeden Worker `src/worker.ts`, jen `/api/*` a `/go/*` (`run_worker_first`) | hlasy, uložené, komentáře, nahlášení, přihlášení, účet, přidání akce, moderace, hlídání cen |
+| Data | D1 `zlevnilo` (migrace `migrations/`) | uživatelé, relace, hlasy, komentáře, akce z komunity i importu, hlídání, notifikace, outbox |
+| Snímek cen | gzip JSON mimo D1 (`data/snapshot/`, v CI cache/artefakt nebo R2) | jen pro pravidlo „pokles od minulé kontroly“ |
+| Import | `scripts/import.ts` (Node 24) | stáhne feedy → vyhodnotí → SQL upsert do D1 → notifikace hlídání |
+
+Statická stránka se z D1 obnoví exportem (`scripts/export-deals.mjs`) a novým buildem. Teploty a hlasy se na stránce po načtení
+dotáhnou jedním dávkovým voláním `/api/state` (≤ 60 id), takže výpis je aktuální i mezi buildy.
+
+## Odhad nákladů: 100 nových akcí a 10 000 zobrazení denně
+
+Předpoklady: 60 % zobrazení výpisy, 40 % detail; 10 % návštěv přihlášených; 300 hlasů, 40 komentářů, 30 přihlášení,
+5 % prokliků do obchodu, 100 importovaných akcí denně, katalog po roce ~36 000 akcí.
+
+| Položka | Požadavky Worker / den | D1 čtení řádků / den | D1 zápisy řádků / den |
+|---|---:|---:|---:|
+| Statické stránky (10 000) | 0 (statické soubory se nepočítají) | 0 | 0 |
+| `/api/state` na každé zobrazení | 10 000 | ~330 000 (≤ 30 karet po PK + hlasy/uložené přihlášených) | 0 |
+| Komentáře na detailu (`client:visible`, ~50 % detailů) | 2 000 | ~20 000 | 0 |
+| Prokliky `/go/` | 500 | 500 | 0 |
+| Hlasy (řádek + index + přepočet + rate limit) | 300 | ~15 000 | ~1 500 |
+| Komentáře, přihlášení, účet, moderace | ~600 | ~10 000 | ~600 |
+| Import 100 akcí (upsert + 4 indexy) + notifikace | 0 (běží v CI) | ~2 000 | ~1 000 |
+| Denní export do statického buildu (celý katalog) | 0 | ≤ 36 000 | 0 |
+| **Celkem** | **~13 400** | **~415 000** | **~3 100** |
+| Limit Cloudflare Free | 100 000 | 5 000 000 | 100 000 |
+| Využití | 13 % | 8 % | 3 % |
+
+**Cena: 0 Kč** na tarifu Workers Free. D1 úložiště: ~36 000 akcí × ~2 kB ≈ 75 MB (limit 5 GB).
+Rezerva je i pro 5× větší provoz. Až by katalog přerostl ~500 000 akcí, export přepnout na inkrementální (jen změněné od posledního běhu).
+
+### Co cenu rozbije (hlídat)
+- **Boti na `/api/state`** – každý požadavek je jeden Worker request. Před spuštěním zapnout pravidla WAF jako u ostatních webů
+  (challenge HTTP/1.x scraperů, blokace podvržených vyhledávačů) a rate limit na `/api/*`.
+- **SSR bez cache** – nepřidávat; vše, co jde, zůstává statické.
+- **Plný reimport** – importér zapisuje jen akce, které splní práh; nevyhovující nabídky do D1 nejdou vůbec (jsou jen ve snímku mimo D1).
+
+### Buildy
+Nové schválené akce se do statických stránek dostanou buildem. Doporučení: veřejné GitHub repo bez tajemství
+(Actions zdarma bez limitu minut), plný build s importem v noci 1–3 h a **rychlý režim** (`npm run build` bez importu a bez
+vizuálních kontrol, jen export + build + nasazení, ~2 min) každou hodinu přes den, jen když se v D1 od posledního buildu něco změnilo.
+
+## CJ obchody (první várka 20. 12. 2026)
+Sportisimo, inSPORTline, Husky, Notino, Dr.Max, Bambule, 4kids, Albi, SUPERZOO, OBI, Kärcher, Tescoma, Philips, Gorenje, Freshlabels
+(`src/data/catalog.ts`, pole `cj` = advertiser id). Stahování běží mimo Cloudflare (CI nebo lokálně), do D1 jde jen to, co projde pravidly:
+- srovnání stejného EAN ve ≥ 3 obchodech (≥ 15 %), pokles od minulé kontroly (≥ 20 %), sleva uvedená obchodem (≥ 30 %, cena ≥ 200 Kč,
+  jen u obchodů, kde je „ve slevě“ nejvýš 40 % sortimentu – Husky a podobné trvalé slevy se nepočítají);
+- nejvýš 8 akcí na obchod a 80 celkem za běh (`--per-shop`, `--max`); akce, která přestane splňovat pravidla, se při dalším běhu ukončí
+  (jen u obchodů, jejichž stažení se povedlo);
+- fotky se při buildu zmenší do `public/img/p/` (200/400 px WebP), na obrázky obchodů se nikdy neodkazuje přímo.
+
+Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů za běh = zlomek limitu Free.
+
+## Produkce (od 20. 12. 2026)
+- **https://zlevnilo.cz** = Cloudflare Pages projekt `zlevnilo` (statický `dist/` + `dist/_worker.js` jen pro `/api/*` a `/go/*`
+  podle `_routes.json`), D1 `zlevnilo-prod` (weur), tarif Free, 0 Kč. Worker slot se nepoužil (účet má 100/100 Workerů).
+- DNS: apex i www = CNAME na `zlevnilo.pages.dev` (proxy), www → apex 301.
+- WAF a rate limit na zóně (pravidla se spravují mimo tento repozitář).
+- E-maily zatím nejsou: `MAIL_MODE=off` → přihlášení vrací poctivou hlášku „spouštíme v nejbližších dnech“, nic se neukládá ani neposílá.
+  Hlasování, komentáře a hlídání proto zatím nejdou (čeká na odesílatele pošty).
+- Obnova dat: `scripts/deploy-prod.sh` (import → D1 → export → build → deploy), `--fetch` stáhne i CJ (~45 min), `--quick` = jen rebuild.
+  **Automatický denní běh zatím není nastavený.**
+
+## Rozhodnutí před nasazením (čeká na Kennyho)
+1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
+   Varianta B: uvolnit jeden nepoužívaný Worker. Kód funguje v obou (Worker je jen `fetch` handler).
+2. **Doména a DNS** – zóna zlevnilo.cz je na Cloudflare aktivní (Free), DNS zatím míří na parkovací stránku WEDOS. Nic se neměnilo, nic není nasazené.
+3. **Odesílání e-mailů** – zatím jen outbox v D1 (`MAIL_MODE=log`). Pro ostré přihlašování je potřeba odesílatel
+   (Resend free 3 000 mailů/měs. nebo Cloudflare Email Routing jen pro příjem) a ověřená doména.
+4. **Feedy obchodů** – importér umí Google XML i Heureka XML; pro ostrý běh se doplní `FEEDS_JSON` do secrets.
+
+## Stav integrací
+
+| Integrace | Stav |
+|---|---|
+| Canva (logo, ikony, OG obrázek, ilustrace) | **živě** – návrhy v Canvě, soubory uložené v `public/brand/` |
+| Cloudflare D1 + Worker | **lokálně simulováno** (`wrangler dev`, lokální D1); nic nenasazeno |
+| Přihlášení magickým odkazem | **lokálně simulováno** – odkaz se zapíše do tabulky `outbox` |
+| E-mail hlídání cen + odhlášení | **lokálně simulováno** – outbox, podepsaný odkaz na odhlášení funguje |
+| Import feedů | **CJ živě (lokálně)**: 15 obchodů přes CJ GraphQL, website id 101965333 (`scripts/fetch-cj.ts`), vyhodnocení a zápis do lokální D1; XML feedy (Google/Heureka) zatím jen ukázková data |
+| Affiliate sítě | **CJ napojeno**: sledované odkazy `click-101965333-…` uložené u akce, `/go/:id` je použije jen pro klikací doménu CJ s naším ID a cílem ve stejném obchodě; ostatní sítě zatím ne |
+| Vyhledávače (GSC, sitemap) | **nenasazeno** – ukázkový build je celý `noindex`, `robots.txt` zakazuje vše |
+
+## Bezpečnost (shrnutí)
+- Všechny dotazy do D1 parametrizované (`?1`), vstupy přes zod s českými hláškami, tělo požadavku max. 16 kB.
+- CSRF: zápisové API přijímá jen `application/json` a kontroluje `Origin`.
+- Relace: náhodné id, v DB jen SHA-256, cookie `HttpOnly; SameSite=Lax; Secure` (na https).
+- Rate limity na přihlášení (IP i e-mail), hlasy, komentáře, nahlášení; IP se ukládá jen jako hash.
+- Jeden hlas na účet vynucený primárním klíčem (`user_id, deal_id`), počítadla se přepočítávají z řádků ve stejné transakci.
+- `/go/` přesměruje jen schválenou akci na host ze seznamu obchodů; jinak na úvod.
+- Importér: XML bez DOCTYPE/entit (XXE), jen https a veřejné hosty (SSRF), ruční kontrola přesměrování, limit velikosti a času,
+  URL produktů jen z hostů daného obchodu, částky v haléřích bez floatů.

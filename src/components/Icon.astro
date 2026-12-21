@@ -1,0 +1,8 @@
+---
+import { ICONS } from '@/lib/icons';
+interface Props { name: string; class?: string; label?: string }
+const { name, class: cls = '', label } = Astro.props;
+const body = ICONS[name];
+if (!body) throw new Error(`Unknown icon ${name}`);
+---
+<span class:list={['ico', cls]} aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" set:html={body} /></span>

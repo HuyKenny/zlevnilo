@@ -1,0 +1,22 @@
+---
+import ListingPage from '@/components/ListingPage.astro';
+import { sortedListing, sortMeta, paginate, pageParams } from '@/lib/listing';
+import type { SortKey } from '@/lib/ranking';
+export function getStaticPaths() {
+  const keys: SortKey[] = ['nejzhavejsi', 'trendy', 'vse'];
+  return keys.flatMap((sort) => [
+    { params: { sort, page: undefined } },
+    ...pageParams(sortedListing(sort).length).map((n) => ({ params: { sort, page: String(n) } })),
+  ]);
+}
+const sort = Astro.params.sort as SortKey;
+const { items, page, pages } = paginate(sortedListing(sort), Number(Astro.params.page ?? 1));
+const m = sortMeta(sort);
+const desc: Record<string, string> = {
+  nejzhavejsi: 'Akce s nejvyšší teplotou za posledních 7 dní. Teplota je součet hlasů komunity.',
+  trendy: 'Akce, které za posledních 24 hodin získaly nejvíc hlasů.',
+  vse: 'Všechny akce od nejnovějších, včetně kupónů a věcí zdarma.',
+};
+---
+<ListingPage title={m.title} description={desc[sort]!} h1="Co dnes zlevnilo?" lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
+  deals={items} page={page} pages={pages} base={m.path} listTitle={m.title} listLead={m.lead} sort={sort} active={sort === 'vse' ? 'akce' : null} />

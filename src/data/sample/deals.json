@@ -1,0 +1,206 @@
+{
+  "_doc": "LOCAL TEST DATA ONLY. Prices, votes, codes and authors are invented for visual and functional tests and are never part of a production build (see src/lib/deals.ts). Photos come from the shops' affiliate product feeds. ageMin = minutes before build time.",
+  "deals": [
+    {
+      "id": 1001, "kind": "deal", "status": "active", "origin": "community",
+      "title": "LEGO Technic McLaren P1 42172, 3 893 dílků",
+      "price": 799000,
+      "comparison": { "kind": "next_offer", "price": 949000, "shopsCompared": 4, "nextShop": "bscom", "ageMin": 20, "sameDelivery": true },
+      "shipping": 0, "shop": "legenio", "brand": "lego", "category": "lego", "author": "kostkar", "ageMin": 24,
+      "image": "lego-technic-42172", "imageAlt": "LEGO Technic 42172 McLaren P1 v krabici",
+      "summary": "Stejný EAN 5702017595672 jako u ostatních obchodů, nové balení. Doprava zdarma na výdejní místo, kurýrem za příplatek.",
+      "body": ["Velká Technic sada McLaren P1 v měřítku 1 : 8 s převodovkou a funkčním zavěšením. Cena platí pro nové, nerozbalené balení.", "Srovnáno se stejnou variantou (EAN 5702017595672) u 4 sledovaných obchodů, včetně dopravy na výdejní místo."],
+      "url": "https://www.legenio.cz/lego-technic-42172-mclaren-p1-p75290/", "affiliate": true,
+      "votesUp": 92, "votesDown": 7, "votes24h": 41, "comments": 18
+    },
+    {
+      "id": 1002, "kind": "deal", "status": "active", "origin": "community",
+      "title": "MSI GeForce RTX 5070 12G Gaming Trio OC",
+      "price": 2399000,
+      "comparison": { "kind": "next_offer", "price": 2459000, "shopsCompared": 3, "nextShop": "alza", "ageMin": 55 },
+      "shipping": 0, "shop": "smarty", "brand": "msi", "category": "graficke-karty", "author": "hw_lovec", "ageMin": 70,
+      "image": "msi-rtx-5070-gaming-trio", "imageAlt": "Grafická karta MSI RTX 5070 Gaming Trio OC",
+      "summary": "Třívětrákové chlazení, 12 GB GDDR7. Skladem, záruka 36 měsíců u prodejce.",
+      "url": "https://www.smarty.cz/", "affiliate": true,
+      "votesUp": 40, "votesDown": 9, "votes24h": 22, "comments": 11
+    },
+    {
+      "id": 1003, "kind": "deal", "status": "active", "origin": "import",
+      "title": "Samsung 990 PRO 1 TB NVMe SSD (MZ-V9P1T0BW)",
+      "price": 539000,
+      "comparison": { "kind": "next_offer", "price": 599900, "shopsCompared": 3, "nextShop": "alza", "ageMin": 90, "sameDelivery": true },
+      "shipping": 0, "shop": "smarty", "brand": "samsung", "category": "disky-ssd", "author": "import", "ageMin": 180,
+      "image": "samsung-990-pro-1tb", "imageAlt": "SSD disk Samsung 990 PRO 1 TB",
+      "summary": "PCIe 4.0, čtení až 7 450 MB/s. Verze bez chladiče; s chladičem je to jiná položka s jiným EAN.",
+      "url": "https://www.smarty.cz/", "affiliate": true,
+      "votesUp": 25, "votesDown": 2, "votes24h": 9, "comments": 4
+    },
+    {
+      "id": 1004, "kind": "coupon", "status": "active", "origin": "community",
+      "title": "Brit Care Adult Large Breed 12 kg s kódem o 15 % levněji",
+      "price": 90900,
+      "comparison": { "kind": "shop_list", "price": 106900, "ageMin": 30 },
+      "shipping": null, "shop": "alza", "brand": "brit", "category": "zvirata", "author": "psicek", "ageMin": 300,
+      "image": "brit-care-adult-large-12kg", "imageAlt": "Granule Brit Care Adult Large Breed 12 kg",
+      "summary": "Kód se zadává v košíku, platí jen pro varianty 12 kg a jednou na zákaznický účet.",
+      "code": "PSI15", "codeTerms": "Platí do vyprodání zásob, nelze kombinovat s jinými slevami.",
+      "url": "https://www.alza.cz/", "affiliate": true,
+      "votesUp": 31, "votesDown": 3, "votes24h": 6, "comments": 7
+    },
+    {
+      "id": 1005, "kind": "deal", "status": "active", "origin": "community",
+      "title": "Dostihy a sázky – klasická desková hra",
+      "price": 38900,
+      "comparison": { "kind": "shop_list", "price": 47900, "ageMin": 60 },
+      "shipping": 7900, "shop": "alza", "brand": "dino", "category": "spolecenske-hry", "author": "deskovkar", "ageMin": 420,
+      "image": "dostihy-a-sazky", "imageAlt": "Krabice hry Dostihy a sázky",
+      "summary": "Obchod sám uvádí původní cenu 479 Kč. Doprava na Alzaboxy 79 Kč, nad 1 500 Kč zdarma.",
+      "url": "https://www.alza.cz/", "affiliate": true,
+      "votesUp": 20, "votesDown": 4, "votes24h": 3, "comments": 5
+    },
+    {
+      "id": 1006, "kind": "deal", "status": "active", "origin": "community",
+      "title": "JBL Tune 500 černá, drátová sluchátka",
+      "price": 51400,
+      "comparison": { "kind": "last_check", "price": 54900, "ageMin": 1440 },
+      "shipping": 9900, "shop": "bscom", "brand": "jbl", "category": "sluchatka", "author": "sleva_hunter", "ageMin": 900,
+      "image": "jbl-tune-500", "imageAlt": "Sluchátka JBL Tune 500 černá",
+      "summary": "Pokles o 35 Kč od včerejší kontroly. Jinde jsou bezdrátová Tune 520BT za podobné peníze, proto spíš studené hlasy.",
+      "url": "https://www.bscom.cz/", "affiliate": true,
+      "votesUp": 3, "votesDown": 9, "votes24h": -4, "comments": 6
+    },
+    {
+      "id": 1007, "kind": "deal", "status": "active", "origin": "import",
+      "title": "LEGO Speed Champions 77251 Závodní auto McLaren F1 Team MCL38",
+      "price": 48500,
+      "comparison": { "kind": "next_offer", "price": 48900, "shopsCompared": 11, "nextShop": "mraky-hracek", "ageMin": 45 },
+      "shipping": 9900, "shop": "legenio", "brand": "lego", "category": "lego", "author": "import", "ageMin": 1500,
+      "image": "lego-77251", "imageAlt": "LEGO Speed Champions 77251 McLaren F1",
+      "summary": "Rozdíl proti další nabídce je jen 4 Kč, s dopravou vychází výhodněji osobní odběr.",
+      "url": "https://www.legenio.cz/", "affiliate": true,
+      "votesUp": 4, "votesDown": 1, "votes24h": 1, "comments": 0
+    },
+    {
+      "id": 1008, "kind": "deal", "status": "active", "origin": "community",
+      "title": "Ravensburger Minecraft Explorers, rodinná hra",
+      "price": 20700,
+      "comparison": { "kind": "next_offer", "price": 22500, "shopsCompared": 11, "nextShop": "legenio", "ageMin": 120 },
+      "shipping": null, "shop": "mraky-hracek", "brand": "ravensburger", "category": "spolecenske-hry", "author": "mamina_z_brna", "ageMin": 2000,
+      "image": "ravensburger-minecraft-explorers", "imageAlt": "Hra Ravensburger Minecraft Explorers",
+      "summary": "Obchod ve feedu neuvádí cenu dopravy, proto ji nepočítáme jako zdarma.",
+      "url": "https://www.mrakyhracek.cz/", "affiliate": true,
+      "votesUp": 14, "votesDown": 2, "votes24h": 2, "comments": 3
+    },
+    {
+      "id": 1009, "kind": "deal", "status": "active", "origin": "community",
+      "title": "De'Longhi Espresso Classic zrnková káva 1 kg",
+      "price": 49900,
+      "comparison": { "kind": "shop_list", "price": 66600, "ageMin": 200 },
+      "shipping": 8900, "shop": "bscom", "brand": "delonghi", "category": "potraviny", "author": "sleva_hunter", "ageMin": 2600,
+      "image": "delonghi-espresso-classic-1kg", "imageAlt": "Zrnková káva De'Longhi Espresso Classic 1 kg",
+      "summary": "Balení 1 kg, směs arabiky a robusty. Datum minimální trvanlivosti obchod neuvádí.",
+      "url": "https://www.bscom.cz/", "affiliate": true,
+      "votesUp": 17, "votesDown": 5, "votes24h": 0, "comments": 9
+    },
+    {
+      "id": 1010, "kind": "deal", "status": "active", "origin": "editorial",
+      "title": "LEGO DUPLO 10913 Box s kostkami",
+      "price": 51900,
+      "comparison": { "kind": "next_offer", "price": 54800, "shopsCompared": 12, "nextShop": "alza", "ageMin": 15 },
+      "shipping": 0, "shop": "mraky-hracek", "brand": "lego", "category": "lego", "author": "redakce", "ageMin": 40,
+      "image": "lego-duplo-10913", "imageAlt": "LEGO DUPLO 10913 Box s kostkami",
+      "summary": "65 dílků v krabici s víkem, od 1,5 roku. Vybrala redakce, hlasů je zatím málo.",
+      "url": "https://www.mrakyhracek.cz/", "affiliate": true, "editorsPick": true,
+      "votesUp": 3, "votesDown": 0, "votes24h": 3, "comments": 1
+    },
+    {
+      "id": 1011, "kind": "deal", "status": "expired", "origin": "community",
+      "title": "LEGO DUPLO 10427 Interaktivní dobrodružný vláček",
+      "price": 136900,
+      "comparison": { "kind": "next_offer", "price": 149800, "shopsCompared": 11, "nextShop": "legenio", "ageMin": 4000 },
+      "shipping": 0, "shop": "museum-of-bricks", "brand": "lego", "category": "lego", "author": "kostkar", "ageMin": 4300,
+      "image": "lego-duplo-10427", "imageAlt": "LEGO DUPLO 10427 vláček",
+      "summary": "Akce skončila, obchod vrátil cenu na 1 586 Kč.",
+      "url": "https://eshop.museumofbricks.cz/", "affiliate": false,
+      "votesUp": 48, "votesDown": 2, "votes24h": 0, "comments": 12
+    },
+    {
+      "id": 1012, "kind": "deal", "status": "soldout", "origin": "community",
+      "title": "LEGO Minecraft 21273 Balón v podobě ďasa a útok na vesnici",
+      "price": 128900,
+      "comparison": { "kind": "next_offer", "price": 129800, "shopsCompared": 11, "nextShop": "legenio", "ageMin": 600 },
+      "shipping": 0, "shop": "mraky-hracek", "brand": "lego", "category": "lego", "author": "kostkar", "ageMin": 700,
+      "image": "lego-minecraft-21273", "imageAlt": "LEGO Minecraft 21273",
+      "summary": "Vyprodáno, obchod hlásí naskladnění bez termínu.",
+      "url": "https://www.mrakyhracek.cz/", "affiliate": true,
+      "votesUp": 12, "votesDown": 1, "votes24h": 2, "comments": 2
+    },
+    {
+      "id": 1013, "kind": "freebie", "status": "active", "origin": "community",
+      "title": "Soubor 150 her – tisknutelná pravidla zdarma ke stažení",
+      "price": 0,
+      "shipping": 0, "shop": "tlama-games", "brand": "dino", "category": "spolecenske-hry", "author": "deskovkar", "ageMin": 160,
+      "image": "soubor-150-her", "imageAlt": "Krabice Soubor 150 her",
+      "summary": "PDF s pravidly ke stažení bez registrace. Samotná hra se zdarma nedává.",
+      "url": "https://www.tlamagames.com/", "affiliate": false,
+      "votesUp": 9, "votesDown": 1, "votes24h": 5, "comments": 2
+    },
+    {
+      "id": 1014, "kind": "deal", "status": "active", "origin": "community",
+      "title": "LEGO Disney Pixar 43304 Blazeova koňská farma s figurkami a zvířátky – dárková edice k Vánocům pro děti od 4 let",
+      "price": 86700,
+      "comparison": { "kind": "next_offer", "price": 91900, "shopsCompared": 11, "nextShop": "legenio", "ageMin": 100 },
+      "shipping": 11900, "shop": "museum-of-bricks", "brand": "lego", "category": "lego", "author": "mamina_z_brna", "ageMin": 1100,
+      "image": "lego-43304", "imageAlt": "LEGO Disney 43304 Blazeova koňská farma",
+      "summary": "Dlouhý český název pro test zalomení. Doprava PPL 119 Kč, výdejní místo 79 Kč.",
+      "url": "https://eshop.museumofbricks.cz/", "affiliate": false,
+      "votesUp": 15, "votesDown": 3, "votes24h": 4, "comments": 3
+    },
+    {
+      "id": 1015, "kind": "coupon", "status": "active", "origin": "community",
+      "title": "Člověče, nezlob se se slevovým kódem HRY10",
+      "price": 11900,
+      "comparison": { "kind": "shop_list", "price": 13900, "ageMin": 30 },
+      "shipping": 6900, "shop": "pompo", "brand": "dino", "category": "spolecenske-hry", "author": "deskovkar", "ageMin": 1300,
+      "image": null,
+      "summary": "Kód HRY10 snižuje cenu o 10 % v košíku. Test karty bez fotografie.",
+      "code": "HRY10", "codeTerms": "Minimální nákup 100 Kč.",
+      "url": "https://pompo.cz/", "affiliate": true,
+      "votesUp": 6, "votesDown": 1, "votes24h": 1, "comments": 1
+    },
+    {
+      "id": 1016, "kind": "deal", "status": "active", "origin": "import",
+      "title": "LEGO City 60442 Jezdec F1 se závodním vozem McLaren",
+      "price": 22900,
+      "comparison": { "kind": "next_offer", "price": 23900, "shopsCompared": 11, "nextShop": "museum-of-bricks", "ageMin": 80 },
+      "shipping": 9900, "shop": "legenio", "brand": "lego", "category": "lego", "author": "import", "ageMin": 2900,
+      "image": "lego-city-60442", "imageAlt": "LEGO City 60442 Jezdec F1",
+      "summary": "Malá sada od 5 let, 86 dílků. Další nabídka je 239 Kč.",
+      "url": "https://www.legenio.cz/", "affiliate": true,
+      "votesUp": 8, "votesDown": 2, "votes24h": 1, "comments": 0
+    },
+    {
+      "id": 1017, "kind": "coupon", "status": "active", "origin": "community",
+      "title": "Sleva 15 % na hračky v Pompo s kódem",
+      "price": null,
+      "shipping": null, "shop": "pompo", "category": "hracky", "author": "mamina_z_brna", "ageMin": 500,
+      "image": null,
+      "summary": "Platí na kategorii Hračky kromě LEGO a zlevněného zboží, od nákupu 500 Kč.",
+      "code": "POMPO15", "codeTerms": "Do 31. 12. 2026, jednou na objednávku.", "expiresInMin": 15000,
+      "url": "https://pompo.cz/", "affiliate": true,
+      "votesUp": 22, "votesDown": 2, "votes24h": 7, "comments": 4
+    }
+  ],
+  "comments": [
+    { "id": 1, "dealId": 1001, "author": "hw_lovec", "ageMin": 18, "text": "Dík, objednáno. Na výdejní místo opravdu zdarma.", "likes": 4 },
+    { "id": 2, "dealId": 1001, "parentId": 1, "author": "kostkar", "ageMin": 15, "text": "Přesně, kurýr je za 99 Kč.", "likes": 1 },
+    { "id": 3, "dealId": 1001, "author": "mamina_z_brna", "ageMin": 10, "text": "Je to opravdu ta nová verze s 3 893 dílky? Na krabici vidím jiné číslo.", "likes": 0 },
+    { "id": 4, "dealId": 1001, "parentId": 3, "author": "kostkar", "ageMin": 8, "text": "Ano, EAN 5702017595672 sedí, číslo na krabici je kód balení.", "likes": 2 },
+    { "id": 5, "dealId": 1006, "author": "deskovkar", "ageMin": 600, "text": "Za tyhle peníze bych bral spíš bezdrátovou verzi.", "likes": 5 }
+  ],
+  "discussions": [
+    { "id": 1, "title": "Vyplatí se letos čekat na povánoční výprodeje LEGO?", "author": "kostkar", "ageMin": 300, "excerpt": "Loni šly velké Technic sady dolů až v lednu. Máte zkušenost, kdy je ideální kupovat?", "comments": 14, "category": "lego" },
+    { "id": 2, "title": "Grafická karta do 15 000 Kč pro 1440p", "author": "hw_lovec", "ageMin": 900, "excerpt": "Rozmýšlím mezi RTX 5060 Ti 16 GB a RX 9060 XT. Hraju hlavně závodní hry.", "comments": 22, "category": "graficke-karty" },
+    { "id": 3, "title": "Které obchody spolehlivě dodávají granule do druhého dne?", "author": "psicek", "ageMin": 2000, "excerpt": "Sdílejte zkušenosti s doručením velkých balení krmiva.", "comments": 6, "category": "zvirata" }
+  ]
+}

@@ -1,0 +1,12 @@
+---
+import ListingPage from '@/components/ListingPage.astro';
+import { sortedListing, sortMeta, paginate, pageParams } from '@/lib/listing';
+export function getStaticPaths() {
+  return pageParams(sortedListing('oblibene').length).map((n) => ({ params: { page: String(n) } }));
+}
+const n = Number(Astro.params.page);
+const { items, page, pages } = paginate(sortedListing('oblibene'), n);
+const m = sortMeta('oblibene');
+---
+<ListingPage title="Oblíbené akce" description="Oblíbené akce podle hlasů komunity a stáří nabídky." h1="Co dnes zlevnilo?" lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
+  deals={items} page={page} pages={pages} base="/" listTitle={m.title} listLead={m.lead} sort="oblibene" />

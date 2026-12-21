@@ -1,0 +1,7 @@
+---
+import { userByName } from '@/data/catalog';
+interface Props { name: string; size?: number }
+const { name, size } = Astro.props;
+const hue = userByName(name)?.avatarHue ?? [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+---
+<span class="avatar" style={`background:hsl(${hue} 55% 36%)${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size * 0.5)}px` : ''}`} aria-hidden="true">{name.charAt(0)}</span>

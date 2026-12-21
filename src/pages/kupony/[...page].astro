@@ -1,0 +1,13 @@
+---
+import ListingPage from '@/components/ListingPage.astro';
+import { facetDeals, facetIndexable, facetMeta } from '@/lib/facets';
+import { paginate, pageParams } from '@/lib/listing';
+export function getStaticPaths() {
+  return [{ params: { page: undefined } }, ...pageParams(facetDeals('kupony').length).map((n) => ({ params: { page: String(n) } }))];
+}
+const m = facetMeta('kupony')!;
+const { items, page, pages } = paginate(facetDeals('kupony'), Number(Astro.params.page ?? 1));
+---
+<ListingPage title={m.title} description={m.description} h1={m.h1} lead={m.lead} deals={items} page={page} pages={pages}
+  base="/kupony/" listTitle={m.name} listLead="Platné nabídky od nejnovějších." crumbs={m.crumbs} active="kupony" filterPreset={{ typ: 'coupon' }}
+  noindex={!facetIndexable('kupony')} />

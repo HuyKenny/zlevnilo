@@ -1,0 +1,193 @@
+// Feed importer. Local only unless run in CI with real secrets:
+//   node scripts/import.ts --sample [--apply-local]      sample feeds from samples/feeds
+//   node scripts/import.ts --feeds <file.json> [--apply-local]
+//   node scripts/import.ts --cj [--apply-local]          CJ shops downloaded by scripts/fetch-cj.ts (data/feeds/cj/)
+// Caps per run: --per-shop N (default 8), --max N (default 80).
+// Prints a report, writes SQL (idempotent upserts) and the new price snapshot (gzip, outside D1).
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import path from 'node:path';
+import { BRANDS, SHOPS } from '../src/data/catalog.ts';
+import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
+import { slugify } from '../src/lib/format.ts';
+import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
+import { capCandidates, evaluate, listShare, nextSnapshot, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
+import { parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
+import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
+
+interface FeedConf { shop: string; type: 'google' | 'heureka' | 'cj'; url: string; defaultCategory?: string; affiliate?: boolean; maxBytes?: number }
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const args = process.argv.slice(2);
+const flag = (n: string) => args.includes(n);
+const opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
+const SAMPLE = flag('--sample');
+const CJ = flag('--cj');
+const PER_SHOP = Number(opt('--per-shop') ?? 8);
+const MAX = Number(opt('--max') ?? 80);
+// FEEDS_JSON (CI secret) may hold the JSON itself; --feeds takes a file. Feed URLs carry tokens: never print them.
+const inline = !SAMPLE && !opt('--feeds') && process.env.FEEDS_JSON?.trim().startsWith('[') ? process.env.FEEDS_JSON : null;
+const feedsFile = SAMPLE ? path.join(ROOT, 'samples/feeds/feeds.json') : opt('--feeds') ?? (CJ ? undefined : process.env.FEEDS_JSON);
+if (!feedsFile && !inline && !CJ) throw new Error('usage: --sample | --feeds <file.json> (or FEEDS_JSON) | --cj');
+const feeds: FeedConf[] = feedsFile || inline ? (JSON.parse(inline ?? fs.readFileSync(feedsFile!, 'utf8')) as FeedConf[]) : [];
+if (CJ)
+  for (const s of SHOPS.filter((x) => x.cj))
+    feeds.push({ shop: s.slug, type: 'cj', url: `data/feeds/cj/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
+const snapFile = path.join(ROOT, 'data/snapshot', SAMPLE ? 'sample.json.gz' : CJ && !feedsFile && !inline ? 'cj.json.gz' : 'feeds.json.gz');
+const now = new Date(process.env.ZL_NOW ?? Date.now());
+const nowIso = now.toISOString();
+
+// 1) fetch + parse, one feed at a time; a broken feed never stops the others
+const offers: Offer[] = [];
+const report: { shop: string; offers: number; error?: string }[] = [];
+for (const f of feeds) {
+  if (!SHOPS.some((s) => s.slug === f.shop)) { report.push({ shop: f.shop, offers: 0, error: 'unknown shop (not in catalog allow-list)' }); continue; }
+  try {
+    let parsed: Offer[];
+    if (f.type === 'cj') {
+      // already normalised by scripts/fetch-cj.ts (haléře, sale window, tracked link)
+      const file = path.resolve(ROOT, f.url);
+      if (!fs.existsSync(file)) throw new Error('not downloaded yet (run scripts/fetch-cj.ts)');
+      parsed = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Offer);
+    } else {
+      const src = /^https?:/.test(f.url) ? f.url : path.resolve(ROOT, f.url);
+      const xml = await fetchFeed(src, { ...DEFAULT_LIMITS, maxBytes: f.maxBytes ?? DEFAULT_LIMITS.maxBytes });
+      parsed = f.type === 'google' ? parseGoogle(xml, f.shop, now) : parseHeureka(xml, f.shop);
+    }
+    // product URLs must belong to the shop's allow-listed hosts (no open redirects via feed content)
+    const ok = parsed.filter((o) => shopForUrl(o.url)?.slug === f.shop);
+    offers.push(...ok);
+    report.push({ shop: f.shop, offers: ok.length });
+  } catch (e) {
+    report.push({ shop: f.shop, offers: 0, error: (e as Error).message });
+  }
+}
+
+// 2) evaluate against the previous snapshot
+const prev: Snapshot = SAMPLE ? JSON.parse(fs.readFileSync(path.join(ROOT, 'samples/feeds/snapshot-prev.json'), 'utf8')) : readSnapshot(snapFile);
+const ignoreList = new Set(SHOPS.filter((x) => x.ignoreListPrice).map((x) => x.slug));
+const allCands = evaluate(offers, prev, undefined, ignoreList);
+const cands = capCandidates(allCands, PER_SHOP, MAX);
+const okShops = new Set(report.filter((r) => !r.error).map((r) => r.shop));
+
+// 3) map to deal rows
+// Specific rules first; otherwise the shop's default category. (?<!\p{L}) = word start that also works with Czech letters.
+const CAT_RULES: [RegExp, string][] = [
+  [/(?<!\p{L})lego(?!\p{L})/iu, 'lego'],
+  [/grafick[áé] kart|(?<!\p{L})(rtx|radeon|geforce)(?!\p{L})/iu, 'graficke-karty'],
+  [/(?<!\p{L})(ssd|nvme)(?!\p{L})/iu, 'disky-ssd'],
+  [/sluchátk/iu, 'sluchatka'],
+  [/společensk[áé] hr|deskov[áé] hr|(?<!\p{L})puzzle(?!\p{L})/iu, 'spolecenske-hry'],
+  [/vysavač|pračk|lednic|myčk[ay] nádobí|mikrovlnn|kávovar|varn[áé] konvic|(?<!\p{L})fén|žehličk|holicí strojek|zastřihovač|epilátor|tlakov[áý] čistič|vysokotlak/iu, 'domaci-spotrebice'],
+  [/kuchyň|kuchyn|nádobí|(?<!\p{L})hrn(ec|ce|ek)(?!\p{L})|pánev|pánve|příbor/iu, 'kuchyne'],
+  [/krmivo|granule|pro ps[ay]|pro kočk|chovatel/iu, 'zvirata'],
+  [/hračk/iu, 'hracky'],
+];
+const categoryFor = (o: Offer, f?: FeedConf) => CAT_RULES.find(([re]) => re.test(`${o.category ?? ''} ${o.title}`))?.[1] ?? f?.defaultCategory ?? 'elektronika';
+const brandFor = (o: Offer) => BRANDS.find((b) => b.slug === slugify(o.brand ?? '') || new RegExp(`^${b.name}\\b`, 'i').test(o.title))?.slug ?? null;
+// feed titles sometimes end with an empty attribute ("…, velikost", "…, barva")
+const cleanTitle = (t: string) => t.replace(/,\s*(velikost|barva|varianta)\s*$/i, '').replace(/\s+/g, ' ').trim();
+const kc = (h: number) => `${(h / 100).toLocaleString('cs-CZ').replace(/\s/g, '\u00a0')}\u00a0Kč`;
+
+function summary(c: Candidate): string {
+  // facts about the offer only; the comparison itself is explained by the price note on the card
+  const o = c.offer;
+  const parts = [o.inStock ? 'Nové zboží skladem' : 'Nové zboží'];
+  if (o.ean) parts.push(`EAN ${o.ean}`);
+  let out = parts.join(', ') + '.';
+  if (o.coupon) out += o.coupon.included ? ` Cena platí s kódem ${o.coupon.code}.` : ` Kód ${o.coupon.code} ubere dalších ${kc(o.coupon.amount ?? 0)}, v ceně už je odečtený.`;
+  if (o.shipping === 0) out += ' Doprava zdarma aspoň jedním způsobem.';
+  else if (o.shipping == null) out += ' Cenu dopravy obchod ve feedu neuvádí.';
+  return out;
+}
+
+const q = (v: unknown) => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+const rows = cands.map((c) => {
+  const o = c.offer;
+  const f = feeds.find((x) => x.shop === o.shop);
+  return {
+    source_key: `${o.shop}:${o.offerId}`,
+    slug: slugify(cleanTitle(o.title)),
+    title: cleanTitle(o.title),
+    price: o.coupon && !o.coupon.included && o.coupon.amount ? o.price - o.coupon.amount : o.price,
+    comp_kind: c.reason,
+    comp_price: c.compPrice,
+    comp_shops: c.shopsCompared ?? null,
+    comp_next_shop: c.nextShop ?? null,
+    same_delivery: c.sameDelivery,
+    shipping: o.shipping,
+    shop: o.shop,
+    brand: brandFor(o),
+    category: categoryFor(o, f),
+    ean: o.ean,
+    url: o.url,
+    url_norm: normalizeUrl(o.url) ?? o.url,
+    affiliate: f?.affiliate ? 1 : 0,
+    code: o.coupon?.code ?? null,
+    summary: summary(c),
+    image: o.image,
+    go_url: o.go ?? null,
+    pct: c.pct,
+  };
+});
+
+// 4) SQL: idempotent upsert by source_key; a community deal with the same URL is left alone
+// created_at steps back one minute per rank, so the most trustworthy/biggest deal of a run is the newest at the top
+const sql = rows.map(
+  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, image, created_at, checked_at, source_key)
+SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.image, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key].map(q).join(', ')}
+WHERE NOT EXISTS (SELECT 1 FROM deals WHERE url_norm = ${q(r.url_norm)} AND origin = 'community' AND status = 'active')
+ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, summary = excluded.summary, checked_at = excluded.checked_at, status = 'active', expires_at = NULL;`,
+);
+const outDir = path.join(ROOT, 'data/import');
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'last-run.sql'), sql.join('\n') + '\n');
+const share = listShare(offers);
+fs.writeFileSync(
+  path.join(outDir, 'last-run.json'),
+  JSON.stringify({ at: nowIso, feeds: report, offers: offers.length, candidatesBeforeCap: allCands.length, listShare: Object.fromEntries(share), candidates: rows }, null, 2),
+);
+// keep the last known prices of shops that failed in this run, so their "since the last check" basis survives
+const keptSnap = Object.fromEntries(Object.entries(prev).filter(([k]) => !okShops.has(k.slice(0, k.indexOf(':')))));
+if (!SAMPLE) writeSnapshot(snapFile, { ...keptSnap, ...nextSnapshot(offers, nowIso) });
+else writeSnapshot(snapFile, nextSnapshot(offers, nowIso));
+
+console.log(`feeds: ${report.map((r) => `${r.shop}=${r.error ? `ERROR ${r.error}` : r.offers}`).join(', ')}`);
+console.log(`offers: ${offers.length}, candidates: ${allCands.length} → imported ${rows.length} (max ${PER_SHOP}/shop, ${MAX} total)`);
+const byKind = allCands.reduce<Record<string, number>>((a, c) => ((a[c.reason] = (a[c.reason] ?? 0) + 1), a), {});
+console.log(`by kind: ${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+console.log(`shops whose struck prices are ignored (>40 % "on sale" or set in catalog): ${[...share].filter(([k, v]) => v > 0.4 || ignoreList.has(k)).map(([k, v]) => `${k} ${Math.round(v * 100)} %`).join(', ') || '-'}`);
+for (const r of rows) console.log(`  ${r.comp_kind.padEnd(10)} −${String(r.pct).padStart(2)} %  ${kc(r.price).padStart(12)}  ${r.shop.padEnd(8)} ${r.title}`);
+
+// 5) apply to D1 (local, or production with --apply-remote) and evaluate price alerts
+if (flag('--apply-local') || flag('--apply-remote')) {
+  const target = flag('--apply-remote') ? ['--remote', '--env', 'production'] : ['--local'];
+  const d1 = (file: string) => execFileSync('npx', ['wrangler', 'd1', 'execute', target[0] === '--remote' ? 'zlevnilo-prod' : 'zlevnilo', ...target, '--yes', '--file', file], { cwd: ROOT, stdio: 'pipe' });
+  const d1json = (cmd: string) => JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', target[0] === '--remote' ? 'zlevnilo-prod' : 'zlevnilo', ...target, '--json', '--command', cmd], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString())[0].results;
+  if (sql.length) d1(path.join(outDir, 'last-run.sql'));
+  // expire imported deals that no longer qualify (price back up, sold out, gone) — only for shops fetched OK in this run
+  const stillGood = new Set(allCands.map((c) => `${c.offer.shop}:${c.offer.offerId}`));
+  const active = d1json(`SELECT id, shop, source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string }[];
+  const expire = active.filter((d) => okShops.has(d.shop) && !stillGood.has(d.source_key));
+  if (expire.length) {
+    fs.writeFileSync(path.join(outDir, 'last-expire.sql'), expire.map((d) => `UPDATE deals SET status = 'expired', expires_at = ${q(nowIso)} WHERE id = ${d.id};`).join('\n') + '\n');
+    d1(path.join(outDir, 'last-expire.sql'));
+  }
+  console.log(`expired ${expire.length} imported deals that no longer qualify`);
+  const keys = rows.map((r) => q(r.source_key)).join(',') || "''";
+  const deals = d1json(`SELECT id, slug, title, category, price, comp_price FROM deals WHERE source_key IN (${keys})`) as { id: number; slug: string; title: string; category: string; price: number | null; comp_price: number | null }[];
+  const alerts = d1json('SELECT a.id, a.user_id, a.query, a.category, a.max_price, a.min_discount, a.email, u.email AS addr FROM alerts a JOIN users u ON u.id = a.user_id WHERE a.active = 1 AND u.banned = 0') as (AlertCond & { id: number; user_id: number; email: number; addr: string })[];
+  const notif: string[] = [];
+  for (const d of deals) for (const a of alerts) if (alertMatches(a, d)) {
+    notif.push(`INSERT OR IGNORE INTO notifications (user_id, alert_id, deal_id, created_at) VALUES (${a.user_id}, ${a.id}, ${d.id}, ${q(nowIso)});`);
+    // e-mail only for a NEW notification (changes() = 1) and only into the local outbox
+    if (a.email) notif.push(`INSERT INTO outbox (to_email, subject, body, created_at) SELECT ${q(a.addr)}, ${q(`Hlídání „${a.query}“: nová akce`)}, ${q(`${d.title}\n/akce/${d.slug}-${d.id}/`)}, ${q(nowIso)} WHERE changes() = 1;`);
+  }
+  if (notif.length) {
+    fs.writeFileSync(path.join(outDir, 'last-notify.sql'), notif.join('\n') + '\n');
+    d1(path.join(outDir, 'last-notify.sql'));
+  }
+  console.log(`applied to ${target[0] === '--remote' ? 'PRODUCTION' : 'local'} D1: ${deals.length} deals, alert checks: ${notif.length ? notif.filter((s) => s.startsWith('INSERT OR IGNORE')).length : 0} matches`);
+}

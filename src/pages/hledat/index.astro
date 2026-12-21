@@ -1,0 +1,57 @@
+---
+import Base from '@/layouts/Base.astro';
+import DealCard from '@/components/DealCard.astro';
+import HotSidebar from '@/components/HotSidebar.astro';
+import FilterDialog from '@/components/FilterDialog.astro';
+import Icon from '@/components/Icon.astro';
+import { DEALS, BUILD_NOW } from '@/lib/deals';
+import { isLive, sortDeals } from '@/lib/ranking';
+import { fold } from '@/lib/format';
+import { CATEGORIES, SHOPS, BRANDS } from '@/data/catalog';
+
+// Client-side search over the static cards (no server, no per-search cost). Capped so the page stays light;
+// beyond a few hundred deals this moves to a prebuilt index (Pagefind) – see docs/provoz.md.
+const CAP = 400;
+const list = sortDeals(DEALS, 'vse', BUILD_NOW).slice(0, CAP);
+const parentOf = (c: string) => CATEGORIES.find((x) => x.slug === c)?.parent ?? '';
+const words = (d: (typeof list)[number]) =>
+  fold([d.title, d.summary, SHOPS.find((s) => s.slug === d.shop)?.name, BRANDS.find((b) => b.slug === d.brand)?.name, CATEGORIES.find((c) => c.slug === d.category)?.name, d.code].filter(Boolean).join(' '));
+---
+<Base title="Hledat akce" description="Hledání v akcích a kupónech." noindex>
+  <section class="hero">
+    <div class="page hero-in">
+      <h1>Hledat akce</h1>
+      <form class="search-bar" action="/hledat/" method="get" role="search" data-search-form>
+        <label class="sr-only" for="s-q">Hledaný výraz</label>
+        <input class="input" id="s-q" name="q" type="search" placeholder="např. lego technic, rtx, brit" autocomplete="off" />
+        <button class="btn btn-primary" type="submit">Hledat</button>
+        <a class="btn btn-outline filter-btn" href="#filtry" data-open-filters aria-haspopup="dialog"><Icon name="sliders-horizontal" /><span class="lbl">Filtry</span></a>
+      </form>
+      <div class="chips-active" data-active-filters></div>
+    </div>
+  </section>
+  <div class="listing">
+    <div class="page">
+      <div class="list-head">
+        <h2 data-result-title aria-live="polite">Všechny akce</h2>
+        <p>Hledáme bez ohledu na diakritiku. Filtry zůstávají v adrese, takže výsledek jde poslat dál.</p>
+      </div>
+      <div class="layout">
+        <div>
+          <ol class="cards" data-results>
+            {list.map((d) => (
+              <li data-s={words(d)} data-shop={d.shop} data-brand={d.brand ?? ''} data-cat={d.category} data-parent={parentOf(d.category)}
+                data-kind={d.kind} data-price={d.price ?? ''} data-ship={d.shipping ?? ''} data-live={isLive(d, BUILD_NOW) ? '1' : '0'}>
+                <DealCard deal={d} />
+              </li>
+            ))}
+          </ol>
+          <div class="panel empty" data-no-results hidden><img src="/brand/empty-alerts.webp" srcset="/brand/empty-alerts.webp 1x, /brand/empty-alerts@2x.webp 2x" width="200" height="232" alt="" /><p>Nic jsme nenašli.</p><p style="margin-top:8px"><a href="/hlidani/" data-alert-link>Hlídat tento výraz</a> · <a href="/hledat/">Zrušit filtry</a></p></div>
+        </div>
+        <aside class="side" aria-label="Doplňkový obsah"><HotSidebar /></aside>
+      </div>
+    </div>
+  </div>
+  <FilterDialog />
+  <script src="../../client/search.ts"></script>
+</Base>

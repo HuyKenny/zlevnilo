@@ -1,0 +1,24 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+---
+<SimplePage title="Jak to funguje: výběr akcí, porovnání cen a provize" description="Jak Zlevnilo.cz vybírá akce, s čím porovnává ceny, jak funguje teplota a odkud bereme peníze."
+  h1="Jak to funguje" lead="Krátce a bez kliček: odkud jsou akce, s čím je srovnáváme a jak web vydělává." canonical="/jak-to-funguje/"
+  crumbs={[{ name: 'Zlevnilo', href: '/' }, { name: 'Jak to funguje' }]}>
+  <div class="panel prose">
+    <h2 id="provize" style="margin-top:0">Provize a odkazy s hvězdičkou</h2>
+    <p>Některé odkazy do obchodů jsou partnerské. Když přes ně nakoupíte, obchod nám může zaplatit provizi. Cena pro vás je stejná. Takové odkazy mají u tlačítka hvězdičku (<b>Do obchodu*</b>) a v kódu atribut <code>rel="sponsored"</code>.</p>
+    <p>Provize <b>nemá vliv na pořadí</b> akcí ani na výpočet výhodnosti. Pořadí určují jen hlasy komunity, stáří akce a u nových akcí s málo hlasy viditelně označený redakční výběr.</p>
+    <h2 id="ceny">Jak porovnáváme ceny</h2>
+    <p>U každé akce píšeme, s čím ji srovnáváme. Používáme tři různé věci a nemícháme je:</p>
+    <ul>
+      <li><b>Přeškrtnutá cena</b> – původní cenu uvádí sám obchod. Přebíráme ji, ale neověřujeme, jestli za ni zboží opravdu prodával.</li>
+      <li><b>„Jinde X Kč“</b> – další nejlevnější nabídka stejného zboží (stejný EAN, balení a stav) v jiném sledovaném obchodě, v době poslední kontroly. Porovnáváme až od 3 obchodů a s dopravou, když ji obchod uvádí.</li>
+      <li><b>„Dříve X Kč“</b> – cena ve stejném obchodě při naší předchozí kontrole.</li>
+    </ul>
+    <p>Import akci sám přidá, jen když je cena aspoň o 15 % pod další nabídkou nebo o 20 % pod předchozí kontrolou. Částky počítáme v haléřích a kupón nikdy neodečítáme dvakrát. Neznámou dopravu nikdy nevydáváme za dopravu zdarma.</p>
+    <h2 id="teplota">Teplota a hlasování</h2>
+    <p>Každý účet má u akce jeden hlas: horké (+) nebo studené (−). Hlas jde změnit i odebrat. Teplota je součet hlasů. Oblíbené řadíme podle teploty s ohledem na stáří akce, Nejžhavější podle teploty za 7 dní a Trendy podle hlasů za posledních 24 hodin.</p>
+    <h2 id="data">Co o vás ukládáme</h2>
+    <p>E-mail kvůli přihlášení, přezdívku, vaše hlasy, komentáře, uložené akce a hlídání. Přihlašujeme jednorázovým odkazem, hesla neukládáme. IP adresy neukládáme, k ochraně proti spamu používáme jen jejich jednosměrný otisk s krátkou platností.</p>
+  </div>
+</SimplePage>

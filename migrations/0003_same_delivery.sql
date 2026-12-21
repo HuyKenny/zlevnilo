@@ -1,0 +1,1 @@
+ALTER TABLE deals ADD COLUMN comp_same_delivery INTEGER NOT NULL DEFAULT 0;

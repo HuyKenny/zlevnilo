@@ -1,0 +1,58 @@
+{
+  "name": "zlevnilo",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev --port 8787 --local",
+    "check": "astro check && tsc -p tsconfig.worker.json",
+    "lint": "eslint src tests scripts",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "db:migrate": "wrangler d1 migrations apply zlevnilo --local",
+    "db:seed": "node scripts/seed.mjs",
+    "db:reset": "npm run db:migrate && npm run db:seed",
+    "import:sample": "node scripts/import.ts --sample",
+    "test:api": "node tests/api/smoke.mjs",
+    "import:local": "node scripts/import.ts --sample --apply-local && node scripts/export-deals.mjs --local && node scripts/images.mjs",
+    "export:local": "node scripts/export-deals.mjs --local",
+    "test:prep": "npm run db:reset && npm run import:local && npm run build",
+    "fetch:cj": "node scripts/fetch-cj.ts",
+    "import:cj": "node scripts/import.ts --cj --apply-local && node scripts/export-deals.mjs --local && node scripts/images.mjs",
+    "real:prep": "npm run db:migrate && node scripts/seed.mjs --empty && npm run import:cj && npm run build"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/preact": "^6.1.7",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "astro": "^7.5.2",
+    "fast-xml-parser": "^5.12.1",
+    "lucide-static": "^1.94.0",
+    "preact": "^11.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261210.1": true,
+    "workerd@1.20261216.1": true,
+    "sharp@0.35.5": true,
+    "sharp@0.35.6": true
+  }
+}

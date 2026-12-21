@@ -1,0 +1,81 @@
+---
+import Base from '@/layouts/Base.astro';
+import DealCard from './DealCard.astro';
+import HotSidebar from './HotSidebar.astro';
+import Pager from './Pager.astro';
+import Icon from './Icon.astro';
+import FilterDialog from './FilterDialog.astro';
+import Crumbs from './Crumbs.astro';
+import type { Deal } from '@/lib/types';
+import { SORTS, type SortKey } from '@/lib/ranking';
+
+interface Props {
+  title: string; // <title>
+  description: string;
+  h1: string;
+  lead: string;
+  deals: Deal[];
+  page: number;
+  pages: number;
+  base: string; // listing base path, e.g. "/" or "/kategorie/lego/"
+  listTitle: string;
+  listLead: string;
+  sort?: SortKey | null; // tabs only on the home listings
+  tabsBase?: string;
+  crumbs?: { name: string; href?: string }[];
+  active?: 'kategorie' | 'kupony' | 'zdarma' | 'akce' | 'diskuze' | 'komunita' | null;
+  filterPreset?: Record<string, string>;
+  noindex?: boolean;
+  emptyText?: string;
+}
+const p = Astro.props;
+const canonical = p.page === 1 ? p.base : `${p.base}${p.page}/`;
+const prev = p.page > 1 ? (p.page === 2 ? p.base : `${p.base}${p.page - 1}/`) : null;
+const next = p.page < p.pages ? `${p.base}${p.page + 1}/` : null;
+const title = p.page > 1 ? `${p.title} – strana ${p.page}` : p.title;
+const jsonLd = p.crumbs ? {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: p.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: new URL(c.href, Astro.site).href } : {}) })),
+} : undefined;
+---
+<Base title={title} description={p.description} canonical={p.noindex ? null : canonical} noindex={p.noindex} prev={prev} next={next} active={p.active} jsonLd={jsonLd}>
+  {p.crumbs && <Crumbs items={p.crumbs} />}
+  <section class="hero">
+    <div class="page hero-in">
+      <h1>{p.h1}</h1>
+      <p class="lead">{p.lead}</p>
+      <div class="tabs-row">
+        {p.sort ? (
+          <nav class="tabs" aria-label="Řazení">
+            {SORTS.map((s) => <a href={s.path} aria-current={s.key === p.sort ? 'page' : undefined}>{s.label}</a>)}
+          </nav>
+        ) : <span />}
+        <a class="btn btn-outline filter-btn" href="/hledat/" data-open-filters aria-haspopup="dialog"><Icon name="sliders-horizontal" /><span class="lbl">Filtry</span></a>
+      </div>
+    </div>
+  </section>
+  <div class="listing">
+    <div class="page">
+      <div class="list-head">
+        <h2>{p.listTitle}{p.page > 1 ? ` – strana ${p.page}` : ''}</h2>
+        <p>{p.listLead}</p>
+      </div>
+      <div class="layout">
+        <div>
+          {p.deals.length ? (
+            <ol class="cards">
+              {p.deals.map((d, i) => <li><DealCard deal={d} eager={i < 2 && p.page === 1} /></li>)}
+            </ol>
+          ) : (
+            <div class="panel empty"><p>{p.emptyText ?? 'Zatím tu nejsou žádné akce.'}</p><p style="margin-top:8px"><a href="/pridat/">Přidat akci</a> · <a href="/vse/">Všechny akce</a></p></div>
+          )}
+          <Pager page={p.page} pages={p.pages} base={p.base} />
+        </div>
+        <aside class="side" aria-label="Doplňkový obsah">
+          <HotSidebar />
+        </aside>
+      </div>
+    </div>
+  </div>
+  <FilterDialog preset={p.filterPreset} />
+</Base>

@@ -1,0 +1,118 @@
+export type DealKind = 'deal' | 'coupon' | 'freebie';
+export type DealStatus = 'active' | 'expired' | 'soldout';
+export type Origin = 'community' | 'import' | 'editorial';
+
+/**
+ * What the price is compared against. Three different claims that must never be mixed up:
+ * - shop_list:  a strike-through price the shop itself states in its feed (g:price vs g:sale_price)
+ * - next_offer: the next cheapest comparable offer (same EAN, pack and condition) at another tracked shop
+ * - last_check: the same shop's price at our previous check
+ */
+export interface Comparison {
+  kind: 'shop_list' | 'next_offer' | 'last_check';
+  price: number; // haléře
+  shopsCompared?: number; // next_offer: how many tracked shops had the same product
+  nextShop?: string; // next_offer: shop slug of the next offer
+  checkedAt: string; // ISO
+  /** true = `price` is a total incl. the cheapest delivery, and the deal is compared by its own total too. */
+  sameDelivery?: boolean;
+}
+
+export interface Deal {
+  id: number;
+  slug: string;
+  kind: DealKind;
+  status: DealStatus;
+  origin: Origin;
+  title: string;
+  /** Current price in haléře; 0 = free; null = coupon without a fixed price. */
+  price: number | null;
+  comparison?: Comparison | null;
+  /** Shipping in haléře: 0 = free, null/undefined = unknown (never shown as free). */
+  shipping?: number | null;
+  shop: string;
+  brand?: string;
+  category: string;
+  author: string;
+  createdAt: string;
+  expiresAt?: string | null;
+  checkedAt?: string | null;
+  image?: string | null;
+  imageAlt?: string;
+  /** One or two factual sentences for the card. */
+  summary: string;
+  /** Longer description for the detail, paragraphs. */
+  body?: string[];
+  code?: string | null;
+  codeTerms?: string | null;
+  url: string;
+  /** True = the outgoing link can earn us a commission → "*" and rel="sponsored". Never affects ranking. */
+  affiliate: boolean;
+  temperature: number;
+  votesUp: number;
+  votesDown: number;
+  /** Net votes in the last 24 h (trending signal). */
+  votes24h: number;
+  comments: number;
+  /** Editorial pick, shown with a visible label while there are too few votes. */
+  editorsPick?: boolean;
+  /** Local-only sample data; never shipped to production builds. */
+  sample?: boolean;
+}
+
+export interface Shop {
+  slug: string;
+  name: string;
+  domain: string;
+  /** Allowed redirect hosts for /go/ links. */
+  hosts: string[];
+  /** CJ advertiser id when the shop's products come from CJ (website id = CJ_PID). */
+  cj?: string;
+  /** Category for products whose own category does not match a rule. */
+  defaultCategory?: string;
+  /**
+   * The shop's struck "regular" prices are not used as a discount signal (most of the range is permanently "on sale").
+   * Its deals then come only from comparing shops or from real drops between our checks.
+   */
+  ignoreListPrice?: boolean;
+}
+
+export interface Category {
+  slug: string;
+  name: string;
+  parent?: string;
+  icon?: string;
+}
+
+export interface Brand {
+  slug: string;
+  name: string;
+}
+
+export interface User {
+  username: string;
+  avatarHue: number;
+  joined: string;
+  role?: 'user' | 'moderator' | 'admin';
+}
+
+export interface Comment {
+  id: number;
+  dealId: number;
+  parentId?: number | null;
+  author: string;
+  createdAt: string;
+  text: string;
+  likes: number;
+}
+
+export interface Discussion {
+  id: number;
+  slug: string;
+  title: string;
+  author: string;
+  createdAt: string;
+  excerpt: string;
+  comments: number;
+  category: string;
+}

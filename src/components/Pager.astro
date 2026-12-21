@@ -1,0 +1,17 @@
+---
+interface Props { page: number; pages: number; base: string }
+const { page, pages, base } = Astro.props;
+const href = (p: number) => (p === 1 ? base : `${base}${p}/`);
+const nums: (number | '…')[] = [];
+for (let p = 1; p <= pages; p++) {
+  if (p === 1 || p === pages || Math.abs(p - page) <= 1) nums.push(p);
+  else if (nums[nums.length - 1] !== '…') nums.push('…');
+}
+---
+{pages > 1 && (
+  <nav class="pager" aria-label="Stránkování">
+    {page > 1 && <a href={href(page - 1)} rel="prev">‹ Předchozí</a>}
+    {nums.map((n) => (n === '…' ? <span aria-hidden="true">…</span> : n === page ? <span aria-current="page">{n}</span> : <a href={href(n)}>{n}</a>))}
+    {page < pages && <a href={href(page + 1)} rel="next">Další ›</a>}
+  </nav>
+)}

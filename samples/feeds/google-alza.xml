@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>Alza (sample)</title>
+<item>
+  <g:id>LEGO42172</g:id><g:title>LEGO Technic 42172 McLaren P1</g:title>
+  <g:link>https://www.alza.cz/hracky/lego-technic-42172-mclaren-p1-d7700001.htm</g:link>
+  <g:price>10 990,00 CZK</g:price><g:gtin>5702017595672</g:gtin><g:availability>in_stock</g:availability><g:condition>new</g:condition>
+  <g:brand>LEGO</g:brand><g:product_type>Hračky &gt; LEGO &gt; Technic</g:product_type>
+  <g:shipping><g:country>CZ</g:country><g:price>0 CZK</g:price></g:shipping>
+</item>
+<item>
+  <g:id>JBL520</g:id><g:title>JBL Tune 520BT černá</g:title>
+  <g:link>https://www.alza.cz/jbl-tune-520bt-cerna-d7700002.htm</g:link>
+  <g:price>1 299,00 CZK</g:price><g:sale_price>999,00 CZK</g:sale_price>
+  <g:gtin>6050837301997</g:gtin><g:availability>in_stock</g:availability><g:brand>JBL</g:brand><g:product_type>Elektronika &gt; Sluchátka</g:product_type>
+  <g:shipping><g:price>79 CZK</g:price></g:shipping>
+</item>
+<item>
+  <g:id>SAM990</g:id><g:title>Samsung 990 PRO 2TB</g:title>
+  <g:link>https://www.alza.cz/samsung-990-pro-2tb-d7700003.htm</g:link>
+  <g:price>4 490,00 CZK</g:price><g:sale_price>3 990,00 CZK</g:sale_price><g:sale_price_effective_date>2026-11-01T00:00:00+01:00/2026-11-30T23:59:59+01:00</g:sale_price_effective_date>
+  <g:gtin>8806094215038</g:gtin><g:availability>in_stock</g:availability><g:brand>Samsung</g:brand><g:product_type>Elektronika &gt; Disky a SSD</g:product_type>
+</item>
+<item>
+  <g:id>RAV1000</g:id><g:title>Ravensburger puzzle Praha 1000 dílků</g:title>
+  <g:link>https://www.alza.cz/ravensburger-praha-1000-d7700004.htm</g:link>
+  <g:price>149,00 CZK</g:price><g:gtin>4006381442770</g:gtin><g:availability>in_stock</g:availability><g:brand>Ravensburger</g:brand>
+  <g:shipping><g:price>79 CZK</g:price></g:shipping>
+</item>
+<item>
+  <g:id>OUT1</g:id><g:title>LEGO Technic 42171 Mercedes-AMG F1 W14 (vyprodáno)</g:title>
+  <g:link>https://www.alza.cz/lego-42171-d7700005.htm</g:link>
+  <g:price>2 990,00 CZK</g:price><g:gtin>5702017416366</g:gtin><g:availability>out_of_stock</g:availability>
+</item>
+</channel>
+</rss>

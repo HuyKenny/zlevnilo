@@ -1,0 +1,9 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+import Alerts from '@/client/Alerts';
+import { CATEGORIES } from '@/data/catalog';
+---
+<SimplePage title="Hlídání slev" description="Nastavte si hlídání a dáme vědět, až zboží zlevní." h1="Hlídat slevy" canonical="/hlidani/"
+  lead="Napište, co chcete koupit. Když se objeví akce, která sedí, upozorníme vás v účtu a když chcete, i e-mailem.">
+  <Alerts client:only="preact" categories={CATEGORIES} />
+</SimplePage>

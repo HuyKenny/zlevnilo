@@ -1,0 +1,65 @@
+/* Design tokens. Measured reference values are in docs/design-audit.md (section A); deviations in section B. */
+:root {
+  --font: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* colours */
+  --c-text: #000;
+  --c-text-2: rgba(4, 8, 13, 0.59); /* secondary text, ≈ #6B6E72 on white, 5.0:1 */
+  --c-neutral: #6b6d70;
+  --c-page: #e9eaec;
+  --c-surface: #fff;
+  --c-strip: #f1f2f3;
+  --c-border: #c5c7ca;
+  --c-border-soft: #dfe1e4;
+  --c-border-input: rgba(3, 12, 25, 0.23);
+  --c-divider: rgba(9, 24, 47, 0.13);
+  --c-tint: rgba(15, 55, 95, 0.05);
+
+  --c-green: #30a83c; /* reference brand green: borders, icons, large text only (3.0:1) */
+  --c-green-price: #2b9a37; /* 24 px bold price (large text) */
+  --c-green-ink: #1f7f2b; /* small green text and the CTA background with white text (≥ 4.7:1) */
+  --c-green-ink-hover: #186b23;
+  --c-green-badge-fg: #197e25;
+  --c-green-badge-bg: #defde4;
+  --c-hot: #ce1736;
+  --c-hot-bg: #fcf3f2;
+  --c-cold: #034eb1;
+  --c-temp: #fb6001; /* reference orange: decoration only (2.9:1) */
+  --c-temp-ink: #b84700; /* orange text for warm temperatures (4.9:1) */
+  --c-info-bg: #eaf2fd;
+  --c-info: #0b4fa8;
+  --c-focus: #0b57d0;
+
+  /* geometry */
+  --page-max: 1280px;
+  --page-pad: 16px;
+  --content-max: 1248px;
+  --list-max: 940px;
+  --side-w: 300px;
+  --gap: 8px;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --pill: 999px;
+
+  --shadow-card: 0 4px 12px rgba(11, 22, 44, 0.09);
+  --shadow-card-hover: 0 8px 17px rgba(11, 22, 44, 0.09), 0 6px 20px rgba(11, 22, 44, 0.09), 0 0 0 1px rgba(9, 24, 47, 0.13);
+
+  --strip-h: 26px;
+  --nav-h: 56px;
+  --subnav-h: 46px;
+  --bottom-bar-h: 64px;
+
+  /* card */
+  --card-img-col: 226px;
+  --card-img: 198px;
+  --card-pad: 16px;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --page-pad: 8px;
+    --card-img-col: 136px;
+    --card-img: 108px;
+    --card-pad: 12px;
+  }
+}

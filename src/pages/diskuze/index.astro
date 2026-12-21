@@ -1,0 +1,24 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+import Icon from '@/components/Icon.astro';
+import { DISCUSSIONS, USING_SAMPLE, BUILD_NOW } from '@/lib/deals';
+import { categoryBySlug } from '@/data/catalog';
+import { relativeTime, typo } from '@/lib/format';
+const items = [...DISCUSSIONS].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
+---
+<SimplePage title="Diskuze o nákupech a slevách" description="Dotazy a zkušenosti s nákupy, slevami a obchody." h1="Diskuze" active="diskuze"
+  lead="Otázky, na které není akce: kdy nakoupit, kde reklamovat, co se vyplatí." canonical="/diskuze/" noindex={USING_SAMPLE}
+  crumbs={[{ name: 'Zlevnilo', href: '/' }, { name: 'Diskuze' }]}>
+  <ol class="disc">
+    {items.map((d) => {
+      const c = categoryBySlug(d.category);
+      return (
+        <li>
+          <h2>{typo(d.title)}</h2>
+          <p>{typo(d.excerpt)}</p>
+          <div class="sub"><span>{d.author}</span><time datetime={d.createdAt}>{relativeTime(d.createdAt, BUILD_NOW)}</time><span><Icon name="message-square" /> {d.comments}</span>{c && <a href={`/kategorie/${c.slug}/`}>{c.name}</a>}</div>
+        </li>
+      );
+    })}
+  </ol>
+</SimplePage>

@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { isLive, paginate, popularScore, sortDeals, temperatureOf } from '../../src/lib/ranking';
+import type { Deal } from '../../src/lib/types';
+
+const NOW = new Date('2026-12-20T12:00:00Z');
+let n = 0;
+const deal = (p: Partial<Deal>): Deal => ({
+  id: ++n, slug: 's', kind: 'deal', status: 'active', origin: 'community', title: 't', price: 100, shop: 'alza', category: 'lego', author: 'a',
+  createdAt: '2026-12-20T10:00:00Z', summary: '', url: 'https://www.alza.cz/', affiliate: false, temperature: 0, votesUp: 0, votesDown: 0, votes24h: 0, comments: 0, ...p,
+});
+
+describe('ranking', () => {
+  it('temperature = (up − down) × 4', () => expect(temperatureOf(92, 7)).toBe(340));
+  it('oblibene decays with age and drops dead deals', () => {
+    const fresh = deal({ temperature: 100, votesUp: 30, createdAt: '2026-12-20T11:00:00Z' });
+    const old = deal({ temperature: 300, votesUp: 80, createdAt: '2026-12-17T11:00:00Z' });
+    const dead = deal({ temperature: 900, votesUp: 300, status: 'expired' });
+    expect(sortDeals([old, dead, fresh], 'oblibene', NOW).map((d) => d.id)).toEqual([fresh.id, old.id]);
+  });
+  it('editorial pick only helps while votes are few', () => {
+    const pick = deal({ editorsPick: true, votesUp: 2 });
+    const same = deal({ editorsPick: false, votesUp: 2 });
+    expect(popularScore(pick, NOW)).toBeGreaterThan(popularScore(same, NOW));
+    expect(popularScore({ ...pick, votesUp: 20 }, NOW)).toBe(popularScore({ ...same, votesUp: 20 }, NOW));
+  });
+  it('affiliate status never changes order', () => {
+    const a = deal({ temperature: 50, votesUp: 20, affiliate: true });
+    const b = deal({ ...a, id: a.id + 1000, affiliate: false });
+    expect(popularScore(a, NOW)).toBe(popularScore(b, NOW));
+  });
+  it('ties are broken by date then id (stable pagination)', () => {
+    const x = deal({ temperature: 10 }), y = deal({ temperature: 10 }), z = deal({ temperature: 10 });
+    const order = sortDeals([x, z, y], 'nejzhavejsi', NOW).map((d) => d.id);
+    expect(order).toEqual([z.id, y.id, x.id]);
+    expect(sortDeals([y, x, z], 'nejzhavejsi', NOW).map((d) => d.id)).toEqual(order);
+  });
+  it('expired by date is not live', () => expect(isLive(deal({ expiresAt: '2026-12-20T11:59:00Z' }), NOW)).toBe(false));
+  it('paginate clamps pages', () => expect(paginate([1, 2, 3], 9, 2)).toEqual({ items: [3], page: 2, pages: 2 }));
+});

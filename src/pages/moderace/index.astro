@@ -1,0 +1,7 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+import Moderation from '@/client/Moderation';
+---
+<SimplePage title="Moderace" description="Fronta ke schválení." h1="Moderace" noindex>
+  <Moderation client:only="preact" />
+</SimplePage>

@@ -1,0 +1,8 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+import Login from '@/client/Login';
+---
+<SimplePage title="Přihlásit se" description="Přihlášení na Zlevnilo.cz jednorázovým odkazem." h1="Přihlásit se" noindex lead="Bez hesla: pošleme vám odkaz e-mailem.">
+  <Login client:only="preact" />
+  <noscript><p class="panel">Přihlášení potřebuje zapnutý JavaScript.</p></noscript>
+</SimplePage>

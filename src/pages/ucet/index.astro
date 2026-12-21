@@ -1,0 +1,7 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+import Account from '@/client/Account';
+---
+<SimplePage title="Můj účet" description="Upozornění, uložené akce a profil." h1="Můj účet" noindex>
+  <Account client:only="preact" />
+</SimplePage>

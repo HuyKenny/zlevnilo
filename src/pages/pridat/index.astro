@@ -1,0 +1,8 @@
+---
+import SimplePage from '@/components/SimplePage.astro';
+import Submit from '@/client/Submit';
+import { CATEGORIES, SHOPS } from '@/data/catalog';
+---
+<SimplePage title="Přidat akci" description="Sdílejte akci, kterou jste našli." h1="Přidat akci" noindex lead="Vložte odkaz a zkontrolujeme, jestli tu akce už není. Před zveřejněním ji projde moderátor.">
+  <Submit client:only="preact" categories={CATEGORIES} shops={SHOPS.map((s) => s.name)} />
+</SimplePage>

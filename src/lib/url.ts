@@ -1,0 +1,72 @@
+import { CJ_CLICK_HOSTS, CJ_PID, SHOPS } from '../data/catalog.ts';
+import type { Shop } from './types.ts';
+
+/** Query parameters that only track the visitor and never change the product. */
+const TRACKING = /^(utm_|gclid$|fbclid$|msclkid$|dclid$|yclid$|mc_[a-z]+$|_ga$|ref$|ref_src$|srsltid$|affiliate|a_aid$|a_bid$|aff_|sub_?id|cjevent$|irclickid$|ehub$|ap_)/i;
+
+/**
+ * Canonical form of a product URL for duplicate checks: https, lowercase host without "www.",
+ * no fragment, no tracking parameters, remaining parameters sorted, no trailing slash.
+ * Returns null for anything that is not a plain public http(s) URL.
+ */
+export function normalizeUrl(input: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password) return null;
+  if (!isPublicHost(u.hostname)) return null;
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const params = [...u.searchParams.entries()].filter(([k]) => !TRACKING.test(k)).sort(([a], [b]) => a.localeCompare(b));
+  const qs = params.length ? '?' + params.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&') : '';
+  const path = u.pathname.replace(/\/+$/, '') || '';
+  return `https://${host}${path}${qs}`;
+}
+
+/** Rejects IP literals, localhost and internal names: the SSRF guard for every fetch we make from user or feed input. */
+export function isPublicHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!h || h.length > 253) return false;
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal') || h.endsWith('.lan')) return false;
+  if (/^[\d.]+$/.test(h)) return false; // IPv4 literal (incl. decimal/octal forms)
+  if (h.includes(':')) return false; // IPv6 literal
+  if (!h.includes('.')) return false;
+  return /^[a-z0-9.-]+$/.test(h);
+}
+
+/** The tracked shop that owns this URL, or undefined. Only these hosts can appear on /go/ redirects. */
+export function shopForUrl(input: string): Shop | undefined {
+  try {
+    const host = new URL(input).hostname.toLowerCase();
+    return SHOPS.find((s) => s.hosts.includes(host));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Safe internal redirect target after login: same-site path only. */
+export function safeNext(next: unknown): string {
+  if (typeof next !== 'string' || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/';
+  return next.slice(0, 300);
+}
+
+/**
+ * A network-tracked link (CJ clickUrl) is used for /go/ only when it starts at a CJ click host with our website id
+ * and its destination is the same tracked shop as the deal itself. Otherwise null (the plain shop URL is used).
+ */
+export function trackedLink(goUrl: string | null | undefined, dealUrl: string): string | null {
+  if (!goUrl) return null;
+  let u: URL;
+  try {
+    u = new URL(goUrl);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' || !CJ_CLICK_HOSTS.includes(u.hostname) || !u.pathname.startsWith(`/click-${CJ_PID}-`)) return null;
+  const dest = u.searchParams.get('url');
+  const shop = shopForUrl(dealUrl);
+  return dest && shop && shopForUrl(dest)?.slug === shop.slug ? goUrl : null;
+}

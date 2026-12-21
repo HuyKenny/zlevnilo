@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>BScom (sample)</title>
+<item><g:id>B-42172</g:id><g:title>LEGO® Technic 42172 McLaren P1™</g:title><g:link>https://www.bscom.cz/lego-technic-42172-mclaren-p1/</g:link>
+  <g:price>9690.00 CZK</g:price><g:gtin>05702017595672</g:gtin><g:availability>in stock</g:availability><g:shipping><g:price>0.00 CZK</g:price></g:shipping></item>
+<item><g:id>B-42171</g:id><g:title>LEGO Technic 42171 Mercedes-AMG F1 W14</g:title><g:link>https://www.bscom.cz/lego-technic-42171/</g:link>
+  <g:price>4499.00 CZK</g:price><g:gtin>5702017416366</g:gtin><g:availability>in stock</g:availability><g:shipping><g:price>0.00 CZK</g:price></g:shipping></item>
+<item><g:id>B-990</g:id><g:title>Samsung 990 PRO 2 TB NVMe</g:title><g:link>https://www.bscom.cz/samsung-990-pro-2tb/</g:link>
+  <g:price>4390.00 CZK</g:price><g:gtin>8806094215038</g:gtin><g:availability>in stock</g:availability><g:shipping><g:price>99.00 CZK</g:price></g:shipping></item>
+<item><g:id>B-RAV</g:id><g:title>Ravensburger Praha 1000 dílků</g:title><g:link>https://www.bscom.cz/ravensburger-praha/</g:link>
+  <g:price>899.00 CZK</g:price><g:gtin>4006381442770</g:gtin><g:availability>in stock</g:availability><g:shipping><g:price>0.00 CZK</g:price></g:shipping></item>
+</channel>
+</rss>
