@@ -18,6 +18,12 @@ export function isStaleListing(o: Offer): boolean {
     && !!o.image?.startsWith('https://img.4kids.cz/Images/');
 }
 
+/** Short-dated, second-quality or opened goods: their price says nothing about the regular product. */
+export const NOT_COMPARABLE = /po expiraci|datum spot[řr]eby|minimáln[íi] trvanlivost|\bII\.?\s*jakost|druhá jakost|rozbalen|poškozen|bazarov|vystaven[éý] kus/iu;
+/** Adult products stay off a general deals site, whichever shop sells them. */
+export const ADULT = /vibrátor|dildo|erotick|lubrika[čc]n|análn|penisov|masturbát|sexuáln[íi] pomůc/iu;
+export const comparable = (o: Offer) => !NOT_COMPARABLE.test(o.title) && !ADULT.test(o.title);
+
 export const THRESHOLDS = {
   nextOfferPct: 15, // cheapest offer at least 15 % below the next cheapest comparable offer
   lastCheckPct: 20, // or at least 20 % below the same shop's price at our previous check
@@ -51,8 +57,15 @@ const pctBelow = (now: number, ref: number) => Math.floor(((ref - now) / ref) * 
  * Finds import candidates. Commission is not an input here on purpose: affiliate status never affects
  * which deals are found or how they rank.
  */
-export function evaluate(offers: Offer[], prev: Snapshot, t = THRESHOLDS, ignoreListPrice: ReadonlySet<string> = new Set()): Candidate[] {
-  const usable = offers.filter((o) => o.inStock && o.isNew && o.price > 0);
+export function evaluate(
+  offers: Offer[],
+  prev: Snapshot,
+  t = THRESHOLDS,
+  ignoreListPrice: ReadonlySet<string> = new Set(),
+  /** Share of struck prices per shop when `offers` is only a pre-filtered part of the range (see scripts/import.ts). */
+  shareOverride?: ReadonlyMap<string, number>,
+): Candidate[] {
+  const usable = offers.filter((o) => o.inStock && o.isNew && o.price > 0 && comparable(o));
   const worth = (o: Offer) => effectivePrice(o) >= t.minPrice;
   const out = new Map<string, Candidate>();
 
@@ -101,7 +114,7 @@ export function evaluate(offers: Offer[], prev: Snapshot, t = THRESHOLDS, ignore
   }
 
   // 3) the shop's own discount, only where the shop's "regular" prices are meaningful (see listShare)
-  const share = listShare(usable);
+  const share = shareOverride ?? listShare(usable);
   for (const o of usable) {
     if (out.has(snapKey(o)) || o.listPrice === null || ignoreListPrice.has(o.shop) || (share.get(o.shop) ?? 1) > t.maxListShare) continue;
     if (!worth(o)) continue;
@@ -164,6 +177,9 @@ export function variantKey(title: string): string {
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
+    .replace(/[,\s]*\b(barva|velikost|varianta|veľkosť|size|color)\s*:.*$/u, '') // "… Barva: Modrá, Velikost: S"
+    .replace(/\s+barva\s+\p{L}+\s+[a-z0-9]{6,}$/u, '') // "JBL Tune 680NC barva Blue JBLT680NCBLU"
+    .replace(/(\s+(xxs|xs|s|m|l|xl|xxl|xxxl|[2-5]xl|us [a-z0-9]+|eu \d+|(?:3[4-9]|4[0-9])(?:[.,]5)?))+\s*$/u, '') // trailing size
     .replace(/([a-z]*\d+[a-z0-9]*)[/-]\d{2,3}\s*$/u, '$1')
     .replace(/\s+/g, ' ')
     .trim();

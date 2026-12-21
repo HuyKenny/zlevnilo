@@ -68,7 +68,7 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
   Každou noc ve 23:05 SEČ to dělá GitHub Actions (`.github/workflows/refresh.yml`, veřejné repo = minuty zdarma); ruční běh Actions → refresh → `quick` (jen rebuild) / `import` / `full`.
 
 ## eHub obchody (od 21. 12. 2026)
-145 obchodů z eHubu (`src/data/shops-ehub.json`: název, doména, a_bid kampaně – vše veřejné). Feedy (Google Merchant nebo Heureka)
+323 obchodů z eHubu (`src/data/shops-ehub.json`: název, doména, a_bid kampaně – vše veřejné). Feedy (Google Merchant nebo Heureka)
 stahuje `scripts/fetch-feeds.ts` proudově po položkách, 4 souběžně, s pojistkami: jen https a veřejné hosty, kontrola každého
 přesměrování, žádné DOCTYPE/ENTITY, limit 1,5 GiB a 15 min na feed, produkt musí ležet na doméně obchodu. URL feedů nesou tokeny →
 jen v GitHub secretu `FEEDS_JSON`, nikdy v repu ani v logu. Odkaz do obchodu = eHub deep link s naším `a_aid` a `a_bid` kampaně;
@@ -76,7 +76,10 @@ jen v GitHub secretu `FEEDS_JSON`, nikdy v repu ani v logu. Odkaz do obchodu = e
 
 Do katalogu nejdou kampaně, kde nejsme schválení, a kampaně s restrikcí „Propagace na kupónových webech“ nebo „Tvorba vlastního
 obsahu a použití loga inzerenta“. Vynechané jsou i e-cigarety a tabák (online reklama je v EU zakázaná) a erotické obchody.
-Importér drží jen nabídky skladem, nové a od 200 Kč (z ~2 mil. produktů), za běh nejvýš 8 akcí na obchod a 160 celkem.
+Stahovač ukládá jen nabídky skladem, nové a od 200 Kč (z ~6 mil. produktů ~3,3 mil.); useknutý feed (limit velikosti, spadlé
+spojení) si nechá kompletní položky do místa přerušení. Importér nejdřív spočítá, v kolika obchodech se prodává každý EAN, a celé
+nabídky drží jen tam, kde může pravidlo vyjít (~190 tis.; ostatní jen cenou ve snímku) → ~3 GB RAM, ~3 min. Vyřazené jsou i položky
+po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh nejvýš 8 akcí na obchod a 160 celkem.
 
 ## Rozhodnutí před nasazením (čeká na Kennyho)
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.

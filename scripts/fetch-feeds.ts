@@ -14,7 +14,8 @@ import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
 import { XMLParser } from 'fast-xml-parser';
 import { EHUB_AID, SHOPS } from '../src/data/catalog.ts';
-import { googleItem, heurekaItem, type Item, type Offer } from '../src/import/parse.ts';
+import { THRESHOLDS } from '../src/import/evaluate.ts';
+import { effectivePrice, googleItem, heurekaItem, type Item, type Offer } from '../src/import/parse.ts';
 import { isPublicHost } from '../src/lib/url.ts';
 import type { Shop } from '../src/lib/types.ts';
 
@@ -39,7 +40,7 @@ const parser = new XMLParser({
 });
 
 type Format = 'google' | 'heureka';
-interface Stats { bytes: number; items: number; offers: number; czkMiss: number; hostMiss: number; hosts: Map<string, number>; format: Format | null; title: string }
+interface Stats { bytes: number; items: number; offers: number; skipped: number; czkMiss: number; hostMiss: number; hosts: Map<string, number>; format: Format | null; title: string }
 
 /** Streams one feed and calls onItem for every parsed item. Throws on any guard violation. */
 async function streamFeed(source: string, onItem: (it: Item, format: Format) => void, st: Stats): Promise<void> {
@@ -148,6 +149,17 @@ const hostOf = (u: string) => {
   }
 };
 
+/** Some exports (datadepo) already carry eHub click links: use the shop page inside, we add our own link later. */
+export function unwrapTracked(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.hostname === 'ehub.cz' && u.pathname === '/system/scripts/click.php') return u.searchParams.get('desturl') ?? url;
+  } catch {
+    /* not a URL: the host check drops it */
+  }
+  return url;
+}
+
 /** eHub deep link for a product page of an allow-listed shop (public ids only). */
 export function ehubLink(shop: Shop, url: string): string | null {
   if (!shop.ehub) return null;
@@ -155,7 +167,7 @@ export function ehubLink(shop: Shop, url: string): string | null {
 }
 
 function newStats(): Stats {
-  return { bytes: 0, items: 0, offers: 0, czkMiss: 0, hostMiss: 0, hosts: new Map(), format: null, title: '' };
+  return { bytes: 0, items: 0, offers: 0, skipped: 0, czkMiss: 0, hostMiss: 0, hosts: new Map(), format: null, title: '' };
 }
 
 async function pool<T>(items: T[], n: number, fn: (x: T, i: number) => Promise<void>) {
@@ -175,6 +187,7 @@ async function probe(file: string) {
       await streamFeed(f.url, (it, fmt) => {
         const o = fmt === 'google' ? googleItem(it, '?') : heurekaItem(it, '?');
         if (!o) { st.czkMiss++; return; }
+        o.url = unwrapTracked(o.url);
         st.offers++;
         const h = hostOf(o.url);
         st.hosts.set(h, (st.hosts.get(h) ?? 0) + 1);
@@ -221,27 +234,36 @@ async function main() {
     const st = newStats();
     const seen = new Set<string>();
     let error: string | undefined;
-    try {
-      for (const u of urls)
+    let partial: string | undefined;
+    for (const u of urls) {
+      const before = st.offers;
+      try {
         await streamFeed(u, (it, fmt) => {
           const o: Offer | null = fmt === 'google' ? googleItem(it, shop.slug, now) : heurekaItem(it, shop.slug);
           if (!o) { st.czkMiss++; return; }
+          o.url = unwrapTracked(o.url);
           // product pages must be on the shop's own allow-listed hosts (no redirects through feed content)
           if (!shop.hosts.includes(hostOf(o.url))) { st.hostMiss++; return; }
           if (seen.has(o.offerId)) return;
           seen.add(o.offerId);
+          // only what can ever become a deal is stored (the importer drops the rest anyway): ~6 M → ~3 M lines
+          if (!o.inStock || !o.isNew || effectivePrice(o) < THRESHOLDS.minPrice) { st.skipped++; return; }
           st.offers++;
           gz.write(JSON.stringify({ ...o, go: ehubLink(shop, o.url) }) + '\n');
         }, st);
-    } catch (e) {
-      error = (e as Error).message;
+      } catch (e) {
+        // a cut stream (size cap, dropped connection) still leaves complete items behind: keep them, report the cut
+        const why = (e as Error).message;
+        if (st.offers > before) partial = why;
+        else error = why;
+      }
     }
     gz.end();
     await new Promise((r) => ws.once('close', r));
-    const prev = (report[shop.slug] as { offers?: number } | undefined)?.offers ?? 0;
+    const prev = (report[shop.slug] as { kept?: number } | undefined)?.kept ?? 0;
     const seconds = Math.round((Date.now() - t0) / 1000);
     // keep the previous file when this run failed or shrank suspiciously (half-broken feed export)
-    if (error || st.offers === 0 || (prev > 50 && st.offers < prev * 0.5)) {
+    if ((error && st.offers === 0) || st.offers === 0 || (prev > 50 && st.offers < prev * 0.5)) {
       fs.rmSync(tmp, { force: true });
       const why = error ?? (st.offers === 0 ? 'no usable offers' : `shrank ${prev} → ${st.offers}`);
       report[shop.slug] = { ...(report[shop.slug] as object), lastError: why, lastErrorAt: now.toISOString() };
@@ -249,8 +271,8 @@ async function main() {
       return;
     }
     fs.renameSync(tmp, file);
-    report[shop.slug] = { offers: st.offers, items: st.items, noCzk: st.czkMiss, otherHost: st.hostMiss, mb: +(st.bytes / 1048576).toFixed(1), seconds, at: now.toISOString() };
-    log(`${shop.slug}: ${st.offers} offers of ${st.items} items in ${seconds}s`);
+    report[shop.slug] = { kept: st.offers, skipped: st.skipped, ...(partial || error ? { partial: partial ?? error } : {}), items: st.items, noCzk: st.czkMiss, otherHost: st.hostMiss, mb: +(st.bytes / 1048576).toFixed(1), seconds, at: now.toISOString() };
+    log(`${shop.slug}: ${st.offers} offers of ${st.items} items in ${seconds}s${partial || error ? ` (cut: ${partial ?? error})` : ''}`);
   });
   fs.writeFileSync(reportFile, JSON.stringify(report, null, 1));
 }

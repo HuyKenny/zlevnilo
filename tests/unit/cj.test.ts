@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toOffer } from '../../scripts/fetch-cj';
 import { shopBySlug } from '../../src/data/catalog';
-import { capCandidates, evaluate, listShare, variantKey } from '../../src/import/evaluate';
+import { ADULT, capCandidates, evaluate, listShare, NOT_COMPARABLE, variantKey } from '../../src/import/evaluate';
 import type { Offer } from '../../src/import/parse';
 import { trackedLink } from '../../src/lib/url';
 
@@ -81,5 +81,19 @@ describe('variants', () => {
   it('colour codes of one model collapse, different models stay', () => {
     expect(variantKey('Sonicare DiamondClean 9900 - HX9813/91')).toBe(variantKey('Sonicare DiamondClean 9900 - HX9813/98'));
     expect(variantKey('Gorenje Sušička potravin - FDK24DW')).not.toBe(variantKey('Gorenje Sušička potravin - FDK500GCW'));
+    expect(variantKey('Numoco dámské šaty ELENA 405-6 - výprodej Barva: Béžová, Velikost: L')).toBe(variantKey('Numoco dámské šaty ELENA 405-6 - výprodej Barva: Béžová, Velikost: XL'));
+    expect(variantKey('Dámské šaty Isabelle 313-10 Světle modrá - Numoco světle modrá M')).toBe(variantKey('Dámské šaty Isabelle 313-10 Světle modrá - Numoco světle modrá XL'));
+    expect(variantKey('JBL Tune 680NC barva Blue JBLT680NCBLU')).toBe(variantKey('JBL Tune 680NC barva Beige JBLT680NCBEG'));
+    expect(variantKey('Dámské boty Cassia Sl W 385279 02 - Puma 40')).toBe(variantKey('Dámské boty Cassia Sl W 385279 02 - Puma 38,5'));
+    expect(variantKey('Schwarzkopf barva na vlasy 5.0')).not.toBe(variantKey('Schwarzkopf barva na vlasy 6.0'));
+  });
+});
+
+describe('offers that are not comparable', () => {
+  it('short-dated, second quality and adult items are recognised', () => {
+    for (const t of ['Canagan Cat Dry Scottish Salmon 1,5 kg PO EXPIRACI 8/26', 'VICHY krém 50 ml Datum spotřeby: 12/26', 'BBURAGO FERRARI 1:18 - II.jakost'])
+      expect(NOT_COMPARABLE.test(t)).toBe(true);
+    expect(ADULT.test('Willi Vibrátor tělové barvy')).toBe(true);
+    expect(NOT_COMPARABLE.test('Numoco dámské šaty - výprodej') || ADULT.test('Sencor kulmofén')).toBe(false);
   });
 });

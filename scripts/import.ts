@@ -13,7 +13,7 @@ import { BRANDS, SHOPS } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
-import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, snapKey, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
@@ -51,6 +51,42 @@ const nowIso = now.toISOString();
 // 1) fetch + parse, one feed at a time; a broken feed never stops the others
 const offers: Offer[] = [];
 const report: { shop: string; offers: number; error?: string }[] = [];
+const prev: Snapshot = SAMPLE ? JSON.parse(fs.readFileSync(path.join(ROOT, 'samples/feeds/snapshot-prev.json'), 'utf8')) : readSnapshot(snapFile);
+
+/** Calls fn for every usable line (in stock, new, from the minimum price) of a prepared .jsonl.gz file. */
+function eachPrepared(file: string, fn: (o: Offer) => void) {
+  const text = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8');
+  for (let a = 0, b = text.indexOf('\n'); a < text.length; a = b + 1, b = text.indexOf('\n', a)) {
+    if (b < 0) b = text.length;
+    if (b === a) continue;
+    const o = JSON.parse(text.slice(a, b)) as Offer;
+    if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice) fn(o);
+  }
+}
+
+// Prepared feeds carry ~3 M usable offers; holding all of them would need ~8 GB. Pass 1 counts in how many shops each
+// EAN is sold, so pass 2 keeps full offers only where a rule can fire (EAN in ≥ minShops shops, a struck price deep
+// enough, a price below the last check). Every usable offer still lands in the snapshot and in the list-price share.
+const preparedFiles = feeds.filter((f) => f.type === 'prepared').map((f) => ({ shop: f.shop, file: path.resolve(ROOT, f.url) }));
+const eanShops = new Map<string, number>(); // ean → (number of shops) * 4096 + index of the last shop seen
+preparedFiles.forEach(({ file }, i) => {
+  if (!fs.existsSync(file)) return;
+  eachPrepared(file, (o) => {
+    if (!o.ean) return;
+    const v = eanShops.get(o.ean);
+    if (v === undefined) eanShops.set(o.ean, 4096 + i);
+    else if (v % 4096 !== i) eanShops.set(o.ean, (Math.floor(v / 4096) + 1) * 4096 + i);
+  });
+});
+const preparedSnap: Snapshot = {};
+const preparedShare = new Map<string, number>();
+const mayQualify = (o: Offer) => {
+  const eff = effectivePrice(o);
+  if (o.ean && Math.floor((eanShops.get(o.ean) ?? 0) / 4096) >= THRESHOLDS.minShops) return true;
+  if (o.listPrice !== null && eff <= o.listPrice * (1 - THRESHOLDS.shopListPct / 100)) return true;
+  const p = prev[snapKey(o)];
+  return !!p && (eff < p.price || (o.shipping ?? 0) < (p.shipping ?? 0));
+};
 for (const f of feeds) {
   if (!SHOPS.some((s) => s.slug === f.shop)) { report.push({ shop: f.shop, offers: 0, error: 'unknown shop (not in catalog allow-list)' }); continue; }
   try {
@@ -62,13 +98,18 @@ for (const f of feeds) {
       // ~2 M prepared offers: keep only those that can ever become a deal (in stock, new, from the minimum price);
       // the rest would only cost memory. Lines are parsed one by one, never as one giant array of strings.
       parsed = [];
-      const text = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8');
-      for (let a = 0, b = text.indexOf('\n'); a < text.length; a = b + 1, b = text.indexOf('\n', a)) {
-        if (b < 0) b = text.length;
-        if (b === a) continue;
-        const o = JSON.parse(text.slice(a, b)) as Offer;
-        if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice) parsed.push(o);
-      }
+      let usable = 0, withList = 0;
+      eachPrepared(file, (o) => {
+        if (shopForUrl(o.url)?.slug !== f.shop || isStaleListing(o)) return;
+        usable++;
+        if (o.listPrice !== null) withList++;
+        preparedSnap[snapKey(o)] = { price: effectivePrice(o), shipping: o.shipping, seenAt: nowIso };
+        if (mayQualify(o)) parsed.push(o);
+      });
+      preparedShare.set(f.shop, usable ? withList / usable : 0);
+      for (const o of parsed) offers.push(o);
+      report.push({ shop: f.shop, offers: usable });
+      continue;
     } else {
       const src = /^https?:/.test(f.url) ? f.url : path.resolve(ROOT, f.url);
       const xml = await fetchFeed(src, { ...DEFAULT_LIMITS, maxBytes: f.maxBytes ?? DEFAULT_LIMITS.maxBytes });
@@ -84,9 +125,9 @@ for (const f of feeds) {
 }
 
 // 2) evaluate against the previous snapshot
-const prev: Snapshot = SAMPLE ? JSON.parse(fs.readFileSync(path.join(ROOT, 'samples/feeds/snapshot-prev.json'), 'utf8')) : readSnapshot(snapFile);
 const ignoreList = new Set(SHOPS.filter((x) => x.ignoreListPrice).map((x) => x.slug));
-const allCands = evaluate(offers, prev, undefined, ignoreList);
+const share = new Map([...listShare(offers), ...preparedShare]); // prepared shops: share over all their usable offers
+const allCands = evaluate(offers, prev, undefined, ignoreList, share);
 const cands = capCandidates(allCands, PER_SHOP, MAX);
 const okShops = new Set(report.filter((r) => !r.error).map((r) => r.shop));
 
@@ -179,14 +220,13 @@ WHERE deals.origin = 'import' AND deals.ean IS excluded.ean;`,
 const outDir = path.join(ROOT, 'data/import');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, 'last-run.sql'), sql.join('\n') + '\n');
-const share = listShare(offers);
 fs.writeFileSync(
   path.join(outDir, 'last-run.json'),
   JSON.stringify({ at: nowIso, feeds: report, offers: offers.length, candidatesBeforeCap: allCands.length, listShare: Object.fromEntries(share), candidates: rows }, null, 2),
 );
 // keep the last known prices of shops that failed in this run, so their "since the last check" basis survives
 const keptSnap = Object.fromEntries(Object.entries(prev).filter(([k]) => !okShops.has(k.slice(0, k.indexOf(':')))));
-if (!SAMPLE) writeSnapshot(snapFile, { ...keptSnap, ...nextSnapshot(offers, nowIso) });
+if (!SAMPLE) writeSnapshot(snapFile, { ...keptSnap, ...nextSnapshot(offers, nowIso), ...preparedSnap });
 else writeSnapshot(snapFile, nextSnapshot(offers, nowIso));
 
 console.log(`feeds: ${report.map((r) => `${r.shop}=${r.error ? `ERROR ${r.error}` : r.offers}`).join(', ')}`);

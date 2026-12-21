@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import { describe, expect, it } from 'vitest';
-import { ehubLink } from '../../scripts/fetch-feeds';
+import { ehubLink, unwrapTracked } from '../../scripts/fetch-feeds';
 import { EHUB_AID, SHOPS } from '../../src/data/catalog';
 import { googleItem, heurekaItem, type Item } from '../../src/import/parse';
 import { trackedLink } from '../../src/lib/url';
@@ -50,5 +50,12 @@ describe('eHub links', () => {
     expect(trackedLink(go.replace(`a_bid=${shop!.ehub}`, 'a_bid=00000000'), url)).toBeNull();
     expect(trackedLink(go.replace(encodeURIComponent(url), encodeURIComponent('https://evil.example/')), url)).toBeNull();
     expect(trackedLink(go.replace('https://ehub.cz', 'https://ehub.cz.evil.example'), url)).toBeNull();
+  });
+});
+
+describe('pre-tracked exports', () => {
+  it('unwraps an eHub click link to the shop page, leaves other URLs alone', () => {
+    expect(unwrapTracked('https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=abc&desturl=https%3A%2F%2Fwww.shop.cz%2Fp%2F')).toBe('https://www.shop.cz/p/');
+    expect(unwrapTracked('https://www.shop.cz/p/')).toBe('https://www.shop.cz/p/');
   });
 });
