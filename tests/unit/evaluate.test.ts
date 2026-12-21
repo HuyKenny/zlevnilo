@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { evaluate, nextSnapshot, THRESHOLDS, type Snapshot } from '../../src/import/evaluate';
+import { evaluate, isStaleListing, nextSnapshot, THRESHOLDS, type Snapshot } from '../../src/import/evaluate';
 import { parseGoogle, parseHeureka, type Offer } from '../../src/import/parse';
 
 const NOW = new Date('2026-12-20T12:00:00Z');
@@ -75,4 +75,13 @@ it('compares item prices for the entire group when a delivery quote is unknown',
   const result = evaluate([best, offer('b', 100000, { shipping: null }), offer('c', 110000)], {});
   expect(result[0]).toMatchObject({ total: 80000, compPrice: 100000, pct: 20, sameDelivery: false });
   expect(evaluate([offer('a', 90000, { shipping: null }), offer('b', 100000, { shipping: 20000 }), offer('c', 125000)], {})).toHaveLength(0);
+});
+
+it('quarantines only unchanged verified legacy listings before ranking and snapshots', () => {
+  const item = offer('4kids', 119900, { ean: '8595582246103', image: 'https://img.4kids.cz/Images/4kids/x.jpg' });
+  expect(isStaleListing(item)).toBe(true);
+  expect(isStaleListing({ ...item, price: 170900 })).toBe(false);
+  expect(isStaleListing({ ...item, image: 'https://www.4kids.cz/user/shop/big/x.jpg' })).toBe(false);
+  expect(isStaleListing({ ...item, shop: 'bambule' })).toBe(false);
+  expect(isStaleListing({ ...item, ean: '8595582244901' })).toBe(false);
 });

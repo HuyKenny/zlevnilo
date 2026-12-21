@@ -57,6 +57,11 @@ for (const d of data.deals) {
     reused++;
     continue;
   }
+  // Keep cached photos for archived deals without repeatedly fetching missing assets.
+  if (d.status === 'expired' || d.status === 'soldout') {
+    d.image = null;
+    continue;
+  }
   try {
     const src = await download(d.image);
     for (const size of [200, 400]) {

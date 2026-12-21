@@ -1,5 +1,23 @@
 import { effectivePrice, type Offer } from './parse.ts';
 
+// Storefront check, 2026-12-21. Ignore only unchanged legacy listings that
+// were missing, unavailable or priced differently. Fresh data remains eligible.
+const stale4kids = new Map<string, number>([
+  ['8591945100068', 103900],
+  ['8595582246103', 119900],
+  ['8412497039418', 29900],
+  ['5710409101103', 261900],
+  ['4005556226726', 69900],
+  ['8591945100099', 49900],
+  ['4005556236459', 42900],
+  ['5050293863184', 29900],
+]);
+
+export function isStaleListing(o: Offer): boolean {
+  return o.shop === '4kids' && o.ean !== null && stale4kids.get(o.ean) === effectivePrice(o)
+    && !!o.image?.startsWith('https://img.4kids.cz/Images/');
+}
+
 export const THRESHOLDS = {
   nextOfferPct: 15, // cheapest offer at least 15 % below the next cheapest comparable offer
   lastCheckPct: 20, // or at least 20 % below the same shop's price at our previous check

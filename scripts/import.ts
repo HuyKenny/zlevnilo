@@ -12,7 +12,7 @@ import { BRANDS, SHOPS } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
-import { capCandidates, evaluate, listShare, nextSnapshot, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
@@ -57,7 +57,7 @@ for (const f of feeds) {
       parsed = f.type === 'google' ? parseGoogle(xml, f.shop, now) : parseHeureka(xml, f.shop);
     }
     // product URLs must belong to the shop's allow-listed hosts (no open redirects via feed content)
-    const ok = parsed.filter((o) => shopForUrl(o.url)?.slug === f.shop);
+    const ok = parsed.filter((o) => shopForUrl(o.url)?.slug === f.shop && !isStaleListing(o));
     offers.push(...ok);
     report.push({ shop: f.shop, offers: ok.length });
   } catch (e) {
