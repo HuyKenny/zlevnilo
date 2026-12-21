@@ -1,9 +1,11 @@
+import { saving } from './ranking';
 import type { Deal } from './types';
-import { formatCzk, percentOff, relativeTime } from './format';
+import { formatCzk, percentOff, formatDateTime } from './format';
 import { shopBySlug } from '@/data/catalog';
 
 export interface PriceView {
   price: string | null;
+  delivered: string | null;
   /** Shop's own strike-through price (only kind shop_list). */
   struck: string | null;
   /** Non-struck reference with its source, e.g. "další nabídka 9 490 Kč". */
@@ -19,7 +21,7 @@ const SHOPS_FORMS = (n: number) => (n === 1 ? 'sledovaného obchodu' : 'sledovan
 /** Czech "z" / "ze": "ze 4" (čtyř), "ze 7" (sedmi), otherwise "z". */
 const zPrep = (n: number) => (/^[47]\d?$/.test(String(n)) ? 'ze' : 'z');
 
-export function priceView(d: Deal, now: Date): PriceView {
+export function priceView(d: Deal, _now: Date): PriceView {
   const price = d.price === null ? null : formatCzk(d.price);
   let struck: string | null = null;
   let refText: string | null = null;
@@ -29,11 +31,13 @@ export function priceView(d: Deal, now: Date): PriceView {
   const c = d.comparison;
 
   // With sameDelivery the reference is a total incl. the cheapest delivery, so compare our total too.
-  const mine = d.price === null ? null : c?.sameDelivery && typeof d.shipping === 'number' ? d.price + d.shipping : d.price;
-  if (c && mine !== null && c.price > mine) {
+  const value = saving(d);
+  const delivered = d.price !== null && d.shipping != null && d.shipping > 0 ? formatCzk(d.price + d.shipping) : null;
+  if (c && value) {
+    const mine = value.amount;
     const pct = percentOff(mine, c.price);
     const diff = formatCzk(c.price - mine, { zeroAsFree: false });
-    const when = relativeTime(c.checkedAt, now).toLowerCase();
+    const when = formatDateTime(c.checkedAt);
     badge = pct !== null && pct >= 1 ? `−${pct}\u00a0%` : null;
     switch (c.kind) {
       case 'shop_list':
@@ -46,13 +50,13 @@ export function priceView(d: Deal, now: Date): PriceView {
         const next = c.nextShop ? shopBySlug(c.nextShop)?.name : null;
         refText = `jinde ${formatCzk(c.price)}`;
         refTitle = `Nejbližší srovnatelná nabídka${next ? ` (${next})` : ''}${c.sameDelivery ? ', včetně nejlevnější dopravy' : ''}`;
-        note = `O\u00a0${diff} levnější než další nabídka${n > 1 ? ` ${zPrep(n)}\u00a0${n}\u00a0${SHOPS_FORMS(n)}` : ''}${c.sameDelivery ? ' včetně dopravy' : ''}, kontrola ${when}.`;
+        note = `O\u00a0${diff} levnější než další nabídka${n > 1 ? ` ${zPrep(n)}\u00a0${n}\u00a0${SHOPS_FORMS(n)}` : ''}${c.sameDelivery ? ' včetně dopravy' : ' bez dopravy'}, kontrola ${when}.`;
         break;
       }
       case 'last_check':
         refText = `dříve ${formatCzk(c.price)}`;
         refTitle = `Cena stejného obchodu při minulé kontrole${c.sameDelivery ? ', včetně dopravy' : ''}`;
-        note = `Pokles o\u00a0${diff}${c.sameDelivery ? ' včetně dopravy' : ''} od poslední kontroly ${when}.`;
+        note = `Pokles o\u00a0${diff}${c.sameDelivery ? ' včetně dopravy' : ' bez dopravy'} od poslední kontroly ${when}.`;
         break;
     }
   }
@@ -62,5 +66,5 @@ export function priceView(d: Deal, now: Date): PriceView {
   else if (typeof d.shipping === 'number' && d.shipping > 0) shipping = formatCzk(d.shipping);
   // unknown shipping (null/undefined) is left out on the card – never shown as free
 
-  return { price, struck, refText, refTitle, badge, shipping, note };
+  return { price, delivered, struck, refText, refTitle, badge, shipping, note };
 }

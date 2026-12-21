@@ -96,3 +96,9 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
 - `/go/` přesměruje jen schválenou akci na host ze seznamu obchodů; jinak na úvod.
 - Importér: XML bez DOCTYPE/entit (XXE), jen https a veřejné hosty (SSRF), ruční kontrola přesměrování, limit velikosti a času,
   URL produktů jen z hostů daného obchodu, částky v haléřích bez floatů.
+
+### Provoz bez odesílání e-mailů
+
+Při produkčním sestavení bez `ZL_MAIL_MODE=resend` lze ukládat oblíbené položky do prohlížeče i bez přihlášení. Statické stránky v tomto režimu nevolají `/api/state`. Pro zapnutí účtů nejprve nastav na Pages ověřeného odesílatele, `RESEND_API_KEY`, `MAIL_FROM` a `MAIL_MODE=resend`. Po otestování doručení v testovacím prostředí nastav také `ZL_MAIL_MODE=resend` pro sestavení a spusť rychlou obnovu. Staré lokální záložky na stránce hlídání zůstanou přístupné.
+
+Dokud žádná živá nabídka nemá hlas, web řadí podle redakčního výběru, úspory v korunách, procent a data vložení. V přehledu cen dostává přednost porovnání mezi obchody. Adresy vycházejí ze slugu uloženého v D1. Při změně titulku se vygeneruje přesměrování z adresy odvozené od aktuálního názvu na adresu uloženou v databázi.

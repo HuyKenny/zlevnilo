@@ -15,4 +15,4 @@ const { items, page, pages } = paginate(facetDeals('kategorie', slug), Number(As
 <ListingPage title={m.title} description={m.description} h1={m.h1} lead={m.lead} deals={items} page={page} pages={pages}
   base={`/kategorie/${slug}/`} listTitle={`Akce: ${m.name}`} listLead="Platné akce od nejnovějších, skončené na konci." crumbs={m.crumbs}
   active={'kategorie'} filterPreset={{ kategorie: slug }}
-  noindex={!facetIndexable('kategorie', slug)} emptyText={`V ${m.name} teď nemáme žádnou akci. Nastavte si hlídání a dáme vědět.`} />
+  noindex={!facetIndexable('kategorie', slug)} emptyText="V této kategorii teď žádné akce nejsou." />

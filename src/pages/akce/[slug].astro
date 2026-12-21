@@ -1,4 +1,5 @@
 ---
+import { guestMode } from '@/lib/features';
 import Base from '@/layouts/Base.astro';
 import Crumbs from '@/components/Crumbs.astro';
 import Icon from '@/components/Icon.astro';
@@ -9,7 +10,7 @@ import Comments from '@/client/Comments.tsx';
 import { DEALS, COMMENTS, dealPath, imageSrc, BUILD_NOW, USING_SAMPLE } from '@/lib/deals';
 import { dealIndexable } from '@/lib/seo';
 import { priceView } from '@/lib/price-view';
-import { typo, relativeTime, formatDateTime, formatCzk } from '@/lib/format';
+import { typo, formatDateTime, formatCzk } from '@/lib/format';
 import { isLive } from '@/lib/ranking';
 import { shopBySlug, categoryBySlug, brandBySlug } from '@/data/catalog';
 import type { Deal } from '@/lib/types';
@@ -68,18 +69,18 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
         ) : null}
         <div class="detail-grid">
           <div class="gallery">
-            {img ? <img src={img} width="400" height="400" alt={d.imageAlt ?? d.title} fetchpriority="high" /> : <Icon name={d.kind === 'coupon' ? 'ticket' : 'image-off'} class="noimg" />}
+            {img ? <img src={img} width="400" height="400" alt={d.imageAlt ?? d.title} fetchpriority="high" /> : <span class="photo-missing"><b>{shop?.name ?? "Zlevnilo"}</b>{d.kind === "coupon" ? "Kupón" : "Bez fotografie"}</span>}
           </div>
           <div class="info">
             <div class="info-top">
-              <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={!live} />
+              {!guestMode && <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={!live} />}
               <div class="acts">
                 <a class="act" href="#komentare"><Icon name="message-square" />{d.comments}</a>
                 <button type="button" class="act" data-share={dealPath(d)}><Icon name="share-2" />Sdílet</button>
-                <button type="button" class="act" data-save={d.id} aria-pressed="false"><Icon name="bookmark" />Uložit</button>
+                <button type="button" class="act" data-save={d.id} aria-pressed="false"><Icon name="bookmark" /><span data-save-label>Uložit</span></button>
               </div>
             </div>
-            <p class="posted">Přidáno <time datetime={d.createdAt}>{relativeTime(d.createdAt, BUILD_NOW).toLowerCase()}</time>{d.origin === 'import' ? ' · nalezeno automaticky ve feedu obchodu' : d.origin === 'editorial' ? ' · redakční výběr' : ''}</p>
+            <p class="posted">Přidáno <time datetime={d.createdAt}>{formatDateTime(d.createdAt)}</time>{d.origin === 'import' ? ' · nalezeno automaticky' : d.origin === 'editorial' ? ' · redakční výběr' : ''}</p>
             <h1>{typo(d.title)}</h1>
             <div class="d-price">
               {pv.price && <span class:list={['price', { 'is-dead': !live }]}>{pv.price}</span>}
@@ -87,6 +88,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
               {pv.refText && <span class="ref">{pv.refText}</span>}
               {pv.badge && live && <span class="badge">{pv.badge}</span>}
             </div>
+            {pv.delivered && <p class="delivery-total"><b>Celkem s dopravou {pv.delivered}</b></p>}
             <p class="d-line">
               <Icon name="truck" />
               {d.shipping === 0 ? 'Doprava zdarma' : typeof d.shipping === 'number' ? `Doprava ${formatCzk(d.shipping)}` : 'Cenu dopravy obchod neuvádí'}
@@ -126,13 +128,14 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
               {brand && <><dt>Značka</dt><dd><a href={`/znacka/${brand.slug}/`}>{brand.name}</a></dd></>}
               {cat && <><dt>Kategorie</dt><dd><a href={`/kategorie/${cat.slug}/`}>{cat.name}</a></dd></>}
               <dt>Zdroj srovnání</dt><dd>{d.comparison ? ({ shop_list: 'původní cena uvedená obchodem', next_offer: `další nabídka stejného zboží (${d.comparison.shopsCompared ?? '?'} obchodů)`, last_check: 'cena stejného obchodu při minulé kontrole' } as const)[d.comparison.kind] : 'bez srovnání'}</dd>
-              <dt>Přidal(a)</dt><dd class="author"><Avatar name={d.author} size={20} />{d.author}</dd>
+              {d.ean && <><dt>EAN</dt><dd>{d.ean}</dd></>}
+              {d.origin === 'import' ? <><dt>Zdroj</dt><dd>Automatický výběr z nabídky obchodu</dd></> : <><dt>Přidal(a)</dt><dd class="author"><Avatar name={d.author} size={20} />{d.author}</dd></>}
             </dl>
           </section>
 
           <section class="panel" id="komentare" aria-labelledby="kom-h">
             <h2 id="kom-h">Komentáře ({d.comments})</h2>
-            <Comments client:visible dealId={d.id} initial={comments} />
+            {guestMode && !comments.length ? <p>Komentáře budou dostupné po spuštění přihlašování.</p> : <Comments client:visible dealId={d.id} initial={comments} />}
           </section>
 
           <section class="panel report" aria-labelledby="rep-h">

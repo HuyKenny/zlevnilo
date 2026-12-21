@@ -1,6 +1,7 @@
 // Copies the product photos of exported deals into public/img/p/<key>-200.webp and -400.webp, so pages never hotlink
 // multi-megabyte shop images. Runs after scripts/export-deals.mjs; idempotent (existing files are reused).
 // Safety: https only, public hosts only, 8 MB / 20 s per image, images only (sharp decodes or the photo is dropped).
+import { setTimeout as delay } from 'node:timers/promises';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,16 +14,35 @@ const OUT = path.join(ROOT, 'public/img/p');
 const MAX = 8 * 1024 * 1024;
 
 async function download(url) {
+  try {
+    return await fetchPhoto(url);
+  } catch (error) {
+    if (!['fetch failed', 'HTTP 502', 'HTTP 503', 'HTTP 504'].includes(error.message)) throw error;
+    await delay(400);
+    return fetchPhoto(url);
+  }
+}
+
+async function fetchPhoto(url, hops = 0) {
   const u = new URL(url);
-  if (u.protocol !== 'https:' || !isPublicHost(u.hostname)) throw new Error('host not allowed');
-  const res = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'ZlevniloBot/1.0 (+https://zlevnilo.cz)' } });
+  if (hops > 3 || u.protocol !== 'https:' || u.username || u.password || u.port || !isPublicHost(u.hostname)) throw new Error('host not allowed');
+  const res = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'ZlevniloBot/1.0 (+https://zlevnilo.cz)' } });
+  if ([301,302,303,307,308].includes(res.status) && res.headers.get('location')) {
+    await res.body?.cancel();
+    return fetchPhoto(new URL(res.headers.get('location'), u).href, hops + 1);
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   if (!isPublicHost(new URL(res.url).hostname)) throw new Error('redirect to a non-public host');
   const len = Number(res.headers.get('content-length') ?? 0);
   if (len > MAX) throw new Error('too big');
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > MAX) throw new Error('too big');
-  return buf;
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of res.body) {
+    size += chunk.length;
+    if (size > MAX) throw new Error('too big');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
 }
 
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -32,7 +52,7 @@ for (const d of data.deals) {
   if (typeof d.image !== 'string' || !d.image.startsWith('https://')) continue;
   const key = crypto.createHash('sha1').update(d.image).digest('hex').slice(0, 16);
   const base = path.join(OUT, key);
-  if (fs.existsSync(`${base}-400.webp`)) {
+  if ([200,400].every(n => fs.existsSync(`${base}-${n}.webp`) && fs.statSync(`${base}-${n}.webp`).size > 0)) {
     d.image = `/img/p/${key}`;
     reused++;
     continue;
@@ -50,7 +70,8 @@ for (const d of data.deals) {
     d.image = `/img/p/${key}`;
     made++;
   } catch (e) {
-    console.warn(`image skipped for deal ${d.id}: ${e.message}`);
+    const code = /^[A-Z0-9_]+$/.test(e.cause?.code ?? '') ? e.cause.code : 'unavailable';
+    console.warn(`image skipped for deal ${d.id}: ${/^HTTP [0-9]{3}$/.test(e.message) ? e.message : code}`);
     d.image = null; // a broken or unsafe photo becomes the neutral placeholder, never a hotlink
     failed++;
   }

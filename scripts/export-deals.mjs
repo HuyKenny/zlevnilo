@@ -19,6 +19,8 @@ const out = {
   _local: where === '--local',
   deals: deals.map((d) => ({
     id: d.id,
+    slug: d.slug,
+    ean: d.ean ?? undefined,
     kind: d.kind,
     status: d.status,
     origin: d.origin,

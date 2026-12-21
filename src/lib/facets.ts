@@ -39,7 +39,7 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
       name: c.name,
       title: `${c.name}: akce a slevy`,
       h1: `${c.name} v akci`,
-      lead: `Slevy v kategorii ${c.name.toLowerCase()}, které přidala komunita nebo našel náš import. Ceny porovnáváme se stejným zbožím v dalších obchodech.`,
+      lead: `Slevy v kategorii ${c.name.toLowerCase()}, od komunity a ze sledovaných obchodů. Ceny porovnáváme se stejným zbožím v dalších obchodech.`,
       description: `Aktuální akce a slevy v kategorii ${c.name}. Ceny ověřené proti dalším obchodům, hlasování komunity.`,
       crumbs: [{ name: 'Zlevnilo', href: '/' }, ...(parent ? [{ name: parent.name, href: `/kategorie/${parent.slug}/` }] : []), { name: c.name }],
     };

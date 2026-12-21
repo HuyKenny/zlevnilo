@@ -1,4 +1,5 @@
 ---
+import { guestMode } from '@/lib/features';
 import Base from '@/layouts/Base.astro';
 import DealCard from './DealCard.astro';
 import HotSidebar from './HotSidebar.astro';
@@ -7,7 +8,8 @@ import Icon from './Icon.astro';
 import FilterDialog from './FilterDialog.astro';
 import Crumbs from './Crumbs.astro';
 import type { Deal } from '@/lib/types';
-import { SORTS, type SortKey } from '@/lib/ranking';
+import type { SortKey } from '@/lib/ranking';
+import { listingTabs } from '@/lib/listing';
 
 interface Props {
   title: string; // <title>
@@ -43,11 +45,11 @@ const jsonLd = p.crumbs ? {
   <section class="hero">
     <div class="page hero-in">
       <h1>{p.h1}</h1>
-      <p class="lead">{p.lead}</p>
+      <p class="lead">{p.sort && guestMode ? 'Porovnej ceny v českých obchodech a ulož si zajímavé akce na později.' : p.lead}</p>
       <div class="tabs-row">
         {p.sort ? (
           <nav class="tabs" aria-label="Řazení">
-            {SORTS.map((s) => <a href={s.path} aria-current={s.key === p.sort ? 'page' : undefined}>{s.label}</a>)}
+            {listingTabs.map((s) => <a href={s.path} aria-current={s.key === p.sort ? 'page' : undefined}>{s.label}</a>)}
           </nav>
         ) : <span />}
         <a class="btn btn-outline filter-btn" href="/hledat/" data-open-filters aria-haspopup="dialog"><Icon name="sliders-horizontal" /><span class="lbl">Filtry</span></a>
@@ -67,7 +69,7 @@ const jsonLd = p.crumbs ? {
               {p.deals.map((d, i) => <li><DealCard deal={d} eager={i < 2 && p.page === 1} /></li>)}
             </ol>
           ) : (
-            <div class="panel empty"><p>{p.emptyText ?? 'Zatím tu nejsou žádné akce.'}</p><p style="margin-top:8px"><a href="/pridat/">Přidat akci</a> · <a href="/vse/">Všechny akce</a></p></div>
+            <div class="panel empty"><p>{p.emptyText ?? 'Zatím tu nejsou žádné akce.'}</p><p style="margin-top:8px">{!guestMode && <><a href="/pridat/">Přidat akci</a> · </>}<a href="/vse/">Všechny akce</a></p></div>
           )}
           <Pager page={p.page} pages={p.pages} base={p.base} />
         </div>

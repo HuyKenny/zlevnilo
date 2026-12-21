@@ -1,11 +1,12 @@
 ---
+import { guestMode } from '@/lib/features';
 import type { Deal } from '@/lib/types';
 import Icon from './Icon.astro';
 import VoteBox from './VoteBox.astro';
 import Avatar from './Avatar.astro';
 import { dealPath, imageSrc, BUILD_NOW } from '@/lib/deals';
 import { priceView } from '@/lib/price-view';
-import { typo, relativeTime, formatDate } from '@/lib/format';
+import { typo, formatDateTime, formatDate } from '@/lib/format';
 import { shopBySlug } from '@/data/catalog';
 import { isLive } from '@/lib/ranking';
 
@@ -32,20 +33,20 @@ const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
         <img src={img200} srcset={`${img200} 200w, ${img400} 400w`} sizes="(max-width: 767.98px) 108px, 198px"
           width="198" height="198" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
       ) : (
-        <Icon name={d.kind === 'coupon' ? 'ticket' : 'image-off'} class="noimg" />
+        <span class="photo-missing"><b>{shop?.name ?? "Zlevnilo"}</b>{d.kind === "coupon" ? "Kupón" : "Bez fotografie"}</span>
       )}
     </span>
   </a>
   <div class="card-head">
-    <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={dead} />
+    {guestMode ? <span class="basis">{d.comparison?.kind === 'next_offer' ? 'Porovnání cen' : d.comparison?.kind === 'last_check' ? 'Pokles ceny' : d.comparison?.kind === 'shop_list' ? 'Sleva obchodu' : 'Nabídka'}</span> : <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={dead} />}
     <div class="head-chips">
-      {d.editorsPick && (d.votesUp + d.votesDown) < 10 && <span class="chip is-pick" title="Vybrala redakce; komunitních hlasů je zatím málo">Redakční výběr</span>}
+      {d.editorsPick && (d.votesUp + d.votesDown) < 10 && <span class="chip is-pick" title="Vybrala redakce; komunitních hlasů je zatím málo">Tip redakce</span>}
       {dead ? (
         <span class="chip is-dead">{deadLabel}</span>
       ) : expiringSoon ? (
         <span class="chip is-warn"><Icon name="clock" />Platí do {formatDate(d.expiresAt!)}</span>
       ) : (
-        <span class="chip"><time datetime={d.createdAt}>{relativeTime(d.createdAt, BUILD_NOW)}</time></span>
+        <span class="chip"><time datetime={d.createdAt}>{formatDateTime(d.createdAt)}</time></span>
       )}
     </div>
   </div>
@@ -54,19 +55,20 @@ const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
     <div class="price-row">
       <span class="pr-main">{pv.price && (
         <span class="prices">
-          <span class:list={['price', { 'is-dead': dead }]}>{pv.price}</span>
+          <span class:list={['price', { 'is-dead': dead }]}>{pv.delivered && d.comparison?.sameDelivery ? <>{pv.delivered} <small>s dopravou</small></> : pv.price}</span>
           {pv.struck && <span class="ref" title={pv.refTitle}><span class="sr-only">původně </span><s>{pv.struck}</s></span>}
           {pv.refText && <span class="ref" title={pv.refTitle}>{pv.refText}</span>}
           {pv.badge && !dead && <span class="badge">{pv.badge}</span>}
         </span>
-      )}{pv.shipping && <span class="ship"><Icon name="truck" /><span class="sr-only">Doprava: </span>{pv.shipping}</span>}</span>
+      )}{pv.shipping && !(pv.delivered && d.comparison?.sameDelivery) && <span class="ship"><Icon name="truck" /><span class="sr-only">Doprava: </span>{pv.shipping}</span>}</span>
       <span class="meta">
         {shop && <span class="shop">v <a href={`/obchod/${shop.slug}/`}><b>{shop.name}</b></a></span>}
-        <span class="author"><Avatar name={d.author} /><span class="sr-only">Přidal(a) </span>{d.author}</span>
+        {d.origin !== 'import' && <span class="author"><Avatar name={d.author} /><span class="sr-only">Přidal(a) </span>{d.author}</span>}
       </span>
     </div>
+    {pv.delivered ? <p class="delivery-total">{d.comparison?.sameDelivery ? `Zboží ${pv.price} + doprava ${pv.shipping}` : `S dopravou ${pv.delivered}`}</p> : d.shipping == null && d.kind === 'deal' && <p class="delivery-total">Dopravu ověřte v obchodě</p>}
     {pv.note && <p class="cmp-note">{pv.note}</p>}
-    <p class="summary">{typo(d.summary)}</p>
+    <p class="summary">{typo(d.summary.replace(/ Dopravu ověřte v obchodě[.]$/, ''))}</p>
   </div>
   <div class="card-foot">
     <div class="acts">

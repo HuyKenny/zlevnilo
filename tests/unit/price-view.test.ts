@@ -34,3 +34,9 @@ describe('priceView', () => {
     expect(priceView({ ...base, comparison: { kind: 'shop_list', price: 799000, checkedAt: NOW.toISOString() } }, NOW).badge).toBeNull();
   });
 });
+
+it('shows delivered amount separately and refuses an incomplete total comparison', () => {
+  const row: Deal = { ...base, price: 42900, shipping: 4900, comparison: { kind: 'next_offer', price: 59800, checkedAt: NOW.toISOString(), sameDelivery: true } };
+  expect(priceView(row, NOW)).toMatchObject({ delivered: `478${NB}Kč`, badge: `−20${NB}%` });
+  expect(priceView({ ...row, shipping: null }, NOW)).toMatchObject({ delivered: null, badge: null, note: null });
+});

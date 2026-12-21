@@ -1892,3 +1892,30 @@ p {
     gap: 6px;
   }
 }
+
+/* The guest view works entirely from the cached page and local bookmarks. */
+.basis { color: #47574e; font-size: 13px; font-weight: 650 }
+.photo-missing { display: grid; gap: 5px; font-size: 13px; color: #5b625e; text-align: center }
+.photo-missing b { color: #25392e; font-size: 18px }
+.delivery-total { font-size: 14px; color: #48534e; margin-top: 3px }
+.price small { font-size: 14px; font-weight: 600 }
+.prices { flex-wrap: wrap }
+.saved-row { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 14px 0 }
+.saved-row + .saved-row { border-top: 1px solid #e6ebe7 }
+.saved-row a { overflow-wrap: anywhere; color: #176629; font-weight: 650 }
+.saved-row button { flex-shrink: 0 }
+[data-save][aria-pressed=true] { color: #16652b; background: #e2f5e6 }
+@media (max-width: 767.98px) {
+  .card-foot .act.save-act { display: inline-flex }
+  .card-foot { flex-wrap: wrap; gap: 8px }
+  .card-foot .acts { gap: 3px }
+  .card-foot .act { min-width: 40px; min-height: 40px; justify-content: center }
+  .card-foot .cta { min-width: 128px }
+  .head-chips { flex-wrap: wrap; justify-content: flex-end }
+  .chip.is-pick + .chip:has(time) { display: none }
+  .card .cmp-note { display: block; font-size: 13px; line-height: 18px; overflow-wrap: anywhere }
+  .card .delivery-total { font-size: 13px }
+  .tabs-row .tabs { overflow-x: auto; min-width: 0 }
+  .tabs-row .tabs a { white-space: nowrap; padding-inline: 7px; font-size: 14px }
+  .card .ref { white-space: normal }
+}

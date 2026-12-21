@@ -7,8 +7,9 @@ import { relativeTime, typo } from '@/lib/format';
 const items = [...DISCUSSIONS].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
 ---
 <SimplePage title="Diskuze o nákupech a slevách" description="Dotazy a zkušenosti s nákupy, slevami a obchody." h1="Diskuze" active="diskuze"
-  lead="Otázky, na které není akce: kdy nakoupit, kde reklamovat, co se vyplatí." canonical="/diskuze/" noindex={USING_SAMPLE}
+  lead="Otázky, na které není akce: kdy nakoupit, kde reklamovat, co se vyplatí." canonical="/diskuze/" noindex={USING_SAMPLE || !items.length}
   crumbs={[{ name: 'Zlevnilo', href: '/' }, { name: 'Diskuze' }]}>
+  {!items.length && <p class="panel">Zatím tu nejsou žádné diskuze. <a href="/vse/">Prohlédnout všechny akce</a></p>}
   <ol class="disc">
     {items.map((d) => {
       const c = categoryBySlug(d.category);

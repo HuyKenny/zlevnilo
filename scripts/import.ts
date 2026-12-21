@@ -14,7 +14,7 @@ import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
 import { capCandidates, evaluate, listShare, nextSnapshot, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
-import { parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
+import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
 
 interface FeedConf { shop: string; type: 'google' | 'heureka' | 'cj'; url: string; defaultCategory?: string; affiliate?: boolean; maxBytes?: number }
@@ -75,6 +75,14 @@ const okShops = new Set(report.filter((r) => !r.error).map((r) => r.shop));
 // 3) map to deal rows
 // Specific rules first; otherwise the shop's default category. (?<!\p{L}) = word start that also works with Czech letters.
 const CAT_RULES: [RegExp, string][] = [
+  [/smartwatch|chytré hodinky|niceboy watch|video baby monitor|videochůvičk/iu, 'elektronika'],
+  [/odsávačka (mateřského )?mléka|breast pump|sonicare|zubní kartáček|ústní sprcha|zmile cosmetics/iu, 'krasa-zdravi'],
+  [/dětské boby|boby (twister|flash)/iu, 'sport'],
+  [/pro okrasné ryby|tetra pond|krmivo pro ryby/iu, 'zvirata'],
+  [/aromalampa/iu, 'dum-zahrada'],
+  [/termo ?láhev|s miskou, talířem/iu, 'kuchyne'],
+  [/elektrický hrnec/iu, 'domaci-spotrebice'],
+  [/geomag|stavebnicový model/iu, 'hracky'],
   [/(?<!\p{L})lego(?!\p{L})/iu, 'lego'],
   [/grafick[áé] kart|(?<!\p{L})(rtx|radeon|geforce)(?!\p{L})/iu, 'graficke-karty'],
   [/(?<!\p{L})(ssd|nvme)(?!\p{L})/iu, 'disky-ssd'],
@@ -94,12 +102,8 @@ const kc = (h: number) => `${(h / 100).toLocaleString('cs-CZ').replace(/\s/g, '\
 function summary(c: Candidate): string {
   // facts about the offer only; the comparison itself is explained by the price note on the card
   const o = c.offer;
-  const parts = [o.inStock ? 'Nové zboží skladem' : 'Nové zboží'];
-  if (o.ean) parts.push(`EAN ${o.ean}`);
-  let out = parts.join(', ') + '.';
-  if (o.coupon) out += o.coupon.included ? ` Cena platí s kódem ${o.coupon.code}.` : ` Kód ${o.coupon.code} ubere dalších ${kc(o.coupon.amount ?? 0)}, v ceně už je odečtený.`;
-  if (o.shipping === 0) out += ' Doprava zdarma aspoň jedním způsobem.';
-  else if (o.shipping == null) out += ' Cenu dopravy obchod ve feedu neuvádí.';
+  let out = o.inStock ? 'Obchod při kontrole uváděl zboží skladem.' : 'Dostupnost ověřte v obchodě.';
+  if (o.coupon) out +=  ` Cena zahrnuje slevu s kódem ${o.coupon.code}.`;
   return out;
 }
 
@@ -111,7 +115,7 @@ const rows = cands.map((c) => {
     source_key: `${o.shop}:${o.offerId}`,
     slug: slugify(cleanTitle(o.title)),
     title: cleanTitle(o.title),
-    price: o.coupon && !o.coupon.included && o.coupon.amount ? o.price - o.coupon.amount : o.price,
+    price: effectivePrice(o),
     comp_kind: c.reason,
     comp_price: c.compPrice,
     comp_shops: c.shopsCompared ?? null,
@@ -139,7 +143,15 @@ const sql = rows.map(
   (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, image, created_at, checked_at, source_key)
 SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.image, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key].map(q).join(', ')}
 WHERE NOT EXISTS (SELECT 1 FROM deals WHERE url_norm = ${q(r.url_norm)} AND origin = 'community' AND status = 'active')
-ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, summary = excluded.summary, checked_at = excluded.checked_at, status = 'active', expires_at = NULL;`,
+ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, image = COALESCE(excluded.image, deals.image), code = excluded.code,
+summary = CASE WHEN deals.ean IS excluded.ean AND deals.summary <> ''
+  AND deals.summary NOT LIKE 'Nové zboží%' AND deals.summary NOT LIKE 'Obchod při kontrole%'
+  AND deals.summary NOT LIKE 'Dostupnost ověřte%' AND deals.code IS NULL AND excluded.code IS NULL
+  THEN deals.summary ELSE excluded.summary END,
+editors_pick = CASE WHEN deals.price = excluded.price AND deals.ean IS excluded.ean
+  AND deals.shipping IS excluded.shipping AND deals.comp_price IS excluded.comp_price THEN deals.editors_pick ELSE 0 END,
+checked_at = excluded.checked_at, status = 'active', expires_at = NULL
+WHERE deals.origin = 'import' AND deals.ean IS excluded.ean;`,
 );
 const outDir = path.join(ROOT, 'data/import');
 fs.mkdirSync(outDir, { recursive: true });
@@ -177,7 +189,7 @@ if (flag('--apply-local') || flag('--apply-remote')) {
   }
   console.log(`expired ${expire.length} imported deals that no longer qualify`);
   const keys = rows.map((r) => q(r.source_key)).join(',') || "''";
-  const deals = d1json(`SELECT id, slug, title, category, price, comp_price FROM deals WHERE source_key IN (${keys})`) as { id: number; slug: string; title: string; category: string; price: number | null; comp_price: number | null }[];
+  const deals = d1json(`SELECT id, slug, title, category, price, comp_price, shipping, comp_same_delivery FROM deals WHERE source_key IN (${keys})`) as { id: number; slug: string; title: string; category: string; price: number | null; comp_price: number | null }[];
   const alerts = d1json('SELECT a.id, a.user_id, a.query, a.category, a.max_price, a.min_discount, a.email, u.email AS addr FROM alerts a JOIN users u ON u.id = a.user_id WHERE a.active = 1 AND u.banned = 0') as (AlertCond & { id: number; user_id: number; email: number; addr: string })[];
   const notif: string[] = [];
   for (const d of deals) for (const a of alerts) if (alertMatches(a, d)) {

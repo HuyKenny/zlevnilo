@@ -2,6 +2,8 @@
 // it adds votes, bookmarks, sharing, coupon copying, dropdowns and the drawer menu.
 // Per-user state comes from ONE batched request (/api/state) per page view, never one per card.
 
+import { localBookmarks } from './bookmarks';
+const guest = document.body.dataset.guest === 'true';
 type State = {
   user: { name: string; role: string } | null;
   temps: Record<string, number>;
@@ -138,7 +140,8 @@ async function loadState() {
   }
   document.dispatchEvent(new CustomEvent('zl:state', { detail: state }));
 }
-loadState();
+if (!guest) loadState();
+if (guest || document.querySelector('[data-bookmarks]')) localBookmarks(toast, guest);
 
 document.addEventListener('click', async (e) => {
   const t = e.target as HTMLElement;
@@ -170,7 +173,7 @@ document.addEventListener('click', async (e) => {
   }
 
   const save = t.closest<HTMLButtonElement>('[data-save]');
-  if (save) {
+  if (save && !guest) {
     e.preventDefault();
     const id = Number(save.dataset.save);
     try {
@@ -211,15 +214,15 @@ document.addEventListener('click', async (e) => {
 const side = document.querySelector<HTMLElement>('[data-hotbox]');
 if (side) {
   const restore = side.nextElementSibling as HTMLButtonElement | null;
-  if (localStorage.getItem('zl-hot-hidden') === '1') side.hidden = true;
+  try { side.hidden = localStorage.getItem('zl-hot-hidden') === '1'; } catch { /* optional preference */ }
   side.querySelector('[data-close]')?.addEventListener('click', () => {
     side.hidden = true;
-    localStorage.setItem('zl-hot-hidden', '1');
+    try { localStorage.setItem('zl-hot-hidden', '1'); } catch { /* optional preference */ }
     restore?.focus();
   });
   restore?.addEventListener('click', () => {
     side.hidden = false;
-    localStorage.removeItem('zl-hot-hidden');
+    try { localStorage.removeItem('zl-hot-hidden'); } catch { /* optional preference */ }
   });
 }
 

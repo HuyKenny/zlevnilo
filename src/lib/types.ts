@@ -21,6 +21,7 @@ export interface Comparison {
 export interface Deal {
   id: number;
   slug: string;
+  ean?: string;
   kind: DealKind;
   status: DealStatus;
   origin: Origin;

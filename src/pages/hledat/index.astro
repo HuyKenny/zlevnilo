@@ -1,4 +1,5 @@
 ---
+import { guestMode } from '@/lib/features';
 import Base from '@/layouts/Base.astro';
 import DealCard from '@/components/DealCard.astro';
 import HotSidebar from '@/components/HotSidebar.astro';
@@ -15,7 +16,7 @@ const CAP = 400;
 const list = sortDeals(DEALS, 'vse', BUILD_NOW).slice(0, CAP);
 const parentOf = (c: string) => CATEGORIES.find((x) => x.slug === c)?.parent ?? '';
 const words = (d: (typeof list)[number]) =>
-  fold([d.title, d.summary, SHOPS.find((s) => s.slug === d.shop)?.name, BRANDS.find((b) => b.slug === d.brand)?.name, CATEGORIES.find((c) => c.slug === d.category)?.name, d.code].filter(Boolean).join(' '));
+  fold([d.title, d.ean, d.summary, SHOPS.find((s) => s.slug === d.shop)?.name, BRANDS.find((b) => b.slug === d.brand)?.name, CATEGORIES.find((c) => c.slug === d.category)?.name, d.code].filter(Boolean).join(' '));
 ---
 <Base title="Hledat akce" description="Hledání v akcích a kupónech." noindex>
   <section class="hero">
@@ -46,7 +47,7 @@ const words = (d: (typeof list)[number]) =>
               </li>
             ))}
           </ol>
-          <div class="panel empty" data-no-results hidden><img src="/brand/empty-alerts.webp" srcset="/brand/empty-alerts.webp 1x, /brand/empty-alerts@2x.webp 2x" width="200" height="232" alt="" /><p>Nic jsme nenašli.</p><p style="margin-top:8px"><a href="/hlidani/" data-alert-link>Hlídat tento výraz</a> · <a href="/hledat/">Zrušit filtry</a></p></div>
+          <div class="panel empty" data-no-results hidden><img src="/brand/empty-alerts.webp" srcset="/brand/empty-alerts.webp 1x, /brand/empty-alerts@2x.webp 2x" width="200" height="232" alt="" /><p>Nic jsme nenašli.</p><p style="margin-top:8px">{!guestMode && <><a href="/hlidani/" data-alert-link>Hlídat tento výraz</a> · </>}<a href="/hledat/">Zrušit filtry</a></p></div>
         </div>
         <aside class="side" aria-label="Doplňkový obsah"><HotSidebar /></aside>
       </div>

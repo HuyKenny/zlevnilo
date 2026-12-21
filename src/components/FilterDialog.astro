@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { CATEGORIES, SHOPS, BRANDS } from '@/data/catalog';
+import { availableCategories as CATEGORIES, availableShops as SHOPS, availableBrands as BRANDS } from '@/lib/navigation';
 interface Props { preset?: Record<string, string> }
 const { preset = {} } = Astro.props;
 ---

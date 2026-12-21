@@ -15,6 +15,7 @@ const GENERATED = path.join(ROOT, 'src/data/generated/deals.json');
 const SAMPLE = path.join(ROOT, 'src/data/sample/deals.json');
 
 interface RawDeal extends Omit<Deal, 'slug' | 'createdAt' | 'temperature' | 'image' | 'comparison' | 'expiresAt'> {
+  slug?: string;
   ageMin?: number;
   createdAt?: string;
   expiresInMin?: number;
@@ -64,7 +65,7 @@ export const DEALS: Deal[] = file.deals.map((r) => {
   if (comparison) delete (comparison as { ageMin?: number }).ageMin;
   return {
     ...r,
-    slug: slugify(r.title),
+    slug: r.slug && /^[a-z0-9-]+$/.test(r.slug) ? r.slug : slugify(r.title),
     createdAt,
     expiresAt: r.expiresAt ?? (r.expiresInMin ? ahead(r.expiresInMin) : null),
     comparison,

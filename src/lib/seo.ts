@@ -1,5 +1,7 @@
 import { BUILD_NOW, DEALS, USING_SAMPLE, dealPath } from './deals';
 import { facetIndexable, facetSlugs } from './facets';
+import { guestMode } from './features';
+import { hasDiscussion } from './navigation';
 import { isLive } from './ranking';
 import type { Deal } from './types';
 
@@ -13,7 +15,9 @@ export function dealIndexable(d: Deal): boolean {
 /** Every URL that is indexable (canonical, no noindex). The sitemap lists exactly these. */
 export function sitemapPaths(): string[] {
   if (USING_SAMPLE) return []; // local sample data is never offered to search engines
-  const out = ['/', '/nejzhavejsi/', '/trendy/', '/vse/', '/hlidani/', '/jak-to-funguje/', '/komunita/', '/diskuze/'];
+  const out = ['/', '/nejzhavejsi/', '/trendy/', '/vse/', '/jak-to-funguje/', '/komunita/'];
+  if (!guestMode) out.push('/hlidani/');
+  if (hasDiscussion) out.push('/diskuze/');
   for (const t of ['kategorie', 'obchod', 'znacka'] as const) for (const s of facetSlugs[t]) if (facetIndexable(t, s)) out.push(`/${t}/${s}/`);
   if (facetIndexable('kupony')) out.push('/kupony/');
   if (facetIndexable('zdarma')) out.push('/zdarma/');

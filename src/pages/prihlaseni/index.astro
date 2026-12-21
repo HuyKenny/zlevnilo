@@ -1,8 +1,16 @@
 ---
+import { guestMode } from '@/lib/features';
 import SimplePage from '@/components/SimplePage.astro';
 import Login from '@/client/Login';
 ---
+{guestMode ? (
+<SimplePage title="Přihlášení" h1="Přihlášení" noindex description="Přihlašování e-mailem zatím není dostupné. Nabídky si můžete uložit i bez účtu." lead="Přihlašování e-mailem zatím není dostupné. Nabídky si můžete uložit i bez účtu.">
+  <a class="btn btn-outline" href="/hlidani/">Uložené akce</a>
+  <a class="btn" href="/vse/">Všechny akce</a>
+</SimplePage>
+) : (
 <SimplePage title="Přihlásit se" description="Přihlášení na Zlevnilo.cz jednorázovým odkazem." h1="Přihlásit se" noindex lead="Bez hesla: pošleme vám odkaz e-mailem.">
   <Login client:only="preact" />
   <noscript><p class="panel">Přihlášení potřebuje zapnutý JavaScript.</p></noscript>
 </SimplePage>
+)}

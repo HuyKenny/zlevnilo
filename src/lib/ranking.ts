@@ -74,3 +74,20 @@ export function paginate<T>(items: T[], page: number, size = PAGE_SIZE) {
   const p = Math.min(Math.max(1, page), pages);
   return { items: items.slice((p - 1) * size, p * size), page: p, pages };
 }
+
+/** Only compare like-for-like amounts. A missing delivery quote is never zero. */
+export function saving(d: Deal) {
+  const c = d.comparison;
+  if (!c || d.price === null || (c.sameDelivery && d.shipping == null)) return null;
+  const amount = d.price + (c.sameDelivery ? d.shipping! : 0);
+  if (amount < 0 || amount >= c.price) return null;
+  return { amount, difference: c.price - amount, ratio: (c.price - amount) / c.price };
+}
+
+export function priceOrder(deals: Deal[], by: 'difference' | 'ratio', now: Date) {
+  const priority = { next_offer: 0, last_check: 1, shop_list: 2 };
+  return deals.filter((d) => isLive(d, now)).map((d) => {
+    const value = saving(d);
+    return { d, group: value ? priority[d.comparison!.kind] : 3, score: value?.[by] ?? 0 };
+  }).sort((a,b) => a.group - b.group || b.score - a.score || tieBreak(a.d,b.d)).map(({d}) => d);
+}

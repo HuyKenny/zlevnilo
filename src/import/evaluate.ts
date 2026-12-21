@@ -42,25 +42,28 @@ export function evaluate(offers: Offer[], prev: Snapshot, t = THRESHOLDS, ignore
   const byEan = new Map<string, Offer[]>();
   for (const o of usable) if (o.ean) byEan.set(o.ean, [...(byEan.get(o.ean) ?? []), o]);
   for (const group of byEan.values()) {
+    // Rank every shop on the same basis. Never silently add delivery to just one side.
+    const includeShipping = group.every(o => o.shipping != null);
+    const comparable = includeShipping ? total : effectivePrice;
     const perShop = new Map<string, Offer>();
     for (const o of group) {
       const cur = perShop.get(o.shop);
-      if (!cur || total(o) < total(cur)) perShop.set(o.shop, o);
+      if (!cur || comparable(o) < comparable(cur)) perShop.set(o.shop, o);
     }
     if (perShop.size < t.minShops) continue;
-    const ranked = [...perShop.values()].sort((a, b) => total(a) - total(b) || a.shop.localeCompare(b.shop));
+    const ranked = [...perShop.values()].sort((a, b) => comparable(a) - comparable(b) || a.shop.localeCompare(b.shop));
     const [best, next] = ranked as [Offer, Offer];
-    const pct = pctBelow(total(best), total(next));
+    const pct = pctBelow(comparable(best), comparable(next));
     if (pct >= t.nextOfferPct && pct <= t.maxPlausiblePct && worth(best)) {
       out.set(snapKey(best), {
         offer: best,
-        total: total(best),
+        total: comparable(best),
         reason: 'next_offer',
-        compPrice: total(next),
+        compPrice: comparable(next),
         pct,
         shopsCompared: perShop.size,
         nextShop: next.shop,
-        sameDelivery: best.shipping != null && next.shipping != null,
+        sameDelivery: includeShipping,
         shopList: best.listPrice,
       });
     }
@@ -84,9 +87,9 @@ export function evaluate(offers: Offer[], prev: Snapshot, t = THRESHOLDS, ignore
   for (const o of usable) {
     if (out.has(snapKey(o)) || o.listPrice === null || ignoreListPrice.has(o.shop) || (share.get(o.shop) ?? 1) > t.maxListShare) continue;
     if (!worth(o)) continue;
-    const pct = pctBelow(o.price, o.listPrice);
+    const pct = pctBelow(effectivePrice(o), o.listPrice);
     if (pct >= t.shopListPct && pct <= t.maxPlausiblePct) {
-      out.set(snapKey(o), { offer: o, total: total(o), reason: 'shop_list', compPrice: o.listPrice, pct, sameDelivery: false, shopList: o.listPrice });
+      out.set(snapKey(o), { offer: o, total: effectivePrice(o), reason: 'shop_list', compPrice: o.listPrice, pct, sameDelivery: false, shopList: o.listPrice });
     }
   }
   const rank = { next_offer: 0, last_check: 1, shop_list: 2 } as const;

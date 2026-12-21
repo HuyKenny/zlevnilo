@@ -69,3 +69,10 @@ describe('snapshot', () => {
     expect(s['a:a-1']).toEqual({ price: 9000, shipping: 0, seenAt: 'T' });
   });
 });
+
+it('compares item prices for the entire group when a delivery quote is unknown', () => {
+  const best = offer('a', 80000, { shipping: 9000 });
+  const result = evaluate([best, offer('b', 100000, { shipping: null }), offer('c', 110000)], {});
+  expect(result[0]).toMatchObject({ total: 80000, compPrice: 100000, pct: 20, sameDelivery: false });
+  expect(evaluate([offer('a', 90000, { shipping: null }), offer('b', 100000, { shipping: 20000 }), offer('c', 125000)], {})).toHaveLength(0);
+});

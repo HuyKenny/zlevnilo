@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLive, paginate, popularScore, sortDeals, temperatureOf } from '../../src/lib/ranking';
+import { priceOrder, isLive, paginate, popularScore, sortDeals, temperatureOf } from '../../src/lib/ranking';
 import type { Deal } from '../../src/lib/types';
 
 const NOW = new Date('2026-12-20T12:00:00Z');
@@ -36,4 +36,17 @@ describe('ranking', () => {
   });
   it('expired by date is not live', () => expect(isLive(deal({ expiresAt: '2026-12-20T11:59:00Z' }), NOW)).toBe(false));
   it('paginate clamps pages', () => expect(paginate([1, 2, 3], 9, 2)).toEqual({ items: [3], page: 2, pages: 2 }));
+});
+
+describe('price order before the first votes', () => {
+  it('orders by actual savings, with shop claims separated and expired products omitted', () => {
+    const c = { kind: 'next_offer' as const, price: 60000, checkedAt: NOW.toISOString(), sameDelivery: true };
+    const x = deal({ price: 40000, shipping: 10000, comparison: c });
+    const y = deal({ price: 10000, shipping: 0, comparison: { ...c, price: 16000 } });
+    const claim = deal({ price: 10000, comparison: { ...c, sameDelivery: false, kind: 'shop_list' } });
+    const closed = deal({ status: 'expired', comparison: c, shipping: 0 });
+    const input = [claim,closed,y,x];
+    expect(priceOrder(input,'difference',NOW)).toEqual([x,y,claim]);
+    expect(priceOrder(input,'ratio',NOW)).toEqual([y,x,claim]);
+  });
 });

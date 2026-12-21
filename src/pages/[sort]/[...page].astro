@@ -18,5 +18,5 @@ const desc: Record<string, string> = {
   vse: 'Všechny akce od nejnovějších, včetně kupónů a věcí zdarma.',
 };
 ---
-<ListingPage title={m.title} description={desc[sort]!} h1="Co dnes zlevnilo?" lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
+<ListingPage title={m.title} description={sort === 'vse' ? desc[sort]! : m.lead} h1="Co dnes zlevnilo?" lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
   deals={items} page={page} pages={pages} base={m.path} listTitle={m.title} listLead={m.lead} sort={sort} active={sort === 'vse' ? 'akce' : null} />

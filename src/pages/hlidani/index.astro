@@ -1,9 +1,19 @@
 ---
+import { guestMode } from '@/lib/features';
 import SimplePage from '@/components/SimplePage.astro';
 import Alerts from '@/client/Alerts';
 import { CATEGORIES } from '@/data/catalog';
 ---
+{guestMode ? (
+<SimplePage title="Uložené akce" h1="Uložené akce" description="Nabídky uložené v tomto prohlížeči." noindex lead="Seznam zůstává v tomto prohlížeči. E-mailová upozornění zatím nejsou dostupná.">
+  <div class="panel" data-bookmarks></div>
+  <noscript>Pro načtení záložek zapněte JavaScript.</noscript>
+  <a class="btn btn-outline" href="/vse/">Prohlédnout všechny akce</a>
+</SimplePage>
+) : (
 <SimplePage title="Hlídání slev" description="Nastavte si hlídání a dáme vědět, až zboží zlevní." h1="Hlídat slevy" canonical="/hlidani/"
   lead="Napište, co chcete koupit. Když se objeví akce, která sedí, upozorníme vás v účtu a když chcete, i e-mailem.">
+  <div class="panel" hidden data-bookmarks></div>
   <Alerts client:only="preact" categories={CATEGORIES} />
 </SimplePage>
+)}

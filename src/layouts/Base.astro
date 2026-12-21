@@ -2,7 +2,9 @@
 import '@fontsource-variable/dm-sans/wght.css';
 import '@/styles/global.css';
 import Icon from '@/components/Icon.astro';
-import { CATEGORIES, SHOPS } from '@/data/catalog';
+import { guestMode } from '@/lib/features';
+import { availableCategories, hasFree, hasDiscussion, hasCoupons, couponShops } from '@/lib/navigation';
+import { listingTabs, sortMeta } from '@/lib/listing';
 import { USING_SAMPLE } from '@/lib/deals';
 
 interface Props {
@@ -23,8 +25,7 @@ const site = Astro.site!;
 const noindex = noindexProp || USING_SAMPLE;
 const canonicalUrl = canonical ? new URL(canonical, site).href : null;
 const fullTitle = title.includes('Zlevnilo') ? title : `${title} | Zlevnilo.cz`;
-const topCats = CATEGORIES.filter((c) => !c.parent);
-const couponShops = SHOPS.slice(0, 6);
+const topCats = availableCategories.filter(c => !c.parent);
 ---
 <!doctype html>
 <html lang="cs">
@@ -53,7 +54,7 @@ const couponShops = SHOPS.slice(0, 6);
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body>
+  <body data-guest={guestMode ? "true" : undefined}>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
     <div class="strip">Z odkazů označených * můžeme získat provizi. <a href="/jak-to-funguje/">Jak to funguje?</a></div>
     <header class="hdr">
@@ -67,9 +68,9 @@ const couponShops = SHOPS.slice(0, 6);
             <input id="q" name="q" type="search" placeholder="Hledat akce a obchody…" autocomplete="off" enterkeyhint="search" />
           </form>
           <div class="nav-actions">
-            <a class="nav-link" href="/hlidani/"><Icon name="bell" />Hlídat slevy</a>
-            <a class="nav-link" href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit se</span></a>
-            <a class="btn btn-add" href="/pridat/"><Icon name="plus" />Přidat</a>
+            <a class="nav-link" href="/hlidani/"><Icon name={guestMode ? "bookmark" : "bell"} />{guestMode ? "Uložené" : "Hlídat slevy"}</a>
+            {!guestMode && (<a class="nav-link" href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit se</span></a>)}
+            {!guestMode && (<a class="btn btn-add" href="/pridat/"><Icon name="plus" />Přidat</a>)}
           </div>
         </div>
       </div>
@@ -81,16 +82,16 @@ const couponShops = SHOPS.slice(0, 6);
               {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
             </div>
           </div>
-          <div class="dd" data-dd>
+          {hasCoupons && (<div class="dd" data-dd>
             <button type="button" class:list={['tag', { on: active === 'kupony' }]} aria-expanded="false" aria-controls="dd-kup"><Icon name="ticket" />Kupóny<Icon name="chevron-down" class="chev" /></button>
             <div class="dd-panel" id="dd-kup">
               <a href="/kupony/"><Icon name="ticket" /><b>Všechny kupóny</b></a>
               {couponShops.map((s) => <a href={`/obchod/${s.slug}/`}><Icon name="store" />{s.name}</a>)}
             </div>
-          </div>
-          <a class="tag" href="/zdarma/" aria-current={active === 'zdarma' ? 'page' : undefined}><Icon name="gift" />Zdarma</a>
+          </div>)}
+          {hasFree && (<a class="tag" href="/zdarma/" aria-current={active === 'zdarma' ? 'page' : undefined}><Icon name="gift" />Zdarma</a>)}
           <a class="tag" href="/vse/" aria-current={active === 'akce' ? 'page' : undefined}><Icon name="tag" />Akce</a>
-          <a class="tag" href="/diskuze/" aria-current={active === 'diskuze' ? 'page' : undefined}><Icon name="messages-square" />Diskuze</a>
+          {hasDiscussion && (<a class="tag" href="/diskuze/" aria-current={active === 'diskuze' ? 'page' : undefined}><Icon name="messages-square" />Diskuze</a>)}
           <a class="tag" href="/komunita/" aria-current={active === 'komunita' ? 'page' : undefined}><Icon name="users" />Komunita</a>
         </div>
       </nav>
@@ -109,18 +110,18 @@ const couponShops = SHOPS.slice(0, 6);
         <div>
           <h2>Akce</h2>
           <ul>
-            <li><a href="/nejzhavejsi/">Nejžhavější</a></li>
-            <li><a href="/kupony/">Kupóny</a></li>
-            <li><a href="/zdarma/">Zdarma</a></li>
+            <li><a href="/nejzhavejsi/">{sortMeta('nejzhavejsi').label}</a></li>
+            {hasCoupons && (<li><a href="/kupony/">Kupóny</a></li>)}
+            {hasFree && (<li><a href="/zdarma/">Zdarma</a></li>)}
             <li><a href="/vse/">Všechny akce</a></li>
           </ul>
         </div>
         <div>
           <h2>Komunita</h2>
           <ul>
-            <li><a href="/pridat/">Přidat akci</a></li>
-            <li><a href="/diskuze/">Diskuze</a></li>
-            <li><a href="/hlidani/">Hlídání slev</a></li>
+            {!guestMode && (<li><a href="/pridat/">Přidat akci</a></li>)}
+            {hasDiscussion && (<li><a href="/diskuze/">Diskuze</a></li>)}
+            <li><a href="/hlidani/">{guestMode ? "Uložené akce" : "Hlídání slev"}</a></li>
             <li><a href="/komunita/">Pravidla komunity</a></li>
           </ul>
         </div>
@@ -135,10 +136,12 @@ const couponShops = SHOPS.slice(0, 6);
     </footer>
 
     <nav class="bottom-bar" aria-label="Rychlá navigace">
+      {guestMode && <a href="/vse/"><Icon name="tag" />Akce</a>}
+      {guestMode && <a href="/hledat/"><Icon name="search" />Hledat</a>}
       <button type="button" data-open-drawer aria-haspopup="dialog" aria-controls="menu"><Icon name="menu" />Menu</button>
-      <a href="/hlidani/"><Icon name="bell" />Hlídání</a>
-      <a href="/pridat/"><Icon name="plus" />Přidat</a>
-      <a href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit</span></a>
+      <a href="/hlidani/"><Icon name={guestMode ? "bookmark" : "bell"} />{guestMode ? "Uložené" : "Hlídání"}</a>
+      {!guestMode && (<a href="/pridat/"><Icon name="plus" />Přidat</a>)}
+      {!guestMode && (<a href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit</span></a>)}
     </nav>
 
     <dialog class="drawer" id="menu" aria-label="Menu">
@@ -148,15 +151,15 @@ const couponShops = SHOPS.slice(0, 6);
       </div>
       <nav>
         <h2>Výpis</h2>
-        <a href="/">Oblíbené</a><a href="/nejzhavejsi/">Nejžhavější</a><a href="/trendy/">Trendy</a><a href="/vse/">Vše</a>
+        {listingTabs.map(tab => <a href={tab.path}>{tab.label}</a>)}
         <h2>Kategorie</h2>
         {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
         <h2>Další</h2>
-        <a href="/kupony/"><Icon name="ticket" />Kupóny</a>
-        <a href="/zdarma/"><Icon name="gift" />Zdarma</a>
-        <a href="/diskuze/"><Icon name="messages-square" />Diskuze</a>
+        {hasCoupons && (<a href="/kupony/"><Icon name="ticket" />Kupóny</a>)}
+        {hasFree && (<a href="/zdarma/"><Icon name="gift" />Zdarma</a>)}
+        {hasDiscussion && (<a href="/diskuze/"><Icon name="messages-square" />Diskuze</a>)}
         <a href="/komunita/"><Icon name="users" />Komunita</a>
-        <a href="/hlidani/"><Icon name="bell" />Hlídání slev</a>
+        <a href="/hlidani/"><Icon name={guestMode ? "bookmark" : "bell"} />{guestMode ? "Uložené akce" : "Hlídání slev"}</a>
         <a href="/jak-to-funguje/"><Icon name="info" />Jak to funguje</a>
       </nav>
     </dialog>
