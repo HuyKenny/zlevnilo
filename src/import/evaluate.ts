@@ -64,14 +64,25 @@ export function evaluate(
   ignoreListPrice: ReadonlySet<string> = new Set(),
   /** Share of struck prices per shop when `offers` is only a pre-filtered part of the range (see scripts/import.ts). */
   shareOverride?: ReadonlyMap<string, number>,
+  /**
+   * Network coupon codes (src/import/coupon-rules.ts). They count fully in the comparison between shops (everyone's price
+   * after their code). A drop since the last check or the shop's own struck price must qualify without the code; the code
+   * then only lowers the price shown, so one "everything −25 %" code never turns a whole shop into deals.
+   */
+  codeFor: (o: Offer) => Offer['coupon'] = () => null,
 ): Candidate[] {
   const usable = offers.filter((o) => o.inStock && o.isNew && o.price > 0 && comparable(o));
   const worth = (o: Offer) => effectivePrice(o) >= t.minPrice;
   const out = new Map<string, Candidate>();
+  const withCode = (o: Offer): Offer => {
+    if (o.coupon) return o;
+    const c = codeFor(o);
+    return c ? { ...o, coupon: c } : o;
+  };
 
   // 1) next offer: same EAN, cheapest offer per shop, ≥ minShops shops
   const byEan = new Map<string, Offer[]>();
-  for (const o of usable) if (o.ean) byEan.set(o.ean, [...(byEan.get(o.ean) ?? []), o]);
+  for (const raw of usable) if (raw.ean) byEan.set(raw.ean, [...(byEan.get(raw.ean) ?? []), withCode(raw)]);
   for (const group of byEan.values()) {
     // Rank every shop on the same basis. Never silently add delivery to just one side.
     const includeShipping = group.every(o => o.shipping != null);
@@ -109,7 +120,9 @@ export function evaluate(
     const refT = p.price + (both ? p.shipping! : 0);
     const pct = pctBelow(nowT, refT);
     if (pct >= t.lastCheckPct && pct <= t.maxPlausiblePct) {
-      out.set(snapKey(o), { offer: o, total: nowT, reason: 'last_check', compPrice: refT, pct, sameDelivery: both, shopList: o.listPrice });
+      const c = withCode(o);
+      const cT = effectivePrice(c) + (both ? o.shipping! : 0);
+      out.set(snapKey(o), { offer: c, total: cT, reason: 'last_check', compPrice: refT, pct: pctBelow(cT, refT), sameDelivery: both, shopList: o.listPrice });
     }
   }
 
@@ -120,7 +133,8 @@ export function evaluate(
     if (!worth(o)) continue;
     const pct = pctBelow(effectivePrice(o), o.listPrice);
     if (pct >= t.shopListPct && pct <= t.maxPlausiblePct) {
-      out.set(snapKey(o), { offer: o, total: effectivePrice(o), reason: 'shop_list', compPrice: o.listPrice, pct, sameDelivery: false, shopList: o.listPrice });
+      const c = withCode(o);
+      out.set(snapKey(o), { offer: c, total: effectivePrice(c), reason: 'shop_list', compPrice: o.listPrice, pct: pctBelow(effectivePrice(c), o.listPrice), sameDelivery: false, shopList: o.listPrice });
     }
   }
   const rank = { next_offer: 0, last_check: 1, shop_list: 2 } as const;

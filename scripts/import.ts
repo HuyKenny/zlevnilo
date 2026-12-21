@@ -13,9 +13,10 @@ import { BRANDS, SHOPS, shopBySlug } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
-import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, variantKey, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
 import { bestDescription } from '../src/import/describe.ts';
 import type { Coupon } from './fetch-coupons.ts';
+import { bestCode, pageKey, parseCouponRule, type CouponRule } from '../src/import/coupon-rules.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
@@ -130,7 +131,21 @@ for (const f of feeds) {
 // 2) evaluate against the previous snapshot
 const ignoreList = new Set(SHOPS.filter((x) => x.ignoreListPrice).map((x) => x.slug));
 const share = new Map([...listShare(offers), ...preparedShare]); // prepared shops: share over all their usable offers
-const allCands = evaluate(offers, prev, undefined, ignoreList, share);
+// network coupon codes (scripts/fetch-coupons.ts, prepared/production run only) → rules for the products they apply to
+const couponFile = path.join(ROOT, 'data/snapshot/coupons.json');
+const coupons: Coupon[] = PREPARED && fs.existsSync(couponFile) ? JSON.parse(fs.readFileSync(couponFile, 'utf8')).coupons : [];
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+const codeRules = new Map<string, CouponRule[]>();
+const landingUse = new Map<string, number>();
+for (const c of coupons) if (c.code) { const k = pageKey(c.url); if (k) landingUse.set(k, (landingUse.get(k) ?? 0) + 1); }
+const sharedLanding = new Set([...landingUse].filter(([, n]) => n > 1).map(([k]) => k));
+for (const c of coupons) {
+  const r = parseCouponRule(c, today, sharedLanding);
+  if (r) codeRules.set(r.shop, [...(codeRules.get(r.shop) ?? []), r]);
+}
+const ruleOf = (shop: string, code: string) => codeRules.get(shop)?.find((r) => r.code === code);
+const allCands = evaluate(offers, prev, undefined, ignoreList, share, (o) => bestCode(codeRules.get(o.shop) ?? [], o));
+console.log(`coupon codes usable on products: ${[...codeRules.values()].flat().length} in ${codeRules.size} shops; candidates with a network code: ${allCands.filter((c) => c.offer.coupon && ruleOf(c.offer.shop, c.offer.coupon.code)).length}`);
 // deals already live: within a group of size/colour variants the live one stays (stable URL), the others expire
 const APPLY = flag('--apply-local') || flag('--apply-remote');
 const d1Target = flag('--apply-remote') ? ['--remote', '--env', 'production'] : ['--local'];
@@ -142,7 +157,31 @@ const liveRows = APPLY
   : [];
 const live = new Set(liveRows.map((d) => d.source_key));
 const goodCands = representatives(allCands, live);
-const cands = capCandidates(goodCands, PER_SHOP, MAX, live);
+const capped = capCandidates(goodCands, PER_SHOP, MAX, live);
+// Products that qualify only thanks to a shop's coupon code rank low (small items, the code's own percent), so they get
+// a small lane of their own on top of the cap: same thresholds, same per-shop limit.
+const CODE_LANE = Number(opt('--code-lane') ?? 12);
+const perShopUsed = new Map<string, number>();
+for (const c of capped) perShopUsed.set(c.offer.shop, (perShopUsed.get(c.offer.shop) ?? 0) + 1);
+const codeLane: Candidate[] = [];
+// colour variants named only by a trailing word ("JBL Charge 6 Red" / "… White") count once in this lane
+const model = (o: Offer) => `${o.shop}|${variantKey(o.title).split(' ').slice(0, -1).join(' ')}`;
+const laneModels = new Set<string>();
+for (const c of goodCands) {
+  if (codeLane.length >= CODE_LANE) break;
+  if (capped.includes(c) || !c.offer.coupon || !ruleOf(c.offer.shop, c.offer.coupon.code) || laneModels.has(model(c.offer))) continue;
+  laneModels.add(model(c.offer));
+  const n = perShopUsed.get(c.offer.shop) ?? 0;
+  if (n >= PER_SHOP) continue;
+  perShopUsed.set(c.offer.shop, n + 1);
+  codeLane.push(c);
+}
+const cands = [...capped, ...codeLane];
+if (flag('--show-codes')) {
+  // review aid: which products got a network code and what it did to the price
+  for (const c of goodCands.filter((x) => x.offer.coupon && ruleOf(x.offer.shop, x.offer.coupon.code)))
+    console.log(`  code ${cands.includes(c) ? '*' : ' '} ${c.reason.padEnd(10)} −${String(c.pct).padStart(2)} %  ${(c.offer.price / 100).toFixed(0).padStart(6)} → ${(effectivePrice(c.offer) / 100).toFixed(0).padStart(6)} Kč  ${c.offer.coupon!.code.padEnd(12)} ${c.offer.shop.padEnd(14)} ${c.offer.title.slice(0, 70)}`);
+}
 const okShops = new Set(report.filter((r) => !r.error).map((r) => r.shop));
 
 // Photos: the shop's own first, then those of other partners selling the same EAN (a deal from ≥ 3 shops always has some).
@@ -202,7 +241,12 @@ function summary(c: Candidate): string {
   // facts about the offer only; the comparison itself is explained by the price note on the card
   const o = c.offer;
   let out = o.inStock ? 'Obchod při kontrole uváděl zboží skladem.' : 'Dostupnost ověřte v obchodě.';
-  if (o.coupon) out +=  ` Cena zahrnuje slevu s kódem ${o.coupon.code}.`;
+  const rule = o.coupon ? ruleOf(o.shop, o.coupon.code) : undefined;
+  if (rule) {
+    const off = rule.percent != null ? `${rule.percent} %` : kc(rule.amount!);
+    const until = rule.until ? ` Kód platí do ${Number(rule.until.slice(8, 10))}. ${Number(rule.until.slice(5, 7))}. ${rule.until.slice(0, 4)}.` : '';
+    out += ` Cena je po zadání kódu ${o.coupon!.code} v košíku (sleva ${off}, bez kódu ${kc(o.price)}).${until}`;
+  } else if (o.coupon) out += ` Cena zahrnuje slevu s kódem ${o.coupon.code}.`;
   return out;
 }
 
@@ -234,6 +278,8 @@ const rows = cands.map((c) => {
     image: photosFor(o)[0] ?? null,
     image_more: photosFor(o).length > 1 ? JSON.stringify(photosFor(o).slice(1)) : null,
     go_url: o.go ?? null,
+    // a deal priced with a network code ends with the code (end of its last day, Prague time ≈ 21:59 UTC)
+    expires_at: (() => { const r = o.coupon ? ruleOf(o.shop, o.coupon.code) : undefined; return r?.until ? `${r.until}T21:59:59.000Z` : null; })(),
     pct: c.pct,
   };
 });
@@ -241,8 +287,8 @@ const rows = cands.map((c) => {
 // 4) SQL: idempotent upsert by source_key; a community deal with the same URL is left alone
 // created_at steps back one minute per rank, so the most trustworthy/biggest deal of a run is the newest at the top
 const sql = rows.map(
-  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, created_at, checked_at, source_key)
-SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key].map(q).join(', ')}
+  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, created_at, checked_at, source_key, expires_at)
+SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key, r.expires_at].map(q).join(', ')}
 WHERE NOT EXISTS (SELECT 1 FROM deals WHERE url_norm = ${q(r.url_norm)} AND origin = 'community' AND status = 'active')
 ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code,
 summary = CASE WHEN deals.ean IS excluded.ean AND deals.summary <> ''
@@ -251,14 +297,11 @@ summary = CASE WHEN deals.ean IS excluded.ean AND deals.summary <> ''
   THEN deals.summary ELSE excluded.summary END,
 editors_pick = CASE WHEN deals.price = excluded.price AND deals.ean IS excluded.ean
   AND deals.shipping IS excluded.shipping AND deals.comp_price IS excluded.comp_price THEN deals.editors_pick ELSE 0 END,
-checked_at = excluded.checked_at, status = 'active', expires_at = NULL
+checked_at = excluded.checked_at, status = 'active', expires_at = excluded.expires_at
 WHERE deals.origin = 'import' AND deals.ean IS excluded.ean;`,
 );
-// Coupons and shop-wide promotions from the networks (scripts/fetch-coupons.ts), only in the prepared (production) run
-const couponFile = path.join(ROOT, 'data/snapshot/coupons.json');
-const coupons: Coupon[] = PREPARED && fs.existsSync(couponFile) ? JSON.parse(fs.readFileSync(couponFile, 'utf8')).coupons : [];
+// Coupons and shop-wide promotions from the networks (loaded before the evaluation, see step 2)
 const couponKeys = new Set<string>();
-const today = nowIso.slice(0, 10);
 for (const c of coupons) {
   const shop = shopBySlug(c.shop);
   if (!shop || (c.validTill && c.validTill < today) || (c.validFrom && c.validFrom > today)) continue;

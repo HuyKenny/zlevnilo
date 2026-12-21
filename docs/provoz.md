@@ -94,6 +94,15 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - **Hlídání `/hlidani/`**: výběr (vlastní text + tipy, značky a obchody s kódy, počty z dnešních akcí), upřesnění (kategorie, cena, sleva), náhled shod z `/hlidani/data.json` (živé akce, veřejná pole). Bez e-mailů (guest mode) se hlídání ukládá v prohlížeči a ikona Hlídání v liště ukáže počet nových shod. S e-maily: zadá e-mail → odkaz → po kliknutí se uloží do účtu (`?ulozit=1`, nový účet se vrací na `/hlidani/`).
 - **E-maily**: `MAIL_MODE` = `resend` (`RESEND_API_KEY`) nebo `emailit` (`EMAILIT_API_KEY`), odesílatel `MAIL_FROM`. Build pak s repo proměnnou `ZL_MAIL_MODE` (stejná hodnota) → zapne přihlášení, účet, Přidat, komentáře. Upozornění z nočního importu čekají v `outbox` (migrace 0008) a odešle je `POST /api/cron/outbox` (Bearer `CRON_SECRET`, volá `deploy-prod.sh` po importu): jeden souhrnný e-mail na adresu, odhlášení u každého hlídání.
 
+## Produkty s cenou po slevovém kódu (od 21. 12. 2026)
+- `src/import/coupon-rules.ts` převede text kupónu ze sítě na pravidlo: procento nebo částka, minimální nákup, rozsah (celý sortiment / slova produktu / značka), „jen nezlevněné“.
+- Kód se přiřadí jen tam, kde je pravidlo jisté. Přeskakuje se: „vybrané“, „až“, první nákup, €, dárek/vzorek, odstupňované slevy, vylučující výjimky („neplatí pro …“) a texty bez kódu.
+- Na zboží s přeškrtnutou cenou obchodu se kód nepřidá, pokud text výslovně nepovoluje i zlevněné zboží (kombinace v košíku často neprojde).
+- Kód na konkrétní model (velkými písmeny nebo v uvozovkách) platí jen pro produkt, na jehož stránku kupón vede. Výjimka je společná akční stránka víc kódů, tam stačí shoda modelového označení.
+- Kód se počítá do srovnání mezi obchody (`next_offer`). U poklesu od minulé kontroly a u přeškrtnuté ceny musí akce projít i bez kódu, kód jen sníží zobrazenou cenu. Do snímku cen jde cena bez kódu.
+- Akce s kódem mají vlastní kvótu (`--code-lane`, výchozí 12) nad limitem 160, se stejnými prahy a limitem 8 na obchod; končí spolu s kódem (`expires_at`).
+- Karta: štítek „s kódem“ u ceny a cena bez kódu v textu. Log importu vypíše přiřazení (`--show-codes`).
+
 ## Rozhodnutí před nasazením (čeká na Kennyho)
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
    Varianta B: uvolnit jeden nepoužívaný Worker. Kód funguje v obou (Worker je jen `fetch` handler).

@@ -24,6 +24,8 @@ const expiringSoon = live && d.expiresAt && new Date(d.expiresAt).getTime() - BU
 const deadLabel = d.status === 'soldout' ? 'Vyprodáno' : 'Akce skončila';
 const ctaLabel = d.affiliate ? 'Do obchodu*' : 'Do obchodu';
 const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
+// a product priced with a shop's coupon code: the import writes the price without the code into the summary
+const beforeCode = d.kind === 'deal' && d.code ? d.summary.match(/bez kódu ([^)]+)\)/)?.[1] ?? null : null;
 ---
 <article class:list={['card', { 'is-dead': dead }]} data-deal={d.id} data-temp={d.temperature}>
   <a class="card-img" href={href} tabindex="-1" aria-hidden="true">
@@ -58,6 +60,7 @@ const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
           {pv.struck && <span class="ref" title={pv.refTitle}><span class="sr-only">původně </span><s>{pv.struck}</s></span>}
           {pv.refText && <span class="ref" title={pv.refTitle}>{pv.refText}</span>}
           {pv.badge && !dead && <span class="badge">{pv.badge}</span>}
+          {beforeCode && !dead && <span class="code-tag" title={`Cena po zadání kódu ${d.code} v košíku, bez kódu ${beforeCode}`}><Icon name="tag" />s kódem</span>}
         </span>
       )}{pv.shipping && !(pv.delivered && d.comparison?.sameDelivery) && <span class="ship"><Icon name="truck" /><span class="sr-only">Doprava: </span>{pv.shipping}</span>}</span>
       <span class="meta">
