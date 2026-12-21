@@ -43,7 +43,6 @@ jobs:
           path: |
             data/feeds/cj
             data/feeds/ehub
-            data/feeds/coupons.json
             data/snapshot
             public/img/p
           key: zlevnilo-data-${{ github.run_id }}
@@ -61,14 +60,13 @@ jobs:
           path: |
             data/feeds/cj
             data/feeds/ehub
-            data/feeds/coupons.json
             data/snapshot
             public/img/p
           key: zlevnilo-data-${{ github.run_id }}
       - name: summary
         if: always() && env.MODE != 'quick'
         run: |
-          [ -f data/feeds/coupons.json ] && node -e "const r=require('./data/feeds/coupons.json');console.log('coupons',r.coupons.length,JSON.stringify(r.status))" || true
+          [ -f data/snapshot/coupons.json ] && node -e "const r=require('./data/snapshot/coupons.json');console.log('coupons',r.coupons.length,JSON.stringify(r.status))" || true
           [ -f data/feeds/ehub/fetch-report.json ] && node -e "const r=require('./data/feeds/ehub/fetch-report.json');const v=Object.entries(r);console.log('ehub shops',v.length,'offers',v.reduce((a,[,x])=>a+(x.kept??x.offers??0),0),'failing',v.filter(([,x])=>x.lastError).map(([k,x])=>k+': '+x.lastError).join(' | '))" || true
           [ -f data/feeds/cj/fetch-report.json ] && node -e "const r=require('./data/feeds/cj/fetch-report.json');console.log(JSON.stringify(r).slice(0,2000))" || true
           [ -f data/import/last-run.json ] && node -e "const r=require('./data/import/last-run.json');console.log('offers',r.offers,'candidates',r.candidatesBeforeCap,'imported',r.candidates.length)" || true

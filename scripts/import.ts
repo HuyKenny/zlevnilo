@@ -255,7 +255,7 @@ checked_at = excluded.checked_at, status = 'active', expires_at = NULL
 WHERE deals.origin = 'import' AND deals.ean IS excluded.ean;`,
 );
 // Coupons and shop-wide promotions from the networks (scripts/fetch-coupons.ts), only in the prepared (production) run
-const couponFile = path.join(ROOT, 'data/feeds/coupons.json');
+const couponFile = path.join(ROOT, 'data/snapshot/coupons.json');
 const coupons: Coupon[] = PREPARED && fs.existsSync(couponFile) ? JSON.parse(fs.readFileSync(couponFile, 'utf8')).coupons : [];
 const couponKeys = new Set<string>();
 const today = nowIso.slice(0, 10);
@@ -269,7 +269,7 @@ for (const c of coupons) {
   const summary = `${c.text.replace(/[.\s]+$/, '')}.${till}${c.code ? '' : ' Bez slevového kódu, sleva se uplatní přímo v obchodě.'}`;
   const expires = c.validTill ? `${c.validTill}T22:59:59.000Z` : null;
   sql.push(`INSERT INTO deals (slug, kind, origin, moderation, title, price, shop, category, url, url_norm, go_url, affiliate, code, summary, expires_at, created_at, checked_at, source_key)
-SELECT ${[slugify(title), 'coupon', 'import', 'approved', title, null, shop.slug, shop.defaultCategory, c.url, normalizeUrl(c.url) ?? c.url, c.go, 1, c.code, summary, expires, nowIso, nowIso, c.key].map(q).join(', ')}
+SELECT ${[slugify(title), 'coupon', 'import', 'approved', title, null, shop.slug, shop.defaultCategory ?? 'dum-zahrada', c.url, normalizeUrl(c.url) ?? c.url, c.go, 1, c.code, summary, expires, nowIso, nowIso, c.key].map(q).join(', ')}
 ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET title = excluded.title, code = excluded.code, go_url = excluded.go_url, url = excluded.url,
 summary = excluded.summary, expires_at = excluded.expires_at, checked_at = excluded.checked_at, status = 'active'
 WHERE deals.origin = 'import' AND deals.kind = 'coupon';`);

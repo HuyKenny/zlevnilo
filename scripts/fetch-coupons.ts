@@ -1,5 +1,5 @@
 // Coupons and shop-wide promotions from the affiliate networks, only for shops in our catalog.
-//   node scripts/fetch-coupons.ts   → data/feeds/coupons.json (read by scripts/import.ts)
+//   node scripts/fetch-coupons.ts   → data/snapshot/coupons.json (read by scripts/import.ts)
 // eHub: GET /v3/publishers/{id}/vouchers (EHUB_API_KEY, EHUB_PUBLISHER_ID); CJ: link-search promotion-type=coupon
 // for our website id (CJ_API_KEY). Campaigns that forbid coupon sites are not in our catalog at all.
 // Keys come from the environment only and are never printed; a network that fails keeps its previous entries.
@@ -23,7 +23,7 @@ export interface Coupon {
 }
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const OUT = path.join(ROOT, 'data/feeds/coupons.json');
+const OUT = path.join(ROOT, 'data/snapshot/coupons.json');
 const UA = 'ZlevniloBot/1.0 (+https://zlevnilo.cz)';
 const today = new Date().toISOString().slice(0, 10);
 
