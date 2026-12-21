@@ -81,6 +81,14 @@ spojení) si nechá kompletní položky do místa přerušení. Importér nejdř
 nabídky drží jen tam, kde může pravidlo vyjít (~190 tis.; ostatní jen cenou ve snímku) → ~3 GB RAM, ~3 min. Vyřazené jsou i položky
 po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh nejvýš 8 akcí na obchod a 160 celkem.
 
+## Kupóny, hlasování hostů, fotky a popisy (od 21. 12. 2026)
+- **Kupóny a akce obchodů**: `scripts/fetch-coupons.ts` při každém běhu kromě `quick` (eHub `/vouchers` přes secrety `EHUB_API_KEY` + `EHUB_PUBLISHER_ID`, CJ link-search `promotion-type=coupon` s `CJ_API_KEY`), jen pro obchody z katalogu. Import je založí jako `kind='coupon'` (`source_key` `ehub-v:<id>` / `cj-l:<link>`) a ukončí, když ze sítě zmizí nebo vyprší. CJ kupóny mají holý odkaz bez cíle; `/go/` ho pustí jen pro CJ obchod a naše website id.
+- **Hlasování hostů**: bez účtu jeden hlas na akci a prohlížeč (náhodné id v HttpOnly cookie `zl_gv`, tabulka `guest_votes`), limity 40/h na IP a 60/10 min na prohlížeč. Po přihlášení se hlasy převedou na účet. Teplota = základ + hlasy účtů + hlasy hostů.
+- **Varianty**: z velikostí/barev jednoho modelu (`variantKey`) zůstane aktivní jen jedna akce; přednost má ta, která už je na webu (stabilní URL), ostatní import ukončí.
+- **Fotky**: vlastní fotka obchodu, jinak fotky partnerů se stejným EAN (`image_more`); `images.mjs` zkouší jednu po druhé.
+- **Popisy**: feedy (Google `g:description`, Heureka `DESCRIPTION`, CJ `description`) → čistý text ≤ 1 200 znaků; u akce nejinformativnější text ze všech partnerů se stejným EAN bez vět o dopravě/e-shopu, s poznámkou „Popis produktu podle obchodu X“. Upravený popis (`body`) import nepřepisuje.
+- **Snímek cen** `data/snapshot/prepared.json.gz`: řádky `klíč⇥cena⇥doprava⇥čas`, zapisuje se proudově (starý JSON se ještě načte); import ~2 GB RAM, `--max-old-space-size=4096`.
+
 ## Rozhodnutí před nasazením (čeká na Kennyho)
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
    Varianta B: uvolnit jeden nepoužívaný Worker. Kód funguje v obou (Worker je jen `fetch` handler).

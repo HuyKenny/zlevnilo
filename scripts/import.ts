@@ -230,7 +230,7 @@ const rows = cands.map((c) => {
     affiliate: f?.affiliate ? 1 : 0,
     code: o.coupon?.code ?? null,
     summary: summary(c),
-    body: bodyFor(o),
+    body: bodyFor(o) ?? '', // deals.body is NOT NULL DEFAULT ''
     image: photosFor(o)[0] ?? null,
     image_more: photosFor(o).length > 1 ? JSON.stringify(photosFor(o).slice(1)) : null,
     go_url: o.go ?? null,
