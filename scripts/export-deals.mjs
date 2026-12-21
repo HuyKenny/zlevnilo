@@ -13,7 +13,7 @@ const run = (sql) =>
 const deals = run(`SELECT d.*, u.name AS author FROM deals d LEFT JOIN users u ON u.id = d.author_id WHERE d.moderation = 'approved' ORDER BY d.id`);
 const comments = run(`SELECT c.id, c.deal_id, c.parent_id, c.body, c.created_at, u.name AS author FROM comments c JOIN users u ON u.id = c.user_id WHERE c.status = 'visible' ORDER BY c.id`);
 const day = Date.now() - 86_400_000;
-const votes24 = Object.fromEntries(run(`SELECT deal_id, SUM(dir) AS n FROM votes WHERE created_at >= '${new Date(day).toISOString()}' GROUP BY deal_id`).map((r) => [r.deal_id, r.n]));
+const votes24 = Object.fromEntries(run(`SELECT deal_id, SUM(dir) AS n FROM (SELECT deal_id, dir, created_at FROM votes UNION ALL SELECT deal_id, dir, created_at FROM guest_votes) WHERE created_at >= '${new Date(day).toISOString()}' GROUP BY deal_id`).map((r) => [r.deal_id, r.n]));
 
 const out = {
   _local: where === '--local',
@@ -38,6 +38,7 @@ const out = {
     expiresAt: d.expires_at,
     checkedAt: d.checked_at,
     image: d.image,
+    imageMore: d.image_more ? JSON.parse(d.image_more) : [], // fallbacks for scripts/images.mjs, removed there
     imageAlt: d.title,
     summary: d.summary,
     body: d.body ? d.body.split(/\n{2,}/) : [],

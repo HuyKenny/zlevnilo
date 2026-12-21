@@ -34,7 +34,6 @@ console.log(`API smoke against ${B}`);
 const email = `t${Date.now()}@zlevnilo.invalid`;
 let user;
 
-await t('anonymous vote → 401', async () => assert.equal((await call('/api/vote', { body: { dealId: 1001, dir: 1 } })).status, 401));
 await t('cross-site POST is refused (Origin check)', async () => assert.equal((await call('/api/auth/login', { body: { email }, origin: 'https://evil.example' })).status, 403));
 await t('form-encoded POST is refused (JSON only)', async () => {
   const r = await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `email=${email}` });
@@ -60,6 +59,23 @@ await t('parallel votes from one account do not double count', async () => {
   const row = d1(`SELECT base_up + (SELECT COUNT(*) FROM votes WHERE deal_id = 1002 AND dir = 1) AS want_up, votes_up, base_down + (SELECT COUNT(*) FROM votes WHERE deal_id = 1002 AND dir = -1) AS want_down, votes_down FROM deals WHERE id = 1002`)[0];
   assert.equal(row.votes_up, row.want_up, 'counter equals rows after a burst of mixed votes');
   assert.equal(row.votes_down, row.want_down);
+});
+await t('guest vote: one per browser, remembered, moved to the account at login', async () => {
+  const t0 = (await call('/api/state?ids=1003')).json.temps['1003'];
+  const first = await call('/api/vote', { body: { dealId: 1003, dir: 1 } });
+  assert.equal(first.status, 200);
+  assert.match(first.setCookie, /zl_gv=.*HttpOnly/);
+  const g = first.setCookie.split(';')[0];
+  assert.equal(first.json.temperature, t0 + 4);
+  assert.equal((await call('/api/vote', { body: { dealId: 1003, dir: 1 }, cookie: g })).json.temperature, t0 + 4, 'same browser counts once');
+  assert.equal((await call('/api/state?ids=1003', { cookie: g })).json.votes['1003'], 1);
+  const em = `g${Date.now()}@zlevnilo.invalid`;
+  await call('/api/auth/login', { body: { email: em, next: '/' } });
+  const link = new URL(d1(`SELECT body FROM outbox WHERE to_email = '${em}' ORDER BY id DESC LIMIT 1`)[0].body.match(/https?:\/\/\S+/)[0]);
+  const uc = (await call(link.pathname + link.search, { cookie: g })).setCookie.split(';')[0];
+  const st = (await call('/api/state?ids=1003', { cookie: uc })).json;
+  assert.equal(st.votes['1003'], 1, 'guest vote now belongs to the account');
+  assert.equal(st.temps['1003'], t0 + 4, 'and is still counted once');
 });
 await t('invalid input is rejected with a Czech message', async () => {
   const r = await call('/api/vote', { body: { dealId: 1001, dir: 5 }, cookie: user.cookie });

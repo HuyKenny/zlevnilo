@@ -48,9 +48,16 @@ async function fetchPhoto(url, hops = 0) {
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 fs.mkdirSync(OUT, { recursive: true });
 let made = 0, reused = 0, failed = 0;
+const keyOf = (u) => crypto.createHash('sha1').update(u).digest('hex').slice(0, 16);
+const ready = (u) => [200, 400].every((n) => fs.existsSync(path.join(OUT, `${keyOf(u)}-${n}.webp`)) && fs.statSync(path.join(OUT, `${keyOf(u)}-${n}.webp`)).size > 0);
 for (const d of data.deals) {
-  if (typeof d.image !== 'string' || !d.image.startsWith('https://')) continue;
-  const key = crypto.createHash('sha1').update(d.image).digest('hex').slice(0, 16);
+  // the shop's photo first, then the same product's photos from other partners (filled in by the importer)
+  const tries = [d.image, ...(Array.isArray(d.imageMore) ? d.imageMore : [])].filter((u) => typeof u === 'string' && u.startsWith('https://'));
+  delete d.imageMore;
+  if (!tries.length) continue;
+  if (!ready(tries[0])) d.image = tries.find(ready) ?? tries[0]; // a fallback that already worked earlier
+  const rest = tries.filter((u) => u !== d.image);
+  const key = keyOf(d.image);
   const base = path.join(OUT, key);
   if ([200,400].every(n => fs.existsSync(`${base}-${n}.webp`) && fs.statSync(`${base}-${n}.webp`).size > 0)) {
     d.image = `/img/p/${key}`;
@@ -62,22 +69,34 @@ for (const d of data.deals) {
     d.image = null;
     continue;
   }
-  try {
-    const src = await download(d.image);
-    for (const size of [200, 400]) {
-      await sharp(src, { limitInputPixels: 40_000_000 })
-        .rotate()
-        .resize(size, size, { fit: 'contain', background: '#ffffff' })
-        .flatten({ background: '#ffffff' })
-        .webp({ quality: 78 })
-        .toFile(`${base}-${size}.webp`);
+  // first photo that downloads and decodes wins; a broken or unsafe one falls through to the next partner's photo
+  let made1 = null, lastError = null;
+  for (const u of [d.image, ...rest]) {
+    try {
+      const buf = await download(u);
+      const b = path.join(OUT, keyOf(u));
+      for (const size of [200, 400]) {
+        await sharp(buf, { limitInputPixels: 40_000_000 })
+          .rotate()
+          .resize(size, size, { fit: 'contain', background: '#ffffff' })
+          .flatten({ background: '#ffffff' })
+          .webp({ quality: 78 })
+          .toFile(`${b}-${size}.webp`);
+      }
+      made1 = keyOf(u);
+      break;
+    } catch (e) {
+      lastError = e;
     }
-    d.image = `/img/p/${key}`;
+  }
+  if (made1) {
+    d.image = `/img/p/${made1}`;
     made++;
-  } catch (e) {
+  } else {
+    const e = lastError ?? new Error('unavailable');
     const code = /^[A-Z0-9_]+$/.test(e.cause?.code ?? '') ? e.cause.code : 'unavailable';
     console.warn(`image skipped for deal ${d.id}: ${/^HTTP [0-9]{3}$/.test(e.message) ? e.message : code}`);
-    d.image = null; // a broken or unsafe photo becomes the neutral placeholder, never a hotlink
+    d.image = null; // the neutral placeholder, never a hotlink
     failed++;
   }
 }

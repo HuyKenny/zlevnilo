@@ -140,7 +140,11 @@ async function loadState() {
   }
   document.dispatchEvent(new CustomEvent('zl:state', { detail: state }));
 }
-if (!guest) loadState();
+// Without accounts only browsers that have voted need the live state (their arrows); everyone else keeps the
+// build-time temperatures and costs no API call.
+const VOTED = 'zl-voted';
+const voted = () => { try { return !!localStorage.getItem(VOTED); } catch { return false; } };
+if (!guest || voted()) loadState();
 if (guest || document.querySelector('[data-bookmarks]')) localBookmarks(toast, guest);
 
 document.addEventListener('click', async (e) => {
@@ -158,6 +162,7 @@ document.addEventListener('click', async (e) => {
     box.querySelectorAll('button').forEach((b) => (b.disabled = true));
     try {
       const r = await api<{ temperature: number; vote: 0 | 1 | -1 }>('/api/vote', { dealId: Number(id), dir: next });
+      try { if (guest) localStorage.setItem(VOTED, '1'); } catch { /* private mode: arrows just won't persist */ }
       state ??= { user: null, temps: {}, votes: {}, saved: [] };
       state.temps[id] = r.temperature;
       if (r.vote) state.votes[id] = r.vote;

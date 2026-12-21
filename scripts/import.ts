@@ -9,11 +9,12 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import path from 'node:path';
-import { BRANDS, SHOPS } from '../src/data/catalog.ts';
+import { BRANDS, SHOPS, shopBySlug } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
 import { capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { bestDescription } from '../src/import/describe.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
@@ -55,11 +56,12 @@ const prev: Snapshot = SAMPLE ? JSON.parse(fs.readFileSync(path.join(ROOT, 'samp
 
 /** Calls fn for every usable line (in stock, new, from the minimum price) of a prepared .jsonl.gz file. */
 function eachPrepared(file: string, fn: (o: Offer) => void) {
-  const text = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8');
-  for (let a = 0, b = text.indexOf('\n'); a < text.length; a = b + 1, b = text.indexOf('\n', a)) {
-    if (b < 0) b = text.length;
+  // lines are decoded one by one from the buffer: a 400 k-line file with descriptions would exceed V8's string limit
+  const buf = zlib.gunzipSync(fs.readFileSync(file));
+  for (let a = 0, b = buf.indexOf(10); a < buf.length; a = b + 1, b = buf.indexOf(10, a)) {
+    if (b < 0) b = buf.length;
     if (b === a) continue;
-    const o = JSON.parse(text.slice(a, b)) as Offer;
+    const o = JSON.parse(buf.toString('utf8', a, b)) as Offer;
     if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice) fn(o);
   }
 }
@@ -134,12 +136,34 @@ const d1Target = flag('--apply-remote') ? ['--remote', '--env', 'production'] : 
 const d1Name = d1Target[0] === '--remote' ? 'zlevnilo-prod' : 'zlevnilo';
 const d1json = (cmd: string) =>
   JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', d1Name, ...d1Target, '--json', '--command', cmd], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString())[0].results;
-const live = APPLY
-  ? new Set((d1json(`SELECT source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { source_key: string }[]).map((d) => d.source_key))
-  : new Set<string>();
+const liveRows = APPLY
+  ? (d1json(`SELECT source_key, image, image_more, (body IS NOT NULL AND body <> '') AS has_body FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { source_key: string; image: string | null; image_more: string | null; has_body: number }[])
+  : [];
+const live = new Set(liveRows.map((d) => d.source_key));
 const goodCands = representatives(allCands, live);
 const cands = capCandidates(goodCands, PER_SHOP, MAX, live);
 const okShops = new Set(report.filter((r) => !r.error).map((r) => r.shop));
+
+// Photos: the shop's own first, then those of other partners selling the same EAN (a deal from ≥ 3 shops always has some).
+const httpsImg = (u: string | null | undefined): u is string => typeof u === 'string' && /^https:\/\/[^\s"'<>]{8,600}$/.test(u);
+const wantEans = new Set(goodCands.map((c) => c.offer.ean).filter((e): e is string => !!e));
+const eanImages = new Map<string, string[]>();
+for (const o of offers) {
+  if (!o.ean || !wantEans.has(o.ean) || !httpsImg(o.image)) continue;
+  const l = eanImages.get(o.ean) ?? [];
+  if (l.length < 6 && !l.includes(o.image)) l.push(o.image);
+  eanImages.set(o.ean, l);
+}
+// Description: the most informative text among the partners selling the same EAN (shop advertising stripped)
+const eanDescs = new Map<string, { shop: string; text: string | null | undefined }[]>();
+for (const o of offers) if (o.ean && wantEans.has(o.ean) && o.description) eanDescs.set(o.ean, [...(eanDescs.get(o.ean) ?? []), { shop: o.shop, text: o.description }]);
+const bodyFor = (o: Offer) => {
+  const best = bestDescription([{ shop: o.shop, text: o.description }, ...(o.ean ? eanDescs.get(o.ean) ?? [] : [])]);
+  if (!best) return null;
+  const from = shopBySlug(best.shop)?.name ?? best.shop;
+  return `${best.text}\n\nPopis produktu podle obchodu ${from}.`;
+};
+const photosFor = (o: Offer) => [...new Set([...(httpsImg(o.image) ? [o.image] : []), ...(o.ean ? eanImages.get(o.ean) ?? [] : [])])].slice(0, 4);
 
 // 3) map to deal rows
 // Specific rules first; otherwise the shop's default category. (?<!\p{L}) = word start that also works with Czech letters.
@@ -205,7 +229,9 @@ const rows = cands.map((c) => {
     affiliate: f?.affiliate ? 1 : 0,
     code: o.coupon?.code ?? null,
     summary: summary(c),
-    image: o.image,
+    body: bodyFor(o),
+    image: photosFor(o)[0] ?? null,
+    image_more: photosFor(o).length > 1 ? JSON.stringify(photosFor(o).slice(1)) : null,
     go_url: o.go ?? null,
     pct: c.pct,
   };
@@ -214,10 +240,10 @@ const rows = cands.map((c) => {
 // 4) SQL: idempotent upsert by source_key; a community deal with the same URL is left alone
 // created_at steps back one minute per rank, so the most trustworthy/biggest deal of a run is the newest at the top
 const sql = rows.map(
-  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, image, created_at, checked_at, source_key)
-SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.image, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key].map(q).join(', ')}
+  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, created_at, checked_at, source_key)
+SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key].map(q).join(', ')}
 WHERE NOT EXISTS (SELECT 1 FROM deals WHERE url_norm = ${q(r.url_norm)} AND origin = 'community' AND status = 'active')
-ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, image = COALESCE(excluded.image, deals.image), code = excluded.code,
+ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code,
 summary = CASE WHEN deals.ean IS excluded.ean AND deals.summary <> ''
   AND deals.summary NOT LIKE 'Nové zboží%' AND deals.summary NOT LIKE 'Obchod při kontrole%'
   AND deals.summary NOT LIKE 'Dostupnost ověřte%' AND deals.code IS NULL AND excluded.code IS NULL
@@ -227,6 +253,19 @@ editors_pick = CASE WHEN deals.price = excluded.price AND deals.ean IS excluded.
 checked_at = excluded.checked_at, status = 'active', expires_at = NULL
 WHERE deals.origin = 'import' AND deals.ean IS excluded.ean;`,
 );
+// live deals outside today's top list that still lack photos: fill them from the same-EAN offers
+const inRows = new Set(rows.map((r) => r.source_key));
+const liveBySource = new Map(liveRows.map((d) => [d.source_key, d]));
+for (const c of goodCands) {
+  const key = snapKey(c.offer);
+  const d = liveBySource.get(key);
+  if (!d || inRows.has(key)) continue;
+  const ph = photosFor(c.offer);
+  if (ph.length && !(d.image && d.image_more) && !(d.image && ph.length < 2))
+    sql.push(`UPDATE deals SET image = COALESCE(image, ${q(ph[0])}), image_more = ${q(ph.length > 1 ? JSON.stringify(ph.slice(1)) : null)} WHERE source_key = ${q(key)} AND origin = 'import';`);
+  const body = d.has_body ? null : bodyFor(c.offer);
+  if (body) sql.push(`UPDATE deals SET body = ${q(body)} WHERE source_key = ${q(key)} AND origin = 'import' AND (body IS NULL OR body = '');`);
+}
 const outDir = path.join(ROOT, 'data/import');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, 'last-run.sql'), sql.join('\n') + '\n');

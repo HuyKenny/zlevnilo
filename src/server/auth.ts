@@ -47,7 +47,7 @@ export async function createLoginToken(env: Env, email: string, next: string): P
 }
 
 /** Consumes the token atomically (UPDATE … WHERE used_at IS NULL) and opens a session. */
-export async function consumeLoginToken(env: Env, token: string, secure: boolean): Promise<{ cookie: string; next: string; isNew: boolean }> {
+export async function consumeLoginToken(env: Env, token: string, secure: boolean): Promise<{ cookie: string; next: string; isNew: boolean; userId: number }> {
   const hash = await sha256(token);
   const row = await env.DB.prepare(
     `UPDATE login_tokens SET used_at = ?2 WHERE token_hash = ?1 AND used_at IS NULL AND expires_at > ?2 RETURNING email, next`,
@@ -77,7 +77,7 @@ export async function consumeLoginToken(env: Env, token: string, secure: boolean
   await env.DB.prepare('INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)')
     .bind(await sha256(sess), user.id, now(), exp)
     .run();
-  return { cookie: setCookie(COOKIE, sess, SESSION_DAYS * 86_400, secure), next: row.next, isNew };
+  return { cookie: setCookie(COOKIE, sess, SESSION_DAYS * 86_400, secure), next: row.next, isNew, userId: user.id };
 }
 
 export async function logout(req: Request, env: Env, secure: boolean): Promise<string> {

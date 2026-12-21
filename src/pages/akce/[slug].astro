@@ -73,7 +73,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
           </div>
           <div class="info">
             <div class="info-top">
-              {!guestMode && <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={!live} />}
+              <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={!live} />
               <div class="acts">
                 <a class="act" href="#komentare"><Icon name="message-square" />{d.comments}</a>
                 <button type="button" class="act" data-share={dealPath(d)}><Icon name="share-2" />Sdílet</button>

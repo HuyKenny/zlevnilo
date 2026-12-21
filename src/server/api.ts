@@ -6,7 +6,7 @@ import { slugify } from '../lib/format';
 import { normalizeUrl, safeNext, shopForUrl, trackedLink } from '../lib/url';
 import { consumeLoginToken, createLoginToken, currentUser, logout, requireRole, requireUser } from './auth';
 import { notifyAlerts, unsubscribeToken, type DealForAlert } from './alerts';
-import { HttpError, assertSameOrigin, body, ipKey, json, now, redirect, type Env } from './http';
+import { HttpError, assertSameOrigin, body, cookies, ipKey, json, now, randomToken, redirect, setCookie, type Env } from './http';
 import { limit, sendMail, spamScore, temperatureOf } from './support';
 
 type Handler = (req: Request, env: Env, url: URL) => Promise<Response>;
@@ -31,6 +31,8 @@ const getState: Handler = async (req, env, url) => {
     if (user) {
       stmts.push(env.DB.prepare(`SELECT deal_id, dir FROM votes WHERE user_id = ?${ids.length + 1} AND deal_id IN (${ph})`).bind(...ids, user.id));
       stmts.push(env.DB.prepare(`SELECT deal_id FROM saves WHERE user_id = ?${ids.length + 1} AND deal_id IN (${ph})`).bind(...ids, user.id));
+    } else if (guestId(req)) {
+      stmts.push(env.DB.prepare(`SELECT deal_id, dir FROM guest_votes WHERE guest = ?${ids.length + 1} AND deal_id IN (${ph})`).bind(...ids, guestId(req)));
     }
     const [d, v, s] = await env.DB.batch<Record<string, number>>(stmts);
     for (const r of d!.results) temps[r.id!] = temperatureOf(r.votes_up!, r.votes_down!);
@@ -40,31 +42,67 @@ const getState: Handler = async (req, env, url) => {
   return json({ user: user ? { name: user.name, role: user.role } : null, temps, votes, saved });
 };
 
-/* ------------------------------------------------------------------ votes: one per account, change/remove allowed */
+/* ------------------------------------------------------------------ votes: one per account or browser, change/remove allowed */
+const GUEST_COOKIE = 'zl_gv';
+/** Counters = votes without rows (imports, seeds) + account votes + guest votes, recounted in the same batch. */
+export const recount = (env: Env, dealId: number) =>
+  env.DB.prepare(
+    `UPDATE deals SET
+       votes_up = base_up + (SELECT COUNT(*) FROM votes WHERE deal_id = ?1 AND dir = 1) + (SELECT COUNT(*) FROM guest_votes WHERE deal_id = ?1 AND dir = 1),
+       votes_down = base_down + (SELECT COUNT(*) FROM votes WHERE deal_id = ?1 AND dir = -1) + (SELECT COUNT(*) FROM guest_votes WHERE deal_id = ?1 AND dir = -1)
+     WHERE id = ?1`,
+  ).bind(dealId);
+const guestId = (req: Request) => {
+  const g = cookies(req)[GUEST_COOKIE] ?? '';
+  return /^[A-Za-z0-9_-]{32,64}$/.test(g) ? g : null;
+};
+
 const postVote: Handler = async (req, env) => {
   assertSameOrigin(req, env);
-  const u = await requireUser(req, env);
+  const u = await currentUser(req, env);
   const { dealId, dir } = z.object({ dealId: id, dir: z.union([z.literal(1), z.literal(-1), z.literal(0)]) }).parse(await body(req));
-  await limit(env, `vote:${u.id}`, 60, 600);
+  const secure = new URL(req.url).protocol === 'https:';
+  let guest: string | null = null;
+  const extra: Record<string, string> = {};
+  if (u) await limit(env, `vote:${u.id}`, 60, 600);
+  else {
+    // no account (yet): a random browser id; per-IP and per-browser limits keep cookie clearing from stuffing votes
+    guest = guestId(req) ?? randomToken(24);
+    await limit(env, `gvote-ip:${await ipKey(req)}`, 40, 3600);
+    await limit(env, `gvote:${guest}`, 60, 600);
+    extra['set-cookie'] = setCookie(GUEST_COOKIE, guest, 365 * 86_400, secure);
+  }
   const deal = await env.DB.prepare(`SELECT id FROM deals WHERE id = ?1 AND moderation = 'approved'`).bind(dealId).first();
   if (!deal) throw new HttpError(404, 'Akce neexistuje.');
-  const write =
-    dir === 0
+  const write = u
+    ? dir === 0
       ? env.DB.prepare('DELETE FROM votes WHERE user_id = ?1 AND deal_id = ?2').bind(u.id, dealId)
       : env.DB.prepare(
           'INSERT INTO votes (user_id, deal_id, dir, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(user_id, deal_id) DO UPDATE SET dir = excluded.dir, created_at = excluded.created_at',
-        ).bind(u.id, dealId, dir, now());
+        ).bind(u.id, dealId, dir, now())
+    : dir === 0
+      ? env.DB.prepare('DELETE FROM guest_votes WHERE guest = ?1 AND deal_id = ?2').bind(guest, dealId)
+      : env.DB.prepare(
+          'INSERT INTO guest_votes (guest, deal_id, dir, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(guest, deal_id) DO UPDATE SET dir = excluded.dir, created_at = excluded.created_at',
+        ).bind(guest, dealId, dir, now());
   // One transaction (D1 batch): change the vote row, then recount from rows. Concurrent requests cannot drift the counters.
-  await env.DB.batch([
-    write,
-    env.DB.prepare(
-      `UPDATE deals SET votes_up = base_up + (SELECT COUNT(*) FROM votes WHERE deal_id = ?1 AND dir = 1),
-                        votes_down = base_down + (SELECT COUNT(*) FROM votes WHERE deal_id = ?1 AND dir = -1) WHERE id = ?1`,
-    ).bind(dealId),
-  ]);
+  await env.DB.batch([write, recount(env, dealId)]);
   const t = await env.DB.prepare('SELECT votes_up, votes_down FROM deals WHERE id = ?1').bind(dealId).first<{ votes_up: number; votes_down: number }>();
-  return json({ vote: dir, temperature: temperatureOf(t!.votes_up, t!.votes_down) });
+  return json({ vote: dir, temperature: temperatureOf(t!.votes_up, t!.votes_down) }, 200, extra);
 };
+
+/** After login: the browser's guest votes become account votes (an existing account vote on the same deal wins). */
+async function adoptGuestVotes(req: Request, env: Env, userId: number) {
+  const g = guestId(req);
+  if (!g) return;
+  const rows = (await env.DB.prepare('SELECT deal_id FROM guest_votes WHERE guest = ?1').bind(g).all<{ deal_id: number }>()).results;
+  if (!rows.length) return;
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO votes (user_id, deal_id, dir, created_at) SELECT ?1, deal_id, dir, created_at FROM guest_votes WHERE guest = ?2').bind(userId, g),
+    env.DB.prepare('DELETE FROM guest_votes WHERE guest = ?1').bind(g),
+    ...rows.map((r) => recount(env, r.deal_id)),
+  ]);
+}
 
 const postSave: Handler = async (req, env) => {
   assertSameOrigin(req, env);
@@ -149,6 +187,7 @@ const getVerify: Handler = async (req, env, url) => {
   const secure = new URL(req.url).protocol === 'https:';
   try {
     const r = await consumeLoginToken(env, t, secure);
+    await adoptGuestVotes(req, env, r.userId).catch(() => {}); // never block a login over vote bookkeeping
     return redirect(r.isNew ? `/ucet/?vitejte=1` : r.next, 302, { 'set-cookie': r.cookie });
   } catch {
     return redirect('/prihlaseni/?chyba=odkaz');

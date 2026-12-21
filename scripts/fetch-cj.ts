@@ -10,7 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { CJ_CLICK_HOSTS, CJ_PID, SHOPS } from '../src/data/catalog.ts';
 import { normalizeGtin, parseMoney } from '../src/import/money.ts';
-import type { Offer } from '../src/import/parse.ts';
+import { cleanDescription, type Offer } from '../src/import/parse.ts';
 import type { Shop } from '../src/lib/types.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -25,6 +25,7 @@ const log = (m: string) => process.stderr.write(m + '\n');
 interface CjProduct {
   id: string;
   title: string | null;
+  description?: string | null;
   brand: string | null;
   gtin: string | null;
   link: string | null;
@@ -40,7 +41,7 @@ interface CjProduct {
   linkCode: { clickUrl: string } | null;
 }
 
-const FIELDS = `id title brand gtin link imageLink productType availability condition price{ amount currency } salePrice{ amount }
+const FIELDS = `id title description brand gtin link imageLink productType availability condition price{ amount currency } salePrice{ amount }
   salePriceEffectiveDateStart salePriceEffectiveDateEnd shipping{ price{ amount currency } service } linkCode(pid:"${CJ_PID}"){ clickUrl }`;
 
 async function request<T>(query: string): Promise<T> {
@@ -121,6 +122,7 @@ export function toOffer(shop: Shop, p: CjProduct, now = new Date()): (Offer & { 
     isNew: !p.condition || p.condition.toLowerCase() === 'new',
     brand: p.brand?.trim() || null,
     image: p.imageLink?.startsWith('https://') ? p.imageLink : null,
+    description: cleanDescription(p.description),
     category: (p.productType ?? []).join(' | ') || null,
     coupon: null,
     go,

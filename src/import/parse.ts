@@ -22,6 +22,8 @@ export interface Offer {
   coupon: { code: string; amount: number | null; percent: number | null; included: boolean } | null;
   /** Tracked affiliate link from the network (CJ clickUrl), when the source provides one. */
   go?: string | null;
+  /** Plain-text product description from the feed (no HTML, ≤ 1 200 characters, paragraphs separated by a blank line). */
+  description?: string | null;
 }
 
 /** XXE / entity-expansion guard: feeds never need a DOCTYPE, so any document with one is rejected outright. */
@@ -59,6 +61,42 @@ const str = (v: unknown) => unescape(v).trim();
 const name = (v: unknown) => { const s = str(v); return /&(amp|quot|apos|lt|gt|#\d+|#x[0-9a-f]+);/i.test(s) ? decodeRefs(s) : s; };
 const https = (u: string) => (/^https:\/\//i.test(u) ? u : null);
 
+const NAMED: Record<string, string> = { nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', bdquo: '„', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', laquo: '«', raquo: '»', deg: '°', times: '×', bull: '•', middot: '·', reg: '®', trade: '™', copy: '©', euro: '€' };
+/**
+ * Feed description → plain text that is safe to show: tags dropped (block tags become paragraph breaks), entities
+ * decoded once more (many feeds escape HTML inside the XML), links/e-mails/phone numbers removed, cut at a sentence
+ * end before `max` characters. Returns null when too little text is left to be useful.
+ */
+export function cleanDescription(raw: unknown, max = 1200): string | null {
+  let t = typeof raw === 'string' ? raw : unescape(raw);
+  if (!t) return null;
+  if (/&lt;|&amp;|&#\d/.test(t)) t = decodeRefs(t);
+  t = t
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6]|\/tr|li)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]{0,500}>/g, ' ')
+    .replace(/&([a-z]{2,8});/gi, (m, n: string) => NAMED[n.toLowerCase()] ?? ' ')
+    .replace(/https?:\/\/\S+|www\.\S+/gi, ' ')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, ' ')
+    .replace(/(\+?420)?\s?\d{3}\s?\d{3}\s?\d{3}\b/g, ' ')
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ');
+  const paras = t
+    .split(/\n+/)
+    .map((p) => p.replace(/\s+/g, ' ').trim())
+    .filter((p) => p.length > 1);
+  let out = '';
+  for (const p of paras) {
+    const next = out ? `${out}\n\n${p}` : p;
+    if (next.length <= max) { out = next; continue; }
+    const room = max - (out ? out.length + 2 : 0);
+    const cut = p.slice(0, room);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    if (end > 80) out = out ? `${out}\n\n${cut.slice(0, end + 1)}` : cut.slice(0, end + 1);
+    break;
+  }
+  return out.length >= 80 ? out : null;
+}
+
 export type Item = Record<string, unknown>;
 /** Value of a Google field with or without the g: prefix (stream parsing strips prefixes). */
 const gv = (it: Item, k: string) => str(it[`g:${k}`] ?? it[k]);
@@ -93,6 +131,7 @@ export function googleItem(it: Item, shop: string, now = new Date()): Offer | nu
     isNew: !gv(it, 'condition') || gv(it, 'condition') === 'new',
     brand: gv(it, 'brand') || null,
     image: https(gv(it, 'image_link')),
+    description: cleanDescription(it['g:description'] ?? it.description),
     category: gv(it, 'product_type') || gv(it, 'google_product_category') || null,
     coupon: null,
   };
@@ -122,6 +161,7 @@ export function heurekaItem(it: Item, shop: string): Offer | null {
     isNew: !/bazar|rozbalen|použit|repas/i.test(str(it.PRODUCTNAME) + ' ' + str(it.ITEM_TYPE)),
     brand: str(it.MANUFACTURER) || null,
     image: https(str(it.IMGURL)),
+    description: cleanDescription(it.DESCRIPTION),
     category: str(it.CATEGORYTEXT) || null,
     coupon: vCode ? { code: vCode, amount: parseMoney(str(it.VOUCHER_AMOUNT)), percent: null, included: str(it.VOUCHER_INCLUDED) !== '0' } : null,
   };

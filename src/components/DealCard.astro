@@ -1,5 +1,4 @@
 ---
-import { guestMode } from '@/lib/features';
 import type { Deal } from '@/lib/types';
 import Icon from './Icon.astro';
 import VoteBox from './VoteBox.astro';
@@ -38,7 +37,7 @@ const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
     </span>
   </a>
   <div class="card-head">
-    {guestMode ? <span class="basis">{d.comparison?.kind === 'next_offer' ? 'Porovnání cen' : d.comparison?.kind === 'last_check' ? 'Pokles ceny' : d.comparison?.kind === 'shop_list' ? 'Sleva obchodu' : 'Nabídka'}</span> : <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={dead} />}
+    <VoteBox id={d.id} temperature={d.temperature} title={d.title} disabled={dead} />
     <div class="head-chips">
       {d.editorsPick && (d.votesUp + d.votesDown) < 10 && <span class="chip is-pick" title="Vybrala redakce; komunitních hlasů je zatím málo">Tip redakce</span>}
       {dead ? (
