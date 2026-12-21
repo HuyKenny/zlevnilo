@@ -64,6 +64,7 @@ const jsonLd = p.crumbs ? {
       </div>
       <div class="layout">
         <div>
+          <slot name="top" />
           {p.deals.length ? (
             <ol class="cards">
               {p.deals.map((d, i) => <li><DealCard deal={d} eager={i < 2 && p.page === 1} /></li>)}

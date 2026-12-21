@@ -1,0 +1,125 @@
+---
+import Base from '@/layouts/Base.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import Icon from '@/components/Icon.astro';
+import CouponCard from '@/components/CouponCard.astro';
+import CouponDialog from '@/components/CouponDialog.astro';
+import DealCard from '@/components/DealCard.astro';
+import { couponBadge, couponShopIndexable, couponShops, couponText, endedCoupons, liveCoupons, monthYear, relatedCouponShops } from '@/lib/coupons';
+import { BUILD_NOW, FEED, USING_SAMPLE } from '@/lib/deals';
+import { isLive, sortDeals } from '@/lib/ranking';
+import { formatDate } from '@/lib/format';
+
+export function getStaticPaths() {
+  return couponShops.map((s) => ({ params: { shop: s.shop.slug } }));
+}
+const slug = Astro.params.shop!;
+const { shop } = couponShops.find((s) => s.shop.slug === slug)!;
+const live = liveCoupons(slug);
+const ended = endedCoupons(slug);
+const codes = live.filter((d) => d.code).length;
+const deals = sortDeals(FEED.filter((d) => d.shop === slug && isLive(d, BUILD_NOW)), 'vse', BUILD_NOW);
+const related = relatedCouponShops(slug);
+const indexable = couponShopIndexable(slug) && !USING_SAMPLE;
+const freeShipping = live.find((d) => couponBadge(d) === 'Doprava zdarma');
+const checked = live.map((d) => d.checkedAt ?? d.createdAt).sort().at(-1);
+const month = monthYear();
+const plural = (n: number) => (n === 1 ? 'platná nabídka' : n < 5 ? 'platné nabídky' : 'platných nabídek');
+const title = `${shop.name} slevový kód a kupóny – ${month}`;
+const description = live.length
+  ? `${live.length} ${plural(live.length)} ${shop.name}${codes ? `, z toho ${codes} se slevovým kódem` : ''}. Podmínky a platnost u každého kódu, seznam obnovujeme každou noc.`
+  : `Slevové kódy ${shop.name}: teď žádný platný, ukazujeme nedávno skončené. Nastavte si hlídání nových kódů.`;
+const crumbs = [{ name: 'Zlevnilo', href: '/' }, { name: 'Kupóny', href: '/kupony/' }, { name: shop.name }];
+const faq = [
+  { q: `Jak použít slevový kód v ${shop.name}?`, a: `Klikněte na „Zobrazit kód“. Kód se zkopíruje a obchod ${shop.domain} se otevře v nové záložce. V košíku najděte pole pro slevový nebo dárkový kód, vložte kód a potvrďte. Sleva se ukáže v souhrnu objednávky ještě před zaplacením.` },
+  { q: 'Proč mi kód nefunguje?', a: 'Nejčastěji kvůli podmínkám: minimální hodnota objednávky, jen vybraná kategorie, zboží už ve slevě nebo jen první nákup. Zkontrolujte i datum platnosti a překlepy. Když kód nefunguje ani tak, nahlaste to u kódu a prověříme ho.' },
+  ...(freeShipping ? [{ q: `Má ${shop.name} dopravu zdarma?`, a: `Teď platí nabídka „${couponText(freeShipping)}“. Podmínky najdete u nabídky výše.` }] : []),
+  { q: 'Odkud kódy máte a jak často je kontrolujete?', a: `Kódy a akce bereme z partnerských programů obchodu a od komunity. Seznam obnovujeme každou noc: když obchod nabídku ukončí, zmizí z platných a přesune se mezi skončené.${checked ? ` Naposledy ověřeno ${formatDate(checked)}.` : ''}` },
+];
+const jsonLd = indexable
+  ? [
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: new URL(c.href, Astro.site).href } : {}) })) },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    ]
+  : undefined;
+const FIRST = 30; // long lists (a wine shop has 200 promotions) open the rest on request
+const watch = `/hlidani/?q=${encodeURIComponent(shop.name)}`;
+---
+<Base title={title} description={description} canonical={indexable ? `/kupony/${slug}/` : null} noindex={!indexable} active="kupony" jsonLd={jsonLd}>
+  <Crumbs items={crumbs} />
+  <div class="page coupons-page">
+    <header class="panel shop-head">
+      <span class="shop-mono" aria-hidden="true">{shop.name.slice(0, 1).toUpperCase()}</span>
+      <div>
+        <h1>Slevové kódy {shop.name} <span class="h1-month">– {month}</span></h1>
+        <p class="shop-stats">
+          {live.length ? <><b>{live.length}</b> {plural(live.length)}{codes > 0 && <>, z toho <b>{codes}</b> s kódem</>}</> : 'Teď žádný platný kód'}
+          {checked && <> · ověřeno {formatDate(checked)}</>}
+        </p>
+        <p class="shop-links">
+          <a href={`/go/shop/${slug}/`} target="_blank" rel="sponsored noopener">{shop.domain}<Icon name="external-link" /></a>
+          {deals.length > 0 && <a href={`/obchod/${slug}/`}>Zlevněné zboží ({deals.length})</a>}
+          <a href={watch}><Icon name="bell" />Hlídat nové kódy</a>
+        </p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div>
+        {live.length ? (
+          <section aria-labelledby="h-live">
+            <h2 id="h-live" class="sec-h">Platné kódy a akce</h2>
+            <ol class="coupons">{live.map((d, i) => <li hidden={i >= FIRST} data-more={i >= FIRST ? '' : undefined}><CouponCard deal={d} /></li>)}</ol>
+            {live.length > FIRST && <p class="more"><button type="button" class="btn btn-outline" data-show-more>Zobrazit dalších {live.length - FIRST}</button></p>}
+          </section>
+        ) : (
+          <div class="panel empty"><p>V {shop.name} teď žádný platný kód nemáme. <a href={watch}>Nastavte si hlídání</a> a dáme vědět.</p></div>
+        )}
+
+        {deals.length > 0 && (
+          <section aria-labelledby="h-deals" class="sec">
+            <h2 id="h-deals" class="sec-h">Zlevněné zboží v {shop.name}</h2>
+            <ol class="cards">{deals.slice(0, 3).map((d) => <li><DealCard deal={d} /></li>)}</ol>
+            {deals.length > 3 && <p class="more"><a class="btn btn-outline" href={`/obchod/${slug}/`}>Všech {deals.length} akcí v {shop.name}</a></p>}
+          </section>
+        )}
+
+        {ended.length > 0 && (
+          <section aria-labelledby="h-ended" class="sec">
+            <h2 id="h-ended" class="sec-h">Nedávno skončené</h2>
+            <ol class="coupons">{ended.map((d) => <li><CouponCard deal={d} /></li>)}</ol>
+          </section>
+        )}
+
+        <section aria-labelledby="h-faq" class="panel sec faq">
+          <h2 id="h-faq">Časté otázky ke kódům {shop.name}</h2>
+          {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+      </div>
+
+      <aside class="side" aria-label="Doplňkový obsah">
+        <section class="side-box how-check">
+          <h2>Jak kódy ověřujeme</h2>
+          <ul>
+            <li><Icon name="check" />Kódy přebíráme z partnerských programů obchodu a od komunity.</li>
+            <li><Icon name="check" />Každou noc seznam obnovíme, ukončené nabídky přesuneme mezi skončené.</li>
+            <li><Icon name="check" />Podmínky a konec platnosti uvádíme u každého kódu.</li>
+            <li><Icon name="check" />Šipkami hlasujte, jestli kód fungoval. Nefunkční kód nahlaste.</li>
+          </ul>
+        </section>
+        {related.length > 0 && (
+          <section class="side-box">
+            <h2>Kódy dalších obchodů</h2>
+            <ul class="shop-mini">
+              {related.map((s) => (
+                <li><a href={`/kupony/${s.shop.slug}/`}><span class="shop-mono sm" aria-hidden="true">{s.shop.name.slice(0, 1).toUpperCase()}</span><span><b>{s.shop.name}</b><small>{s.live} {s.live === 1 ? 'nabídka' : s.live < 5 ? 'nabídky' : 'nabídek'}{s.best && ` · ${s.best}`}</small></span></a></li>
+              ))}
+            </ul>
+            <p><a href="/kupony/">Všechny obchody s kódy</a></p>
+          </section>
+        )}
+      </aside>
+    </div>
+  </div>
+  <CouponDialog />
+</Base>

@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+import VoteBox from './VoteBox.astro';
+import type { Deal } from '@/lib/types';
+import { shopBySlug } from '@/data/catalog';
+import { couponBadge, couponTerms, couponText, daysLeft, endDay } from '@/lib/coupons';
+import { dealPath, BUILD_NOW } from '@/lib/deals';
+import { isLive } from '@/lib/ranking';
+import { formatDate, typo } from '@/lib/format';
+
+interface Props { deal: Deal; showShop?: boolean; headingLevel?: 'h2' | 'h3' }
+const { deal: d, showShop = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const shop = shopBySlug(d.shop);
+const live = isLive(d, BUILD_NOW);
+const text = couponText(d);
+const terms = couponTerms(d);
+const badge = couponBadge(d);
+const left = daysLeft(d);
+const until = d.expiresAt ? formatDate(endDay(d)!) : null;
+const validity = !live ? (until ? `Skončilo ${until}` : 'Skončilo') : left == null ? 'Bez data konce' : left === 0 ? 'Končí dnes' : left === 1 ? 'Končí zítra' : left <= 14 ? `Platí ještě ${left} dní` : `Platí do ${until}`;
+const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
+// the visible part of a hidden code: last two characters, like a torn-off ticket
+const peek = d.code ? d.code.slice(-2) : '';
+---
+<article class:list={['coupon', { 'is-dead': !live, 'has-code': !!d.code }]} id={`kupon-${d.id}`} data-deal={d.id}>
+  <div class="coupon-badge" aria-hidden="true">
+    <b>{badge}</b>
+    <span>{d.code ? 'Kód' : 'Akce'}</span>
+  </div>
+  <div class="coupon-body">
+    {showShop && shop && <a class="coupon-shop" href={`/kupony/${shop.slug}/`}>{shop.name}</a>}
+    <H class="coupon-title">{typo(text)}</H>
+    <p class="coupon-meta">
+      <span class:list={['coupon-valid', { 'is-warn': live && left != null && left <= 3 }]}><Icon name="clock" />{validity}</span>
+      {!d.code && live && <span>Kód není potřeba</span>}
+    </p>
+    {terms && (
+      <details class="coupon-terms">
+        <summary>Podmínky</summary>
+        <p>{typo(terms)}</p>
+      </details>
+    )}
+  </div>
+  <div class="coupon-act">
+    {live ? (
+      <a class="coupon-btn" href={`/go/${d.id}/`} target="_blank" rel={rel}
+        data-reveal={d.id} data-code={d.code ?? ''} data-text={text} data-shop={shop?.name ?? ''} data-terms={terms ?? ''} data-valid={validity}
+        data-detail={dealPath(d)}>
+        <span class="coupon-btn-label">{d.code ? 'Zobrazit kód' : 'Zobrazit akci'}{d.affiliate ? '*' : ''}</span>
+        {d.code && <span class="coupon-peek" aria-hidden="true">{peek}</span>}
+      </a>
+    ) : (
+      d.code && <span class="coupon-old"><span class="sr-only">Kód byl </span>{d.code}</span>
+    )}
+    <VoteBox id={d.id} temperature={d.temperature} title={text} disabled={!live} />
+  </div>
+</article>

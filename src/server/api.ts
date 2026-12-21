@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
 z.config(z.locales.cs());
-import { CATEGORIES, SHOPS } from '../data/catalog';
+import { CATEGORIES, EHUB_AID, SHOPS, shopBySlug } from '../data/catalog';
 import { slugify } from '../lib/format';
 import { normalizeUrl, safeNext, shopForUrl, trackedLink } from '../lib/url';
 import { consumeLoginToken, createLoginToken, currentUser, logout, requireRole, requireUser } from './auth';
 import { notifyAlerts, unsubscribeToken, type DealForAlert } from './alerts';
 import { HttpError, assertSameOrigin, body, cookies, ipKey, json, now, randomToken, redirect, setCookie, type Env } from './http';
 import { limit, sendMail, spamScore, temperatureOf } from './support';
+import { assertCron, htmlMail, sendQueued } from './mail';
 
 type Handler = (req: Request, env: Env, url: URL) => Promise<Response>;
 
@@ -176,7 +177,13 @@ const postLogin: Handler = async (req, env) => {
   await limit(env, `login-mail:${p.email}`, 4, 3600);
   const token = await createLoginToken(env, p.email, safeNext(p.next));
   const link = `${env.APP_URL}/api/auth/verify?t=${encodeURIComponent(token)}`;
-  await sendMail(env, p.email, 'Přihlášení na Zlevnilo.cz', `Přihlaste se tímto odkazem (platí 20 minut a jen jednou):\n${link}\n\nPokud jste o přihlášení nežádali, e-mail ignorujte.\n`);
+  await sendMail(
+    env,
+    p.email,
+    'Přihlášení na Zlevnilo.cz',
+    `Přihlaste se tímto odkazem (platí 20 minut a jen jednou):\n${link}\n\nPokud jste o přihlášení nežádali, e-mail ignorujte.\n`,
+    htmlMail({ heading: 'Přihlášení na Zlevnilo.cz', intro: 'Klikněte na tlačítko a jste přihlášeni. Odkaz platí 20 minut a jen jednou, heslo nepotřebujete.', button: { label: 'Přihlásit se', href: link }, foot: 'Pokud jste o přihlášení nežádali, e-mail ignorujte. Bez kliknutí se nic nestane.' }),
+  );
   // Same answer whether the address exists or not (no account enumeration).
   const local = (env.MAIL_MODE === 'log' || !env.MAIL_MODE) && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(env.APP_URL);
   return json({ ok: true, ...(local ? { dev: 'E-mail je jen v místní schránce (tabulka outbox).' } : {}) });
@@ -188,7 +195,9 @@ const getVerify: Handler = async (req, env, url) => {
   try {
     const r = await consumeLoginToken(env, t, secure);
     await adoptGuestVotes(req, env, r.userId).catch(() => {}); // never block a login over vote bookkeeping
-    return redirect(r.isNew ? `/ucet/?vitejte=1` : r.next, 302, { 'set-cookie': r.cookie });
+    // a new account normally lands on the welcome page; from the alert onboarding it goes back to save the picked alerts
+    const to = r.isNew && !r.next.startsWith('/hlidani/') ? '/ucet/?vitejte=1' : r.next;
+    return redirect(to, 302, { 'set-cookie': r.cookie });
   } catch {
     return redirect('/prihlaseni/?chyba=odkaz');
   }
@@ -405,7 +414,14 @@ async function go(env: Env, dealId: number): Promise<Response> {
 }
 
 /* ------------------------------------------------------------------ router */
+/* ------------------------------------------------------------------ cron (nightly Actions run) */
+const postCronOutbox: Handler = async (req, env) => {
+  await assertCron(req, env);
+  return json(await sendQueued(env));
+};
+
 const routes: Record<string, Handler> = {
+  'POST /api/cron/outbox': postCronOutbox,
   'GET /api/state': getState,
   'POST /api/vote': postVote,
   'POST /api/save': postSave,
@@ -427,12 +443,37 @@ const routes: Record<string, Handler> = {
   'POST /api/notifications/read': postNotificationsRead,
 };
 
+/** Shop homepage through our affiliate link: eHub campaign link, or a CJ deep link reused from one of the shop's deals. */
+async function goShop(env: Env, slug: string): Promise<Response> {
+  const shop = shopBySlug(slug);
+  if (!shop) return redirect('/', 302);
+  const home = `https://${shop.domain}/`;
+  const headers = { 'x-robots-tag': 'noindex, nofollow' };
+  if (shop.ehub) {
+    const u = `https://ehub.cz/system/scripts/click.php?a_aid=${EHUB_AID}&a_bid=${encodeURIComponent(shop.ehub)}&desturl=${encodeURIComponent(home)}`;
+    if (trackedLink(u, home)) return redirect(u, 302, headers);
+  }
+  if (shop.cj) {
+    const d = await env.DB.prepare(`SELECT go_url FROM deals WHERE shop = ?1 AND go_url LIKE '%url=%' AND moderation = 'approved' ORDER BY id DESC LIMIT 1`).bind(slug).first<{ go_url: string }>();
+    if (d) {
+      try {
+        const u = new URL(d.go_url);
+        u.searchParams.set('url', home);
+        if (trackedLink(u.href, home)) return redirect(u.href, 302, headers);
+      } catch { /* fall through to the plain homepage */ }
+    }
+  }
+  return redirect(home, 302, headers);
+}
+
 export async function handle(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
   try {
     const goMatch = /^\/go\/(\d{1,10})$/.exec(path);
     if (goMatch && req.method === 'GET') return await go(env, Number(goMatch[1]));
+    const goShopMatch = /^\/go\/shop\/([a-z0-9-]{1,60})$/.exec(path);
+    if (goShopMatch && req.method === 'GET') return await goShop(env, goShopMatch[1]!);
     const h = routes[`${req.method} ${path}`];
     if (!h) return json({ error: 'Nenalezeno.' }, 404);
     return await h(req, env, url);

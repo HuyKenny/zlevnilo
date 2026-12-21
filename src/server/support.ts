@@ -16,17 +16,30 @@ export async function limit(env: Env, key: string, max: number, windowSec: numbe
   if ((row?.count ?? 0) > max) throw new HttpError(429, 'Příliš mnoho pokusů. Zkuste to za chvíli.');
 }
 
-/** Local-first mail: MAIL_MODE=log writes to the outbox table only. Nothing is sent from a dev machine. */
-export async function sendMail(env: Env, to: string, subject: string, text: string) {
+/** True when the production mail provider is configured (the site then offers login and e-mail alerts). */
+export const mailProvider = (env: Env): 'resend' | 'emailit' | null =>
+  env.MAIL_MODE === 'resend' && env.RESEND_API_KEY ? 'resend' : env.MAIL_MODE === 'emailit' && env.EMAILIT_API_KEY ? 'emailit' : null;
+
+/**
+ * Local-first mail: MAIL_MODE=log writes to the outbox table only. Nothing is sent from a dev machine.
+ * In production MAIL_MODE picks the provider (resend | emailit); both take the same JSON fields.
+ */
+export async function sendMail(env: Env, to: string, subject: string, text: string, html?: string) {
   const mode = env.MAIL_MODE ?? 'log';
   if (mode === 'off') return; // production without a mail provider: nothing is stored or sent
-  if (mode === 'resend' && env.RESEND_API_KEY) {
-    const r = await fetch('https://api.resend.com/emails', {
+  const provider = mailProvider(env);
+  if (provider) {
+    const endpoint = provider === 'resend' ? 'https://api.resend.com/emails' : 'https://api.emailit.com/v2/emails';
+    const key = provider === 'resend' ? env.RESEND_API_KEY : env.EMAILIT_API_KEY;
+    const r = await fetch(endpoint, {
       method: 'POST',
-      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM ?? 'Zlevnilo.cz <ahoj@zlevnilo.cz>', to, subject, text }),
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: env.MAIL_FROM ?? 'Zlevnilo.cz <ahoj@zlevnilo.cz>', to, subject, text, ...(html ? { html } : {}) }),
     });
-    if (!r.ok) throw new HttpError(502, 'E-mail se nepodařilo odeslat.');
+    if (!r.ok) {
+      console.error('mail send failed', provider, r.status);
+      throw new HttpError(502, 'E-mail se nepodařilo odeslat. Zkuste to za chvíli.');
+    }
     return;
   }
   await env.DB.prepare('INSERT INTO outbox (to_email, subject, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(to, subject, text, now()).run();

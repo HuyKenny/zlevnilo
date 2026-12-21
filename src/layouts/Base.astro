@@ -68,7 +68,7 @@ const topCats = availableCategories.filter(c => !c.parent);
             <input id="q" name="q" type="search" placeholder="Hledat akce a obchody…" autocomplete="off" enterkeyhint="search" />
           </form>
           <div class="nav-actions">
-            <a class="nav-link" href="/hlidani/"><Icon name={guestMode ? "bookmark" : "bell"} />{guestMode ? "Uložené" : "Hlídat slevy"}</a>
+            <a class="nav-link" href="/hlidani/"><Icon name="bell" />Hlídání<span class="nav-badge" data-alert-badge hidden></span></a>
             {!guestMode && (<a class="nav-link" href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit se</span></a>)}
             {!guestMode && (<a class="btn btn-add" href="/pridat/"><Icon name="plus" />Přidat</a>)}
           </div>
@@ -86,7 +86,7 @@ const topCats = availableCategories.filter(c => !c.parent);
             <button type="button" class:list={['tag', { on: active === 'kupony' }]} aria-expanded="false" aria-controls="dd-kup"><Icon name="ticket" />Kupóny<Icon name="chevron-down" class="chev" /></button>
             <div class="dd-panel" id="dd-kup">
               <a href="/kupony/"><Icon name="ticket" /><b>Všechny kupóny</b></a>
-              {couponShops.map((s) => <a href={`/obchod/${s.slug}/`}><Icon name="store" />{s.name}</a>)}
+              {couponShops.map((s) => <a href={`/kupony/${s.slug}/`}><Icon name="store" />{s.name}</a>)}
             </div>
           </div>)}
           {hasFree && (<a class="tag" href="/zdarma/" aria-current={active === 'zdarma' ? 'page' : undefined}><Icon name="gift" />Zdarma</a>)}
@@ -121,7 +121,7 @@ const topCats = availableCategories.filter(c => !c.parent);
           <ul>
             {!guestMode && (<li><a href="/pridat/">Přidat akci</a></li>)}
             {hasDiscussion && (<li><a href="/diskuze/">Diskuze</a></li>)}
-            <li><a href="/hlidani/">{guestMode ? "Uložené akce" : "Hlídání slev"}</a></li>
+            <li><a href="/hlidani/">Hlídání slev a uložené akce</a></li>
             <li><a href="/komunita/">Pravidla komunity</a></li>
           </ul>
         </div>
@@ -139,7 +139,7 @@ const topCats = availableCategories.filter(c => !c.parent);
       {guestMode && <a href="/vse/"><Icon name="tag" />Akce</a>}
       {guestMode && <a href="/hledat/"><Icon name="search" />Hledat</a>}
       <button type="button" data-open-drawer aria-haspopup="dialog" aria-controls="menu"><Icon name="menu" />Menu</button>
-      <a href="/hlidani/"><Icon name={guestMode ? "bookmark" : "bell"} />{guestMode ? "Uložené" : "Hlídání"}</a>
+      <a href="/hlidani/"><Icon name="bell" />Hlídání<span class="nav-badge" data-alert-badge hidden></span></a>
       {!guestMode && (<a href="/pridat/"><Icon name="plus" />Přidat</a>)}
       {!guestMode && (<a href="/prihlaseni/" data-login-link><Icon name="user" /><span data-user-label>Přihlásit</span></a>)}
     </nav>
@@ -159,7 +159,7 @@ const topCats = availableCategories.filter(c => !c.parent);
         {hasFree && (<a href="/zdarma/"><Icon name="gift" />Zdarma</a>)}
         {hasDiscussion && (<a href="/diskuze/"><Icon name="messages-square" />Diskuze</a>)}
         <a href="/komunita/"><Icon name="users" />Komunita</a>
-        <a href="/hlidani/"><Icon name={guestMode ? "bookmark" : "bell"} />{guestMode ? "Uložené akce" : "Hlídání slev"}</a>
+        <a href="/hlidani/"><Icon name="bell" />Hlídání slev</a>
         <a href="/jak-to-funguje/"><Icon name="info" />Jak to funguje</a>
       </nav>
     </dialog>

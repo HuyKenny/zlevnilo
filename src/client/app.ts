@@ -1,3 +1,4 @@
+import { newMatchCount } from './alert-local';
 // Progressive enhancement for the static pages. Everything works as plain links without this script;
 // it adds votes, bookmarks, sharing, coupon copying, dropdowns and the drawer menu.
 // Per-user state comes from ONE batched request (/api/state) per page view, never one per card.
@@ -147,8 +148,46 @@ const voted = () => { try { return !!localStorage.getItem(VOTED); } catch { retu
 if (!guest || voted()) loadState();
 if (guest || document.querySelector('[data-bookmarks]')) localBookmarks(toast, guest);
 
+/* ------------------------------------------------------------ coupon reveal: shop opens in a new tab, the code stays here */
+const cdlg = document.querySelector<HTMLDialogElement>('[data-coupon-dialog]');
+function revealCoupon(a: HTMLElement, copyNow: boolean) {
+  if (!cdlg) return;
+  const q = <T extends HTMLElement>(sel: string) => cdlg.querySelector<T>(sel)!;
+  const code = a.dataset.code ?? '';
+  q('[data-cd-shop]').textContent = a.dataset.shop ?? '';
+  q('[data-cd-text]').textContent = a.dataset.text ?? '';
+  q('[data-cd-code]').textContent = code;
+  q('[data-cd-coderow]').hidden = !code;
+  q('[data-cd-nocode]').hidden = !!code;
+  q('[data-cd-hint]').textContent = copyNow
+    ? code ? 'Kód máte ve schránce a obchod jsme otevřeli v nové záložce. Vložte ho v košíku do pole pro slevový kód.' : 'Obchod jsme otevřeli v nové záložce.'
+    : code ? 'Kód vložte v košíku do pole pro slevový kód.' : '';
+  q('[data-cd-valid]').textContent = a.dataset.valid ?? '';
+  q('[data-cd-terms]').textContent = a.dataset.terms ?? '';
+  q<HTMLAnchorElement>('[data-cd-go]').href = a.getAttribute('href')!;
+  q<HTMLAnchorElement>('[data-cd-detail]').href = `${a.dataset.detail}#nahlasit`;
+  const copyBtn = q<HTMLButtonElement>('[data-cd-copy]');
+  copyBtn.onclick = () => navigator.clipboard?.writeText(code).then(() => { copyBtn.querySelector('[data-lbl]')!.textContent = 'Zkopírováno'; }, () => {});
+  copyBtn.querySelector('[data-lbl]')!.textContent = 'Kopírovat';
+  if (copyNow && code) navigator.clipboard?.writeText(code).then(() => { copyBtn.querySelector('[data-lbl]')!.textContent = 'Zkopírováno'; }, () => {});
+  if (!cdlg.open) cdlg.showModal();
+  history.replaceState(null, '', `#kod-${a.dataset.reveal}`);
+}
+cdlg?.addEventListener('close', () => { if (location.hash.startsWith('#kod-')) history.replaceState(null, '', location.pathname + location.search); });
+cdlg?.addEventListener('click', (e) => { if (e.target === cdlg) cdlg.close(); });
+// a shared link /kupony/shop/#kod-123 opens the code without opening the shop again
+const kod = /^#kod-(\d+)$/.exec(location.hash);
+if (kod) { const a = document.querySelector<HTMLElement>(`[data-reveal="${kod[1]}"]`); if (a) revealCoupon(a, false); }
+
 document.addEventListener('click', async (e) => {
   const t = e.target as HTMLElement;
+
+  const reveal = t.closest<HTMLElement>('[data-reveal]');
+  if (reveal && cdlg && !(e as MouseEvent).ctrlKey && !(e as MouseEvent).metaKey && !(e as MouseEvent).shiftKey) {
+    // the link itself opens the shop in a new tab (target=_blank); here we only show the code
+    revealCoupon(reveal, true);
+    return;
+  }
 
   const vbtn = t.closest<HTMLButtonElement>('[data-vote] button.v');
   if (vbtn) {
@@ -240,3 +279,24 @@ document.addEventListener('zl:results', () => {
   const y = Number(sessionStorage.getItem(KEY) || 0);
   if (nav?.type === 'back_forward' && y > 0) scrollTo(0, y);
 });
+
+/* ------------------------------------------------------------ "Nefunguje? Nahlaste to" from a coupon opens the report form */
+if (location.hash === '#nahlasit') document.querySelector<HTMLDetailsElement>('#nahlasit details')?.setAttribute('open', '');
+
+/* ------------------------------------------------------------ long coupon lists: the rest is in the page, shown on request */
+document.querySelector<HTMLButtonElement>('[data-show-more]')?.addEventListener('click', (e) => {
+  document.querySelectorAll<HTMLElement>('[data-more]').forEach((li) => { li.hidden = false; });
+  (e.currentTarget as HTMLElement).parentElement!.remove();
+});
+
+/* ------------------------------------------------------------ header badge: new deals for alerts kept in this browser */
+if (location.pathname !== '/hlidani/') {
+  newMatchCount().then((n) => {
+    if (!n) return;
+    for (const b of document.querySelectorAll<HTMLElement>('[data-alert-badge]')) {
+      b.textContent = n > 9 ? '9+' : String(n);
+      b.hidden = false;
+      b.parentElement?.setAttribute('aria-label', `Hlídání: ${n} ${n === 1 ? 'nová akce' : n < 5 ? 'nové akce' : 'nových akcí'}`);
+    }
+  }).catch(() => { /* the badge is a nicety */ });
+}

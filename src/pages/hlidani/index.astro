@@ -1,19 +1,37 @@
 ---
 import { guestMode } from '@/lib/features';
 import SimplePage from '@/components/SimplePage.astro';
-import Alerts from '@/client/Alerts';
-import { CATEGORIES } from '@/data/catalog';
+import AlertsOnboarding from '@/client/AlertsOnboarding';
+import { BRANDS, CATEGORIES } from '@/data/catalog';
+import { BUILD_NOW, DEALS } from '@/lib/deals';
+import { couponShops } from '@/lib/coupons';
+import { isLive } from '@/lib/ranking';
+import { fold } from '@/lib/format';
+
+// Suggestions with something behind them today: each chip is counted against the live deals at build time.
+const live = DEALS.filter((d) => isLive(d, BUILD_NOW)).map((d) => fold(d.title));
+const hits = (q: string) => { const w = fold(q).split(' '); return live.filter((t) => w.every((x) => t.includes(x))).length; };
+const POPULAR = ['lego', 'iphone', 'airpods', 'samsung galaxy', 'playstation', 'nintendo switch', 'xbox', 'dyson', 'robotický vysavač', 'televize', 'kávovar', 'notebook', 'sluchátka', 'chytré hodinky', 'parfém', 'whisky', 'víno', 'lednice', 'pračka', 'matrace', 'kočárek', 'boty', 'bunda', 'krmivo', 'hračky', 'stavebnice', 'nůž', 'kosmetika', 'vysavač', 'mixér'];
+const popular = POPULAR.map((q) => ({ q, n: hits(q) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 12).map(({ q }) => ({ label: q, q }));
+const brandCount = new Map<string, number>();
+for (const d of DEALS) if (d.brand && isLive(d, BUILD_NOW)) brandCount.set(d.brand, (brandCount.get(d.brand) ?? 0) + 1);
+const brands = BRANDS.filter((b) => brandCount.has(b.slug)).sort((a, b) => brandCount.get(b.slug)! - brandCount.get(a.slug)!).slice(0, 10).map((b) => ({ label: b.name, q: b.name }));
+const shops = [...couponShops].filter((s) => s.live > 0).sort((a, b) => b.live - a.live).slice(0, 8).map((s) => ({ label: `Kódy ${s.shop.name}`, q: s.shop.name }));
+const groups = [
+  { title: 'Tipy, co hlídat', items: popular },
+  { title: 'Značky v akci', items: brands },
+  { title: 'Nové slevové kódy obchodů', items: shops },
+].filter((g) => g.items.length);
 ---
-{guestMode ? (
-<SimplePage title="Uložené akce" h1="Uložené akce" description="Nabídky uložené v tomto prohlížeči." noindex lead="Seznam zůstává v tomto prohlížeči. E-mailová upozornění zatím nejsou dostupná.">
-  <div class="panel" data-bookmarks></div>
-  <noscript>Pro načtení záložek zapněte JavaScript.</noscript>
-  <a class="btn btn-outline" href="/vse/">Prohlédnout všechny akce</a>
+<SimplePage title="Hlídání slev" description="Vyberte, co chcete koupit, a dáme vědět, až se objeví akce nebo slevový kód." h1="Hlídání slev" canonical="/hlidani/" noindex={false} wide
+  lead="Vyberte, co chcete koupit. Když se objeví akce nebo nový slevový kód, dáme vědět.">
+  <AlertsOnboarding client:only="preact" categories={CATEGORIES} groups={groups} mail={!guestMode} />
+  <noscript><p class="panel">Hlídání potřebuje zapnutý JavaScript.</p></noscript>
+  {guestMode && (
+    <section class="panel" aria-labelledby="h-saved" style="margin-top:8px">
+      <h2 id="h-saved">Uložené akce</h2>
+      <p class="sub" style="margin:4px 0 12px">Akce, které jste si uložili záložkou. Zůstávají v tomto prohlížeči.</p>
+      <div data-bookmarks></div>
+    </section>
+  )}
 </SimplePage>
-) : (
-<SimplePage title="Hlídání slev" description="Nastavte si hlídání a dáme vědět, až zboží zlevní." h1="Hlídat slevy" canonical="/hlidani/"
-  lead="Napište, co chcete koupit. Když se objeví akce, která sedí, upozorníme vás v účtu a když chcete, i e-mailem.">
-  <div class="panel" hidden data-bookmarks></div>
-  <Alerts client:only="preact" categories={CATEGORIES} />
-</SimplePage>
-)}

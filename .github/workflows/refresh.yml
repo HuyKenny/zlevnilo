@@ -29,6 +29,8 @@ jobs:
       FEEDS_JSON: ${{ secrets.FEEDS_JSON }} # eHub feed URLs with tokens: never echoed
       EHUB_API_KEY: ${{ secrets.EHUB_API_KEY }} # eHub vouchers API (coupons)
       EHUB_PUBLISHER_ID: ${{ secrets.EHUB_PUBLISHER_ID }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }} # bearer for /api/cron/outbox (alert e-mails)
+      ZL_MAIL_MODE: ${{ vars.ZL_MAIL_MODE }} # resend | emailit once the provider is set on Pages; empty = guest mode
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

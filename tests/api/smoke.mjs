@@ -44,6 +44,16 @@ await t('magic link logs in once, new account lands on /ucet/', async () => {
   assert.match(user.location, /\/ucet\/\?vitejte=1$/);
   assert.match((await call(user.link)).location, /chyba=odkaz/);
 });
+await t('alert onboarding: a new account from /hlidani/ goes back there to save the picked alerts', async () => {
+  const mail = 'onboarding@zlevnilo.invalid';
+  await call('/api/auth/login', { body: { email: mail, next: '/hlidani/?ulozit=1' } });
+  const body = d1(`SELECT body FROM outbox WHERE to_email = '${mail}' ORDER BY id DESC LIMIT 1`)[0].body;
+  const link = new URL(body.match(/https?:\/\/\S+/)[0]);
+  const r = await call(link.pathname + link.search);
+  assert.equal(r.location, '/hlidani/?ulozit=1');
+  const cookie = r.setCookie.split(';')[0];
+  assert.equal((await call('/api/alerts', { cookie, body: { query: 'lego', category: '', maxPrice: null, minDiscount: null, email: true } })).status, 201);
+});
 await t('one vote per account: up, change to down, remove', async () => {
   const t0 = (await call('/api/state?ids=1001')).json.temps['1001'];
   assert.equal((await call('/api/vote', { body: { dealId: 1001, dir: 1 }, cookie: user.cookie })).json.temperature, t0 + 4);
@@ -132,6 +142,14 @@ await t('alert + approval → exactly one notification and one e-mail with a wor
 await t('/go/ redirects only to tracked shop hosts', async () => {
   assert.equal((await call('/go/1001/')).location, 'https://www.legenio.cz/lego-technic-42172-mclaren-p1-p75290/');
   assert.equal((await call("/go/999999/")).location, "/");
+});
+await t('/go/shop/ goes to the shop homepage (tracked link when the shop has one), unknown shop → home', async () => {
+  assert.match((await call('/go/shop/legenio/')).location, /legenio\.cz/);
+  assert.equal((await call('/go/shop/nope-shop/')).location, '/');
+});
+await t('cron outbox: refused without the bearer token; nothing sent without a mail provider', async () => {
+  assert.equal((await call('/api/cron/outbox', { body: {} })).status, 401);
+  assert.equal((await call('/api/cron/outbox', { method: 'POST', body: {}, cookie: 'x=1' })).status, 401);
 });
 await t('rate limit on login mails', async () => {
   let last;

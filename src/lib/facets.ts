@@ -13,7 +13,7 @@ const inCat = (d: Deal, slug: string) => d.category === slug || CATEGORIES.find(
 export function facetDeals(type: FacetType, slug = ''): Deal[] {
   const match: Record<FacetType, (d: Deal) => boolean> = {
     kategorie: (d) => inCat(d, slug) && !isNetworkCoupon(d),
-    obchod: (d) => d.shop === slug,
+    obchod: (d) => d.shop === slug && !isNetworkCoupon(d), // network codes have their own page /kupony/<shop>/
     znacka: (d) => d.brand === slug && !isNetworkCoupon(d),
     kupony: (d) => d.kind === 'coupon',
     zdarma: (d) => d.kind === 'freebie' || d.price === 0,

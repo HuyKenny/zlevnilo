@@ -334,8 +334,9 @@ if (APPLY) {
   const notif: string[] = [];
   for (const d of deals) for (const a of alerts) if (alertMatches(a, d)) {
     notif.push(`INSERT OR IGNORE INTO notifications (user_id, alert_id, deal_id, created_at) VALUES (${a.user_id}, ${a.id}, ${d.id}, ${q(nowIso)});`);
-    // e-mail only for a NEW notification (changes() = 1) and only into the local outbox
-    if (a.email) notif.push(`INSERT INTO outbox (to_email, subject, body, created_at) SELECT ${q(a.addr)}, ${q(`Hlídání „${a.query}“: nová akce`)}, ${q(`${d.title}\n/akce/${d.slug}-${d.id}/`)}, ${q(nowIso)} WHERE changes() = 1;`);
+    // e-mail only for a NEW notification (changes() = 1)
+    // queued for /api/cron/outbox, which sends one digest per recipient once a mail provider is configured
+    if (a.email) notif.push(`INSERT INTO outbox (to_email, subject, body, created_at, alert_id, deal_id) SELECT ${q(a.addr)}, ${q(`Hlídání „${a.query}“: nová akce`)}, ${q(`${d.title}\n/akce/${d.slug}-${d.id}/`)}, ${q(nowIso)}, ${a.id}, ${d.id} WHERE changes() = 1;`);
   }
   if (notif.length) {
     fs.writeFileSync(path.join(outDir, 'last-notify.sql'), notif.join('\n') + '\n');

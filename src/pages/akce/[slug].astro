@@ -138,7 +138,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
             {guestMode && !comments.length ? <p>Komentáře budou dostupné po spuštění přihlašování.</p> : <Comments client:visible dealId={d.id} initial={comments} />}
           </section>
 
-          <section class="panel report" aria-labelledby="rep-h">
+          <section class="panel report" id="nahlasit" aria-labelledby="rep-h">
             <h2 id="rep-h" class="sr-only">Nahlásit</h2>
             <details>
               <summary><Icon name="flag" />Nahlásit chybu nebo ukončení akce</summary>

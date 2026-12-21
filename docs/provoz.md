@@ -89,12 +89,16 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - **Popisy**: feedy (Google `g:description`, Heureka `DESCRIPTION`, CJ `description`) → čistý text ≤ 1 200 znaků; u akce nejinformativnější text ze všech partnerů se stejným EAN bez vět o dopravě/e-shopu, s poznámkou „Popis produktu podle obchodu X“. Upravený popis (`body`) import nepřepisuje.
 - **Snímek cen** `data/snapshot/prepared.json.gz`: řádky `klíč⇥cena⇥doprava⇥čas`, zapisuje se proudově (starý JSON se ještě načte); import ~2 GB RAM, `--max-old-space-size=4096`.
 
+## Stránky kupónů, hlídání a e-maily (od 21. 12. 2026 večer)
+- **Kupóny po obchodech**: `/kupony/` = nejlepší kódy (podle %) + obchody A–Z, `/kupony/<obchod>/` = platné kódy a akce (prvních 30, zbytek tlačítkem), zlevněné zboží, nedávno skončené (60 dní), FAQ (FAQPage), podobné obchody. Indexuje se obchod s ≥ 2 platnými nabídkami. „Zobrazit kód“ otevře obchod v nové záložce přes `/go/<id>/` a na stránce ukáže okno s kódem (zkopíruje ho); `#kod-<id>` okno otevře znovu. Odkaz na obchod `/go/shop/<slug>/` (eHub kampaň nebo CJ deep link z akce obchodu). Síťové kódy už nejsou ve výpisu `/obchod/<slug>/`, tam jsou 3 nahoře s odkazem.
+- **Hlídání `/hlidani/`**: výběr (vlastní text + tipy, značky a obchody s kódy, počty z dnešních akcí), upřesnění (kategorie, cena, sleva), náhled shod z `/hlidani/data.json` (živé akce, veřejná pole). Bez e-mailů (guest mode) se hlídání ukládá v prohlížeči a ikona Hlídání v liště ukáže počet nových shod. S e-maily: zadá e-mail → odkaz → po kliknutí se uloží do účtu (`?ulozit=1`, nový účet se vrací na `/hlidani/`).
+- **E-maily**: `MAIL_MODE` = `resend` (`RESEND_API_KEY`) nebo `emailit` (`EMAILIT_API_KEY`), odesílatel `MAIL_FROM`. Build pak s repo proměnnou `ZL_MAIL_MODE` (stejná hodnota) → zapne přihlášení, účet, Přidat, komentáře. Upozornění z nočního importu čekají v `outbox` (migrace 0008) a odešle je `POST /api/cron/outbox` (Bearer `CRON_SECRET`, volá `deploy-prod.sh` po importu): jeden souhrnný e-mail na adresu, odhlášení u každého hlídání.
+
 ## Rozhodnutí před nasazením (čeká na Kennyho)
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
    Varianta B: uvolnit jeden nepoužívaný Worker. Kód funguje v obou (Worker je jen `fetch` handler).
 2. **Doména a DNS** – zóna zlevnilo.cz je na Cloudflare aktivní (Free), DNS zatím míří na parkovací stránku WEDOS. Nic se neměnilo, nic není nasazené.
-3. **Odesílání e-mailů** – zatím jen outbox v D1 (`MAIL_MODE=log`). Pro ostré přihlašování je potřeba odesílatel
-   (Resend free 3 000 mailů/měs. nebo Cloudflare Email Routing jen pro příjem) a ověřená doména.
+3. **Odesílání e-mailů** – kód umí Resend i Emailit (viz výše); chybí klíč poskytovatele a ověřená doména zlevnilo.cz.
 4. **Feedy obchodů** – importér umí Google XML i Heureka XML; pro ostrý běh se doplní `FEEDS_JSON` do secrets.
 
 ## Stav integrací

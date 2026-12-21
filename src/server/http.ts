@@ -2,9 +2,11 @@ export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   APP_URL: string;
-  MAIL_MODE?: string; // 'log' (default, local outbox) | 'resend'
+  MAIL_MODE?: string; // 'log' (default, local outbox) | 'off' | 'resend' | 'emailit'
   MAIL_FROM?: string;
   RESEND_API_KEY?: string;
+  EMAILIT_API_KEY?: string;
+  CRON_SECRET?: string; // bearer token for /api/cron/* (called by the nightly GitHub Actions run)
   ADMIN_EMAILS?: string;
   SESSION_SECRET?: string; // HMAC key for unsubscribe links; set as a secret in production
 }

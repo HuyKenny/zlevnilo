@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="coupon-dlg" data-coupon-dialog aria-labelledby="cd-title">
+  <form method="dialog" class="coupon-dlg-close"><button class="icon-btn" aria-label="Zavřít"><Icon name="x" /></button></form>
+  <p class="cd-shop" data-cd-shop></p>
+  <h2 id="cd-title" data-cd-text></h2>
+  <div class="code-row" data-cd-coderow>
+    <code data-cd-code></code>
+    <button type="button" class="btn btn-primary" data-cd-copy><Icon name="copy" /><span data-lbl>Kopírovat</span></button>
+  </div>
+  <p class="cd-nocode" data-cd-nocode hidden><Icon name="check" />Kód není potřeba, sleva se uplatní přímo v obchodě.</p>
+  <p class="cd-hint" data-cd-hint>Obchod jsme otevřeli v nové záložce. Kód vložte v košíku do pole pro slevový kód.</p>
+  <p class="cd-valid" data-cd-valid></p>
+  <p class="cd-terms" data-cd-terms></p>
+  <div class="cd-actions">
+    <a class="btn btn-outline" data-cd-go target="_blank" rel="sponsored noopener">Otevřít obchod<Icon name="external-link" /></a>
+    <a class="btn btn-outline" data-cd-detail>Nefunguje? Nahlaste to</a>
+  </div>
+</dialog>

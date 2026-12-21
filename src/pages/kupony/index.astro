@@ -1,0 +1,56 @@
+---
+import Base from '@/layouts/Base.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import CouponCard from '@/components/CouponCard.astro';
+import CouponDialog from '@/components/CouponDialog.astro';
+import { couponBadge, couponShops, liveCoupons, monthYear } from '@/lib/coupons';
+import { USING_SAMPLE } from '@/lib/deals';
+
+const all = liveCoupons();
+// best codes now: codes only, biggest percentage first, at most two per shop
+const perShop = new Map<string, number>();
+const pct = (d: (typeof all)[number]) => Number(couponBadge(d).match(/−(\d+) %/)?.[1] ?? 0);
+const top = all.filter((d) => d.code).sort((a, b) => pct(b) - pct(a)).filter((d) => (perShop.set(d.shop, (perShop.get(d.shop) ?? 0) + 1).get(d.shop)! <= 2)).slice(0, 24);
+const shops = couponShops.filter((s) => s.live > 0);
+const letters = [...new Set(shops.map((s) => s.shop.name[0]!.toLocaleUpperCase('cs')))];
+const month = monthYear();
+const indexable = all.length >= 2 && !USING_SAMPLE;
+const crumbs = [{ name: 'Zlevnilo', href: '/' }, { name: 'Kupóny' }];
+const jsonLd = indexable ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Zlevnilo', item: new URL('/', Astro.site).href }, { '@type': 'ListItem', position: 2, name: 'Kupóny' }] } : undefined;
+---
+<Base title={`Slevové kódy a kupóny – ${month}`} description={`${all.length} platných slevových kódů a akcí z ${shops.length} českých e-shopů. Podmínky a platnost u každého kódu, obnovujeme každou noc.`}
+  canonical={indexable ? '/kupony/' : null} noindex={!indexable} active="kupony" jsonLd={jsonLd}>
+  <Crumbs items={crumbs} />
+  <div class="page coupons-page">
+    <header class="panel shop-head">
+      <div>
+        <h1>Slevové kódy a kupóny <span class="h1-month">– {month}</span></h1>
+        <p class="shop-stats"><b>{all.length}</b> platných kódů a akcí z <b>{shops.length}</b> obchodů. Klikněte na „Zobrazit kód“: kód zkopírujeme a obchod otevřeme v nové záložce.</p>
+        <p class="shop-links"><a href="#h-shops">Obchody od A do Z</a></p>
+      </div>
+    </header>
+
+    {top.length > 0 && (
+      <section aria-labelledby="h-top" class="sec">
+        <h2 id="h-top" class="sec-h">Nejlepší kódy teď</h2>
+        <ol class="coupons">{top.map((d) => <li><CouponCard deal={d} showShop /></li>)}</ol>
+      </section>
+    )}
+
+    <section aria-labelledby="h-shops" class="panel sec">
+      <h2 id="h-shops">Obchody s kódy od A do Z</h2>
+      <nav class="az" aria-label="Písmena">{letters.map((l) => <a href={`#pismeno-${l}`}>{l}</a>)}</nav>
+      {letters.map((l) => (
+        <div class="az-group" id={`pismeno-${l}`}>
+          <h3>{l}</h3>
+          <ul class="shop-tiles">
+            {shops.filter((s) => s.shop.name[0]!.toLocaleUpperCase('cs') === l).map((s) => (
+              <li><a href={`/kupony/${s.shop.slug}/`}><b>{s.shop.name}</b><small>{s.live} {s.live === 1 ? 'nabídka' : s.live < 5 ? 'nabídky' : 'nabídek'}{s.codes > 0 && `, ${s.codes} s kódem`}</small>{s.best && <span class="tile-badge">{s.best}</span>}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  </div>
+  <CouponDialog />
+</Base>
