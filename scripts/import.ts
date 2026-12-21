@@ -184,16 +184,19 @@ function selectCands(good: Candidate[]): Candidate[] {
 // Product pages: feeds keep products the shop no longer sells. Check what would be imported plus the live deals, drop the
 // gone ones (they expire below) and refill from the next candidates, a few rounds at most.
 const dead = new Set<string>();
+const staleFeed = new Set(SHOPS.filter((x) => x.staleFeed).map((x) => x.slug));
 if (PREPARED && !flag('--no-page-check')) {
   const checked = new Map<string, PageState>();
+  const unknownBy = new Map<string, number>(); // "shop status" → count, to see who blocks the runner
   for (let round = 0; round < 4; round++) {
     const good = goodAll.filter((c) => !dead.has(snapKey(c.offer)));
     const want = [...new Set([...selectCands(good), ...good.filter((c) => live.has(snapKey(c.offer)))])].filter((c) => !checked.has(snapKey(c.offer)));
     if (!want.length) break;
     await mapPool(want, 8, async (c) => {
-      const state = await checkPage(c.offer.url);
+      const { state, status } = await checkPage(c.offer.url);
       checked.set(snapKey(c.offer), state);
-      if (state === 'gone' || state === 'moved') dead.add(snapKey(c.offer));
+      if (state === 'unknown') unknownBy.set(`${c.offer.shop} ${status}`, (unknownBy.get(`${c.offer.shop} ${status}`) ?? 0) + 1);
+      if (state === 'gone' || state === 'moved' || (state === 'unknown' && staleFeed.has(c.offer.shop))) dead.add(snapKey(c.offer));
     });
     // a shop that redirects most feed URLs (tracking or old URL scheme) is not trusted on "moved"
     const byShop = new Map<string, { n: number; moved: number }>();
@@ -211,6 +214,7 @@ if (PREPARED && !flag('--no-page-check')) {
   }
   const count = (st: PageState) => [...checked.values()].filter((x) => x === st).length;
   console.log(`product pages: ${checked.size} checked — ${count('gone')} gone (404), ${count('moved')} redirected away, ${count('unknown')} unknown (blocked/slow); ${dead.size} skipped or expired`);
+  console.log(`  unknown by shop/status: ${[...unknownBy].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}×${n}`).join(', ') || '-'}`);
   for (const k of dead) console.log(`  page ${checked.get(k)}: ${k} ${goodAll.find((c) => snapKey(c.offer) === k)?.offer.url ?? ''}`);
 }
 const goodCands = goodAll.filter((c) => !dead.has(snapKey(c.offer)));

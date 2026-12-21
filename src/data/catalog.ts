@@ -25,7 +25,7 @@ export const SHOPS: Shop[] = ([
   { slug: 'notino', name: 'Notino', domain: 'notino.cz', hosts: ['www.notino.cz'], cj: '4510889', defaultCategory: 'krasa-zdravi' },
   { slug: 'drmax', name: 'Dr.Max', domain: 'drmax.cz', hosts: ['www.drmax.cz'], cj: '4883722', defaultCategory: 'krasa-zdravi' },
   { slug: 'bambule', name: 'Bambule', domain: 'bambule.cz', hosts: ['www.bambule.cz'], cj: '4949011', defaultCategory: 'hracky' },
-  { slug: '4kids', name: '4kids', domain: '4kids.cz', hosts: ['www.4kids.cz'], cj: '5153670', defaultCategory: 'hracky' },
+  { slug: '4kids', name: '4kids', domain: '4kids.cz', hosts: ['www.4kids.cz'], cj: '5153670', defaultCategory: 'hracky', staleFeed: true },
   { slug: 'albi', name: 'Albi', domain: 'albi.cz', hosts: ['albi.cz', 'www.albi.cz'], cj: '5343940', defaultCategory: 'hracky' },
   { slug: 'superzoo', name: 'SUPERZOO', domain: 'superzoo.cz', hosts: ['www.superzoo.cz'], cj: '4758296', defaultCategory: 'zvirata' },
   { slug: 'obi', name: 'OBI', domain: 'obi.cz', hosts: ['www.obi.cz'], cj: '6857406', defaultCategory: 'dum-zahrada' },

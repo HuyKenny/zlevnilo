@@ -29,7 +29,7 @@ export function classifyPage(orig: string, status: number, finalUrl: string): Pa
   return 'moved';
 }
 
-export async function checkPage(url: string, timeoutMs = 15_000): Promise<PageState> {
+export async function checkPage(url: string, timeoutMs = 15_000): Promise<{ state: PageState; status: number }> {
   try {
     const res = await fetch(url, {
       redirect: 'follow',
@@ -37,9 +37,9 @@ export async function checkPage(url: string, timeoutMs = 15_000): Promise<PageSt
       headers: { 'user-agent': 'ZlevniloBot/1.0 (+https://zlevnilo.cz)', accept: 'text/html' },
     });
     await res.body?.cancel().catch(() => {});
-    return classifyPage(url, res.status, res.url || url);
+    return { state: classifyPage(url, res.status, res.url || url), status: res.status };
   } catch {
-    return 'unknown';
+    return { state: 'unknown', status: 0 }; // timeout or connection refused
   }
 }
 

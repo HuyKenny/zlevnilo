@@ -76,6 +76,8 @@ export interface Shop {
    * Its deals then come only from comparing shops or from real drops between our checks.
    */
   ignoreListPrice?: boolean;
+  /** The feed keeps products the shop no longer sells: a deal needs a product page proven to exist (blocked = skipped). */
+  staleFeed?: boolean;
 }
 
 export interface Category {
