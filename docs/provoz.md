@@ -62,7 +62,7 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
   podle `_routes.json`), D1 `zlevnilo-prod` (weur), tarif Free, 0 Kč. Worker slot se nepoužil (účet má 100/100 Workerů).
 - DNS: apex i www = CNAME na `zlevnilo.pages.dev` (proxy), www → apex 301.
 - WAF a rate limit na zóně (pravidla se spravují mimo tento repozitář).
-- E-maily zatím nejsou: `MAIL_MODE=off` → přihlášení vrací poctivou hlášku „spouštíme v nejbližších dnech“, nic se neukládá ani neposílá.
+- E-maily: od 21. 12. 2026 Emailit (`MAIL_MODE=emailit`). Přepnutí zpět na hosty: Pages `MAIL_MODE=off` + smazat repo proměnnou `ZL_MAIL_MODE` + quick deploy.
   Hlasování, komentáře a hlídání proto zatím nejdou (čeká na odesílatele pošty).
 - Obnova dat: `scripts/deploy-prod.sh` (import → D1 → export → build → deploy), `--fetch` stáhne i CJ (~45 min), `--quick` = jen rebuild.
   Každou noc ve 23:05 SEČ to dělá GitHub Actions (`.github/workflows/refresh.yml`, veřejné repo = minuty zdarma); ruční běh Actions → refresh → `quick` (jen rebuild) / `import` / `full`.
@@ -98,7 +98,7 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 1. **Slot pro Worker**: účet má 100/100 Workerů. Varianta A: Cloudflare Pages s Functions (`/api/*`, `/go/*`) – nezabírá slot Workeru.
    Varianta B: uvolnit jeden nepoužívaný Worker. Kód funguje v obou (Worker je jen `fetch` handler).
 2. **Doména a DNS** – zóna zlevnilo.cz je na Cloudflare aktivní (Free), DNS zatím míří na parkovací stránku WEDOS. Nic se neměnilo, nic není nasazené.
-3. **Odesílání e-mailů** – kód umí Resend i Emailit (viz výše); chybí klíč poskytovatele a ověřená doména zlevnilo.cz.
+3. **Odesílání e-mailů** – hotovo 21. 12. 2026: Emailit (sdílený workspace s pranicky.cz, free 100 e-mailů/den dohromady), doména zlevnilo.cz ověřená (DNS v CF: MX+SPF `emailit.`, DKIM `emailit._domainkey`, DMARC p=none), Pages `MAIL_MODE=emailit`, `MAIL_FROM`, secret `EMAILIT_API_KEY`, repo proměnná `ZL_MAIL_MODE=emailit`, `ADMIN_EMAILS=h@huy.cz`.
 4. **Feedy obchodů** – importér umí Google XML i Heureka XML; pro ostrý běh se doplní `FEEDS_JSON` do secrets.
 
 ## Stav integrací
