@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import VoteBox from './VoteBox.astro';
+import ShopLogo from './ShopLogo.astro';
 import type { Deal } from '@/lib/types';
 import { shopBySlug } from '@/data/catalog';
 import { couponBadge, couponTerms, couponText, daysLeft, endDay } from '@/lib/coupons';
@@ -29,7 +30,7 @@ const peek = d.code ? d.code.slice(-2) : '';
     <span>{d.code ? 'Kód' : 'Akce'}</span>
   </div>
   <div class="coupon-body">
-    {showShop && shop && <a class="coupon-shop" href={`/kupony/${shop.slug}/`}>{shop.name}</a>}
+    {showShop && shop && <a class="coupon-shop" href={`/kupony/${shop.slug}/`}><ShopLogo shop={shop} w={72} h={22} /><span>{shop.name}</span></a>}
     <H class="coupon-title">{typo(text)}</H>
     <p class="coupon-meta">
       <span class:list={['coupon-valid', { 'is-warn': live && left != null && left <= 3 }]}><Icon name="clock" />{validity}</span>

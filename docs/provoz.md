@@ -117,6 +117,10 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - Odkaz: čistá URL produktu + `idp=9648&banner_id=145760` (`linkParams` v katalogu, `directLink` / `cleanProductUrl` v `src/lib/url.ts`); feedové `idp=2729&banner_id=22435` a dvojité lomítko se odstraní. `/go/` pustí jen URL Alzy s přesně našimi parametry.
 - Oprava parseru: `condition` „New“ s velkým písmenem dřív znamenalo „použité“ a celý feed vypadl.
 
+## Loga obchodů a rozcestník /kupony/ (21. 12. 2026)
+- Loga: `public/img/shops/<slug>.webp` (max 240×80, ≤ 8 kB) + rozměry v `src/data/shop-logos.json`, komponenta `ShopLogo.astro` (bez loga barevná iniciála). Zdroj = knihovna obchodů kuponmat.cz, skript `scripts/zlevnilo/shop-logos.py` ve workspace (náhled ke kontrole očima, `--apply`, `--only=slug`). Nový obchod → spustit pro jeho slug.
+- `/kupony/`: jedno pole hledá obchody i kódy (bez diakritiky), filtry kategorie a druhu slevy, řazení, stav v URL (`?q=&kat=&typ=&razeni=`, kanonická zůstává `/kupony/`). Klientský kód `src/client/kupony.ts`. Z obchodu max. 4 nabídky, všechny na jeho stránce. Seznam A–Z obsahuje i obchody bez kódu, ale se zlevněným zbožím (odkaz na `/obchod/<slug>/`).
+
 ## Erotika 18+ (od 21. 12. 2026, Kenny)
 - Obchody s `adult: true` (eHub: Willi, DeepLove, Sexíček, EroticCity, Intimidea) → kategorie `erotika` (`hidden`). `DEALS` je nikdy neobsahuje, takže titulka, výpisy, hledání, hlídání, e-maily, kupóny i sitemapa je nevidí; jen `/kategorie/erotika/`, stránky těch obchodů a detaily akcí (`ADULT_DEALS`).
 - Tyto stránky: potvrzení věku (localStorage `zl:18`, fotky rozmazané do potvrzení), `noindex, nofollow`, bez canonical. Odkaz jen v patičce „Pro dospělé (18+)“ (rel=nofollow), když je aspoň jedna živá akce.

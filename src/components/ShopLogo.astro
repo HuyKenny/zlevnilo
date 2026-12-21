@@ -1,0 +1,15 @@
+---
+import type { Shop } from '@/lib/types';
+import { monoHue, shopLogo } from '@/lib/shop-logo';
+
+interface Props { shop: Shop; w?: number; h?: number; class?: string; lazy?: boolean }
+const { shop, w = 120, h = 40, class: cls = '', lazy = true } = Astro.props;
+const logo = shopLogo(shop.slug, w, h);
+---
+<span class:list={['shop-logo', cls, { 'is-mono': !logo }]} style={`--lw:${w}px;--lh:${h}px${logo ? '' : `;--hue:${monoHue(shop)}`}`}>
+  {logo ? (
+    <img src={logo.src} width={logo.w} height={logo.h} alt={shop.name} loading={lazy ? 'lazy' : undefined} decoding="async" />
+  ) : (
+    <span class="shop-logo-mono" role="img" aria-label={shop.name}>{shop.name.slice(0, 1).toUpperCase()}</span>
+  )}
+</span>

@@ -36,7 +36,7 @@ const headersFile = path.join(ROOT, 'dist/_headers');
 if (!fs.existsSync(headersFile)) {
   fs.writeFileSync(
     headersFile,
-    `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/p/*\n  Cache-Control: public, max-age=2592000\n`,
+    `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/img/p/*\n  Cache-Control: public, max-age=2592000\n\n/img/shops/*\n  Cache-Control: public, max-age=604800\n`,
   );
 }
 console.log(`pages bundle: _worker.js ${(fs.statSync(path.join(ROOT, 'dist/_worker.js')).size / 1024).toFixed(0)} KB, _routes.json`);

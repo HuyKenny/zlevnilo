@@ -5,6 +5,7 @@ import Icon from '@/components/Icon.astro';
 import CouponCard from '@/components/CouponCard.astro';
 import CouponDialog from '@/components/CouponDialog.astro';
 import DealCard from '@/components/DealCard.astro';
+import ShopLogo from '@/components/ShopLogo.astro';
 import { couponBadge, couponShopIndexable, couponShops, couponText, endedCoupons, liveCoupons, monthYear, relatedCouponShops } from '@/lib/coupons';
 import { BUILD_NOW, FEED, USING_SAMPLE } from '@/lib/deals';
 import { isLive, sortDeals } from '@/lib/ranking';
@@ -49,7 +50,7 @@ const watch = `/hlidani/?q=${encodeURIComponent(shop.name)}`;
   <Crumbs items={crumbs} />
   <div class="page coupons-page">
     <header class="panel shop-head">
-      <span class="shop-mono" aria-hidden="true">{shop.name.slice(0, 1).toUpperCase()}</span>
+      <ShopLogo shop={shop} w={168} h={64} class="shop-head-logo" lazy={false} />
       <div>
         <h1>Slevové kódy {shop.name} <span class="h1-month">– {month}</span></h1>
         <p class="shop-stats">
@@ -112,7 +113,7 @@ const watch = `/hlidani/?q=${encodeURIComponent(shop.name)}`;
             <h2>Kódy dalších obchodů</h2>
             <ul class="shop-mini">
               {related.map((s) => (
-                <li><a href={`/kupony/${s.shop.slug}/`}><span class="shop-mono sm" aria-hidden="true">{s.shop.name.slice(0, 1).toUpperCase()}</span><span><b>{s.shop.name}</b><small>{s.live} {s.live === 1 ? 'nabídka' : s.live < 5 ? 'nabídky' : 'nabídek'}{s.best && ` · ${s.best}`}</small></span></a></li>
+                <li><a href={`/kupony/${s.shop.slug}/`}><ShopLogo shop={s.shop} w={64} h={28} /><span><b>{s.shop.name}</b><small>{s.live} {s.live === 1 ? 'nabídka' : s.live < 5 ? 'nabídky' : 'nabídek'}{s.best && ` · ${s.best}`}</small></span></a></li>
               ))}
             </ul>
             <p><a href="/kupony/">Všechny obchody s kódy</a></p>

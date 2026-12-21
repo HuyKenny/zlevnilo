@@ -3,54 +3,220 @@ import Base from '@/layouts/Base.astro';
 import Crumbs from '@/components/Crumbs.astro';
 import CouponCard from '@/components/CouponCard.astro';
 import CouponDialog from '@/components/CouponDialog.astro';
-import { couponBadge, couponShops, liveCoupons, monthYear } from '@/lib/coupons';
-import { USING_SAMPLE } from '@/lib/deals';
+import Icon from '@/components/Icon.astro';
+import ShopLogo from '@/components/ShopLogo.astro';
+import { SHOPS, CATEGORIES, categoryBySlug } from '@/data/catalog';
+import { couponBadge, couponShops, couponText, liveCoupons, monthYear } from '@/lib/coupons';
+import { BUILD_NOW, DEALS, USING_SAMPLE, isAdultShop } from '@/lib/deals';
+import { isLive } from '@/lib/ranking';
+import { shopLogo } from '@/lib/shop-logo';
+import type { Deal, Shop } from '@/lib/types';
 
+/**
+ * Coupon hub: one search box for shops AND codes, filters (category, kind of discount), sorting,
+ * shop logos, and every shop A–Z (with codes, or at least discounted goods). Filtering runs in the browser
+ * (src/client/kupony.ts); without JavaScript the page is a plain list.
+ */
 const all = liveCoupons();
-// best codes now: codes only, biggest percentage first, at most two per shop
-const perShop = new Map<string, number>();
-const pct = (d: (typeof all)[number]) => Number(couponBadge(d).match(/−(\d+) %/)?.[1] ?? 0);
-const top = all.filter((d) => d.code).sort((a, b) => pct(b) - pct(a)).filter((d) => (perShop.set(d.shop, (perShop.get(d.shop) ?? 0) + 1).get(d.shop)! <= 2)).slice(0, 24);
-const shops = couponShops.filter((s) => s.live > 0);
-const letters = [...new Set(shops.map((s) => s.shop.name[0]!.toLocaleUpperCase('cs')))];
+const PER_SHOP = 4; // a wine shop with 200 promotions must not bury the rest: its page has them all
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const topCat = (slug?: string) => {
+  const c = slug ? categoryBySlug(slug) : undefined;
+  return c?.parent ?? c?.slug ?? 'ostatni';
+};
+const pct = (d: Deal) => Number(couponBadge(d).match(/−(\d+) %/)?.[1] ?? 0);
+const kc = (d: Deal) => Number(couponBadge(d).match(/−([\d ]+) Kč/)?.[1]?.replace(/ /g, '') ?? 0);
+const kindOf = (d: Deal) => {
+  const b = couponBadge(d);
+  return [d.code ? 'kod' : 'akce', b.includes('%') ? 'procenta' : '', b.includes('Kč') && b.startsWith('−') ? 'koruny' : '', b === 'Doprava zdarma' ? 'doprava' : ''].filter(Boolean).join(' ');
+};
+
+// recommended order: codes first, then the biggest saving, then the newest; at most PER_SHOP per shop
+const ranked = [...all].sort((a, b) => Number(!!b.code) - Number(!!a.code) || pct(b) - pct(a) || kc(b) - kc(a) || Date.parse(b.createdAt) - Date.parse(a.createdAt));
+const seen = new Map<string, number>();
+const list = ranked.filter((d) => (seen.set(d.shop, (seen.get(d.shop) ?? 0) + 1).get(d.shop)! <= PER_SHOP));
+const hiddenByCap = all.length - list.length;
+const FIRST = 24;
+
+// every shop a visitor may look for: with live codes, or with discounted goods (adult shops stay in their hidden category)
+const liveDeals = new Map<string, number>();
+for (const d of DEALS) if (d.kind !== 'coupon' && isLive(d, BUILD_NOW)) liveDeals.set(d.shop, (liveDeals.get(d.shop) ?? 0) + 1);
+const couponOf = new Map(couponShops.map((s) => [s.shop.slug, s]));
+interface Row { shop: Shop; live: number; codes: number; best: string | null; deals: number; cat: string }
+const rows: Row[] = SHOPS.filter((s) => !isAdultShop(s.slug))
+  .map((shop) => {
+    const c = couponOf.get(shop.slug);
+    return { shop, live: c?.live ?? 0, codes: c?.codes ?? 0, best: c?.best ?? null, deals: liveDeals.get(shop.slug) ?? 0, cat: topCat(shop.defaultCategory) };
+  })
+  .filter((r) => r.live > 0 || r.deals > 0)
+  .sort((a, b) => a.shop.name.localeCompare(b.shop.name, 'cs'));
+const withCoupons = rows.filter((r) => r.live > 0);
+const letterOf = (r: Row) => {
+  const l = plain(r.shop.name[0]!).toUpperCase();
+  return /[A-Z]/.test(l) ? l : '#';
+};
+const letters = [...new Set(rows.map(letterOf))];
+
+// popular: shops people know (logo, codes and goods), shown as a logo wall above the list
+const popular = [...rows]
+  .filter((r) => shopLogo(r.shop.slug, 1, 1) && r.live > 0)
+  .sort((a, b) => b.codes * 3 + b.live + b.deals / 4 - (a.codes * 3 + a.live + a.deals / 4))
+  .slice(0, 12);
+
+// category chips: only categories that have a shop with codes
+const catCount = new Map<string, number>();
+for (const d of list) {
+  const c = topCat(SHOPS.find((s) => s.slug === d.shop)?.defaultCategory);
+  catCount.set(c, (catCount.get(c) ?? 0) + 1);
+}
+const cats = CATEGORIES.filter((c) => !c.parent && !c.hidden && catCount.has(c.slug));
+const kinds = [
+  { key: 'kod', label: 'Se slevovým kódem', n: list.filter((d) => d.code).length },
+  { key: 'procenta', label: 'Sleva v %', n: list.filter((d) => kindOf(d).includes('procenta')).length },
+  { key: 'koruny', label: 'Sleva v Kč', n: list.filter((d) => kindOf(d).includes('koruny')).length },
+  { key: 'doprava', label: 'Doprava zdarma', n: list.filter((d) => kindOf(d).includes('doprava')).length },
+].filter((k) => k.n > 0);
+
+const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n > 1 && n < 5 ? few : many);
 const month = monthYear();
+const codes = all.filter((d) => d.code).length;
 const indexable = all.length >= 2 && !USING_SAMPLE;
 const crumbs = [{ name: 'Zlevnilo', href: '/' }, { name: 'Kupóny' }];
-const jsonLd = indexable ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Zlevnilo', item: new URL('/', Astro.site).href }, { '@type': 'ListItem', position: 2, name: 'Kupóny' }] } : undefined;
+const jsonLd = indexable
+  ? [
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Zlevnilo', item: new URL('/', Astro.site).href }, { '@type': 'ListItem', position: 2, name: 'Kupóny' }] },
+      { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Obchody se slevovými kódy', itemListElement: withCoupons.slice(0, 50).map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `${r.shop.name} slevové kódy`, url: new URL(`/kupony/${r.shop.slug}/`, Astro.site).href })) },
+    ]
+  : undefined;
+const shopHref = (r: Row) => (r.live > 0 ? `/kupony/${r.shop.slug}/` : `/obchod/${r.shop.slug}/`);
+const shopInfo = (r: Row) =>
+  r.live > 0
+    ? `${r.live} ${plural(r.live, 'nabídka', 'nabídky', 'nabídek')}${r.codes ? `, ${r.codes} s kódem` : ''}`
+    : `${r.deals} ${plural(r.deals, 'zlevněný produkt', 'zlevněné produkty', 'zlevněných produktů')}`;
 ---
-<Base title={`Slevové kódy a kupóny – ${month}`} description={`${all.length} platných slevových kódů a akcí z ${shops.length} českých e-shopů. Podmínky a platnost u každého kódu, obnovujeme každou noc.`}
+<Base title={`Slevové kódy a kupóny – ${month}`} description={`${all.length} platných slevových kódů a akcí z ${withCoupons.length} českých e-shopů. Hledejte podle obchodu, filtrujte podle kategorie a druhu slevy, obnovujeme každou noc.`}
   canonical={indexable ? '/kupony/' : null} noindex={!indexable} active="kupony" jsonLd={jsonLd}>
   <Crumbs items={crumbs} />
-  <div class="page coupons-page">
-    <header class="panel shop-head">
-      <div>
-        <h1>Slevové kódy a kupóny <span class="h1-month">– {month}</span></h1>
-        <p class="shop-stats"><b>{all.length}</b> platných kódů a akcí z <b>{shops.length}</b> obchodů. Klikněte na „Zobrazit kód“: kód zkopírujeme a obchod otevřeme v nové záložce.</p>
-        <p class="shop-links"><a href="#h-shops">Obchody od A do Z</a></p>
-      </div>
+  <div class="page coupons-page kh" data-kupony>
+    <header class="panel kh-hero">
+      <h1>Slevové kódy a kupóny <span class="h1-month">– {month}</span></h1>
+      <p class="kh-lead"><b>{all.length}</b> platných kódů a akcí, z toho <b>{codes}</b> se slevovým kódem, z <b>{withCoupons.length}</b> obchodů. Seznam obnovujeme každou noc.</p>
+      <form class="kh-search" role="search" action="/kupony/" onsubmit="return false">
+        <label for="kh-q" class="sr-only">Hledat obchod nebo slevový kód</label>
+        <Icon name="search" />
+        <input id="kh-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Hledat obchod nebo kód…" data-q />
+        <button type="button" class="kh-clear" data-clear hidden aria-label="Vymazat hledání"><Icon name="x" /></button>
+      </form>
+      <ol class="kh-steps" aria-label="Jak použít kód">
+        <li><span>1</span>Najděte obchod nebo kód</li>
+        <li><span>2</span>Kód zkopírujeme, obchod otevřeme</li>
+        <li><span>3</span>V košíku kód vložte</li>
+      </ol>
     </header>
 
-    {top.length > 0 && (
-      <section aria-labelledby="h-top" class="sec">
-        <h2 id="h-top" class="sec-h">Nejlepší kódy teď</h2>
-        <ol class="coupons">{top.map((d) => <li><CouponCard deal={d} showShop /></li>)}</ol>
+    {popular.length > 0 && (
+      <section class="kh-popular" aria-labelledby="h-pop" data-when-idle>
+        <h2 id="h-pop" class="sec-h">Oblíbené obchody</h2>
+        <ul class="logo-wall">
+          {popular.map((r) => (
+            <li>
+              <a href={shopHref(r)}>
+                <ShopLogo shop={r.shop} w={128} h={44} lazy={false} />
+                <span class="lw-name">{r.shop.name}</span>
+                <span class="lw-info">{r.codes ? `${r.codes} ${plural(r.codes, 'kód', 'kódy', 'kódů')}` : shopInfo(r)}{r.best && <b> · {r.best}</b>}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
     )}
 
-    <section aria-labelledby="h-shops" class="panel sec">
-      <h2 id="h-shops">Obchody s kódy od A do Z</h2>
+    <section class="kh-hits" aria-labelledby="h-hits" data-hits hidden>
+      <h2 id="h-hits" class="sec-h">Obchody</h2>
+      <ul class="shop-grid" data-hits-list></ul>
+    </section>
+
+    <section aria-labelledby="h-codes" class="sec kh-codes">
+      <div class="kh-bar">
+        <h2 id="h-codes" class="sec-h">Kódy a akce <span class="kh-count" data-count aria-live="polite">{list.length}</span></h2>
+        <label class="kh-sort">
+          <span>Řadit</span>
+          <select data-sort>
+            <option value="doporucene">Doporučené</option>
+            <option value="sleva">Největší sleva</option>
+            <option value="konci">Končí nejdřív</option>
+            <option value="nove">Nejnovější</option>
+          </select>
+        </label>
+      </div>
+      <div class="kh-filters" role="group" aria-label="Filtry">
+        <div class="kh-chips" data-cats>
+          <button type="button" class="kh-chip" aria-pressed="true" data-cat="">Vše</button>
+          {cats.map((c) => (
+            <button type="button" class="kh-chip" aria-pressed="false" data-cat={c.slug}>{c.icon && <Icon name={c.icon} />}{c.name}</button>
+          ))}
+        </div>
+        <div class="kh-chips kh-kinds" data-kinds>
+          {kinds.map((k) => <button type="button" class="kh-chip is-kind" aria-pressed="false" data-kind={k.key}>{k.label}</button>)}
+        </div>
+      </div>
+
+      <ol class="coupons" data-list>
+        {list.map((d, i) => {
+          const shop = SHOPS.find((s) => s.slug === d.shop);
+          return (
+            <li
+              hidden={i >= FIRST}
+              data-item
+              data-rank={i}
+              data-shop={d.shop}
+              data-cat={topCat(shop?.defaultCategory)}
+              data-kind={kindOf(d)}
+              data-save={pct(d) * 1000 + Math.min(kc(d), 999)}
+              data-exp={d.expiresAt ? Date.parse(d.expiresAt) : 9e15}
+              data-new={Date.parse(d.createdAt)}
+              data-text={plain(`${shop?.name ?? ''} ${shop?.domain ?? ''} ${couponText(d)} ${couponBadge(d)}`)}
+            >
+              <CouponCard deal={d} showShop />
+            </li>
+          );
+        })}
+      </ol>
+      <div class="kh-empty panel" data-empty hidden>
+        <p data-empty-none><b>Nic takového teď nemáme.</b> Zkuste jiný obchod nebo zrušte filtry. Kód do obchodu, který tu chybí, vám pohlídáme.</p>
+        <p data-empty-shop hidden><b>Slevový kód pro tento obchod teď nemáme.</b> Zlevněné zboží najdete na stránce obchodu výše. Nový kód vám pohlídáme.</p>
+        <p class="kh-empty-acts"><button type="button" class="btn btn-outline" data-reset>Zrušit filtry</button><a class="btn btn-outline" href="/hlidani/" data-watch><Icon name="bell" />Hlídat nové kódy</a></p>
+      </div>
+      <p class="more" data-more-wrap hidden={list.length <= FIRST}><button type="button" class="btn btn-outline" data-more>Zobrazit další kódy</button></p>
+      {hiddenByCap > 0 && <p class="kh-note">Z každého obchodu ukazujeme nejvýš {PER_SHOP} nabídky. Všechny najdete na stránce obchodu.</p>}
+    </section>
+
+    <section aria-labelledby="h-shops" class="panel sec kh-az">
+      <div class="kh-bar">
+        <h2 id="h-shops">Všechny obchody od A do Z</h2>
+        <label class="kh-toggle"><input type="checkbox" data-only-codes /> Jen obchody s kódy</label>
+      </div>
       <nav class="az" aria-label="Písmena">{letters.map((l) => <a href={`#pismeno-${l}`}>{l}</a>)}</nav>
       {letters.map((l) => (
-        <div class="az-group" id={`pismeno-${l}`}>
+        <div class="az-group" id={`pismeno-${l}`} data-group>
           <h3>{l}</h3>
-          <ul class="shop-tiles">
-            {shops.filter((s) => s.shop.name[0]!.toLocaleUpperCase('cs') === l).map((s) => (
-              <li><a href={`/kupony/${s.shop.slug}/`}><b>{s.shop.name}</b><small>{s.live} {s.live === 1 ? 'nabídka' : s.live < 5 ? 'nabídky' : 'nabídek'}{s.codes > 0 && `, ${s.codes} s kódem`}</small>{s.best && <span class="tile-badge">{s.best}</span>}</a></li>
+          <ul class="shop-grid">
+            {rows.filter((r) => letterOf(r) === l).map((r) => (
+              <li data-shop-tile data-cat={r.cat} data-codes={r.live} data-text={plain(`${r.shop.name} ${r.shop.domain}`)}>
+                <a href={shopHref(r)} class:list={['shop-card', { 'no-codes': r.live === 0 }]}>
+                  <ShopLogo shop={r.shop} w={112} h={36} />
+                  <span class="sc-name">{r.shop.name}</span>
+                  <span class="sc-info">{shopInfo(r)}</span>
+                  {r.best && <span class="tile-badge">{r.best}</span>}
+                </a>
+              </li>
             ))}
           </ul>
         </div>
       ))}
+      <p class="kh-tm">Loga a názvy obchodů patří jejich majitelům a slouží jen k označení obchodu.</p>
     </section>
   </div>
   <CouponDialog />
+  <script src="../../client/kupony.ts"></script>
 </Base>
