@@ -16,7 +16,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { EHUB_AID, SHOPS } from '../src/data/catalog.ts';
 import { THRESHOLDS } from '../src/import/evaluate.ts';
 import { effectivePrice, googleItem, heurekaItem, type Item, type Offer } from '../src/import/parse.ts';
-import { apLink, cleanProductUrl, directLink, isPublicHost } from '../src/lib/url.ts';
+import { apLink, cleanProductUrl, dgLink, directLink, isPublicHost } from '../src/lib/url.ts';
 import type { Shop } from '../src/lib/types.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -160,6 +160,7 @@ export function unwrapTracked(url: string): string {
     // AffiliatePort re-exports feeds of other networks with their click links: Rakuten (murl), Awin (ued)
     if (u.hostname === 'click.linksynergy.com') return u.searchParams.get('murl') ?? url;
     if (/(^|\.)awin1\.com$/.test(u.hostname)) return u.searchParams.get('ued') ?? url;
+    if (u.hostname === 'go.dognet.com') return u.searchParams.get('url') ?? url;
   } catch {
     /* not a URL: the host check drops it */
   }
@@ -216,13 +217,15 @@ async function probe(file: string) {
 async function main() {
   const pi = process.argv.indexOf('--probe');
   if (pi > 0) return probe(process.argv[pi + 1]!);
-  const raw = process.env.FEEDS_JSON?.trim();
-  if (!raw) throw new Error('FEEDS_JSON is not set (inline JSON or a file path)');
+  let raw = process.env.FEEDS_JSON?.trim();
+  if (!raw) throw new Error('FEEDS_JSON is not set (inline JSON, "gz:" + base64 of gzipped JSON, or a file path)');
+  // the secret is stored gzipped (GitHub caps a secret at 48 KB; 22. 12. 2026 the plain list passed 40 KB)
+  if (raw.startsWith('gz:')) raw = zlib.gunzipSync(Buffer.from(raw.slice(3), 'base64')).toString('utf8');
   const feeds = JSON.parse(raw.startsWith('[') ? raw : fs.readFileSync(raw, 'utf8')) as { shop?: string; url: string }[];
   const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
   const jobs = feeds
     .filter((f) => f.shop && (!only.length || only.includes(f.shop)))
-    .map((f) => ({ url: f.url, shop: SHOPS.find((s) => s.slug === f.shop && (s.ehub || s.linkParams || s.ap)) }))
+    .map((f) => ({ url: f.url, shop: SHOPS.find((s) => s.slug === f.shop && (s.ehub || s.linkParams || s.ap || s.dg)) }))
     .filter((j): j is { url: string; shop: Shop } => !!j.shop);
   fs.mkdirSync(OUT, { recursive: true });
   const reportFile = path.join(OUT, 'fetch-report.json');
@@ -256,7 +259,7 @@ async function main() {
           // only what can ever become a deal is stored (the importer drops the rest anyway): ~6 M → ~3 M lines
           if (!o.inStock || !o.isNew || effectivePrice(o) < THRESHOLDS.minPrice) { st.skipped++; return; }
           st.offers++;
-          gz.write(JSON.stringify({ ...o, go: ehubLink(shop, o.url) ?? (shop.ap?.deep ? apLink(shop, o.url) : null) ?? directLink(shop, o.url) }) + '\n');
+          gz.write(JSON.stringify({ ...o, go: ehubLink(shop, o.url) ?? (shop.ap?.deep ? apLink(shop, o.url) : null) ?? dgLink(shop, o.url) ?? directLink(shop, o.url) }) + '\n');
         }, st);
       } catch (e) {
         // a cut stream (size cap, dropped connection) still leaves complete items behind: keep them, report the cut

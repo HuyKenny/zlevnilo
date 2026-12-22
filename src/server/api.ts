@@ -3,7 +3,7 @@ import { z } from 'zod';
 z.config(z.locales.cs());
 import { CATEGORIES, EHUB_AID, SHOPS, shopBySlug } from '../data/catalog';
 import { slugify } from '../lib/format';
-import { apLink, directLink, normalizeUrl, safeNext, shopForUrl, trackedLink } from '../lib/url';
+import { apLink, dgLink, directLink, normalizeUrl, safeNext, shopForUrl, trackedLink } from '../lib/url';
 import { bannerById, bannerClickUrl } from '../lib/ads';
 import { consumeLoginToken, createLoginToken, currentUser, logout, requireRole, requireUser } from './auth';
 import { notifyAlerts, unsubscribeToken, type DealForAlert } from './alerts';
@@ -483,6 +483,8 @@ async function goShop(env: Env, slug: string): Promise<Response> {
   if (direct && trackedLink(direct, home)) return redirect(direct, 302, headers);
   const ap = apLink(shop, home);
   if (ap && trackedLink(ap, home)) return redirect(ap, 302, headers);
+  const dg = dgLink(shop, home);
+  if (dg && trackedLink(dg, home)) return redirect(dg, 302, headers);
   if (shop.ehub) {
     const u = `https://ehub.cz/system/scripts/click.php?a_aid=${EHUB_AID}&a_bid=${encodeURIComponent(shop.ehub)}&desturl=${encodeURIComponent(home)}`;
     if (trackedLink(u, home)) return redirect(u, 302, headers);

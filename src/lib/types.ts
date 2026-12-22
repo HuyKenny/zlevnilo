@@ -73,6 +73,8 @@ export interface Shop {
   cj?: string; /** eHub campaign a_bid (public, part of every click link) */ ehub?: string;
   /** AffiliatePort offer (partner AP_PARTNER) and how it takes a deep link: sub_id5 / deep_link, null = homepage only. */
   ap?: { o: string; deep: 'sub_id5' | 'deep_link' | null };
+  /** Dognet campaign id (links go through our channel DG_CHID with the target page in `url`). */
+  dg?: { c: string };
   /** Category for products whose own category does not match a rule. */
   defaultCategory?: string;
   /**

@@ -1,0 +1,1970 @@
+{
+ "shops": [
+  {
+   "slug": "4home",
+   "name": "4Home.cz",
+   "domain": "4home.cz",
+   "hosts": [
+    "4home.cz",
+    "www.4home.cz"
+   ],
+   "dg": {
+    "c": "4857"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "ajprodukty",
+   "name": "Ajprodukty.cz",
+   "domain": "ajprodukty.cz",
+   "hosts": [
+    "ajprodukty.cz",
+    "www.ajprodukty.cz"
+   ],
+   "dg": {
+    "c": "3495"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "alphega",
+   "name": "Alphega.cz",
+   "domain": "alphega.cz",
+   "hosts": [
+    "alphega.cz",
+    "www.alphega.cz"
+   ],
+   "dg": {
+    "c": "623"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "amazestore",
+   "name": "Amazestore.cz",
+   "domain": "amazestore.cz",
+   "hosts": [
+    "amazestore.cz",
+    "www.amazestore.cz"
+   ],
+   "dg": {
+    "c": "6425"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "ambeauty",
+   "name": "ambeauty.cz",
+   "domain": "ambeauty.cz",
+   "hosts": [
+    "ambeauty.cz",
+    "www.ambeauty.cz"
+   ],
+   "dg": {
+    "c": "101"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "amk-decor",
+   "name": "AMK-decor.cz",
+   "domain": "amk-decor.cz",
+   "hosts": [
+    "amk-decor.cz",
+    "www.amk-decor.cz"
+   ],
+   "dg": {
+    "c": "6211"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "apoteus",
+   "name": "Apoteus.cz",
+   "domain": "apoteus.cz",
+   "hosts": [
+    "apoteus.cz",
+    "www.apoteus.cz"
+   ],
+   "dg": {
+    "c": "4157"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "aquatopshop",
+   "name": "AquaTopshop.cz",
+   "domain": "aquatopshop.cz",
+   "hosts": [
+    "aquatopshop.cz",
+    "www.aquatopshop.cz"
+   ],
+   "dg": {
+    "c": "1097"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "artmie",
+   "name": "Artmie.cz",
+   "domain": "artmie.cz",
+   "hosts": [
+    "artmie.cz",
+    "www.artmie.cz"
+   ],
+   "dg": {
+    "c": "2471"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "avita",
+   "name": "Avita.cz",
+   "domain": "avita.cz",
+   "hosts": [
+    "avita.cz",
+    "www.avita.cz"
+   ],
+   "dg": {
+    "c": "1127"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "balabim",
+   "name": "Balabim.cz",
+   "domain": "balabim.cz",
+   "hosts": [
+    "balabim.cz",
+    "www.balabim.cz"
+   ],
+   "dg": {
+    "c": "4001"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "batohbobby",
+   "name": "BatohBOBBY.cz",
+   "domain": "batohbobby.cz",
+   "hosts": [
+    "batohbobby.cz",
+    "www.batohbobby.cz"
+   ],
+   "dg": {
+    "c": "3417"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "biomineraly",
+   "name": "Biomineraly.cz",
+   "domain": "biomineraly.cz",
+   "hosts": [
+    "biomineraly.cz",
+    "www.biomineraly.cz"
+   ],
+   "dg": {
+    "c": "739"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "bombasleva",
+   "name": "Bombasleva.cz",
+   "domain": "bombasleva.cz",
+   "hosts": [
+    "bombasleva.cz",
+    "www.bombasleva.cz"
+   ],
+   "dg": {
+    "c": "5419"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "bubulakovo",
+   "name": "Bubulákovo.cz",
+   "domain": "bubulakovo.cz",
+   "hosts": [
+    "bubulakovo.cz",
+    "www.bubulakovo.cz"
+   ],
+   "dg": {
+    "c": "4383"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "budchlap",
+   "name": "Budchlap.cz",
+   "domain": "budchlap.cz",
+   "hosts": [
+    "budchlap.cz",
+    "www.budchlap.cz"
+   ],
+   "dg": {
+    "c": "4839"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "budsforbuddies",
+   "name": "budsforbuddies.com",
+   "domain": "budsforbuddies.com",
+   "hosts": [
+    "budsforbuddies.com",
+    "www.budsforbuddies.com"
+   ],
+   "dg": {
+    "c": "5751"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "canatura",
+   "name": "Canatura.com",
+   "domain": "canatura.com",
+   "hosts": [
+    "canatura.com",
+    "www.canatura.com"
+   ],
+   "dg": {
+    "c": "5291"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "cannapio",
+   "name": "Cannapio.cz",
+   "domain": "cannapio.cz",
+   "hosts": [
+    "cannapio.cz",
+    "www.cannapio.cz"
+   ],
+   "dg": {
+    "c": "1349"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "carneo",
+   "name": "Carneo.cz",
+   "domain": "carneo.cz",
+   "hosts": [
+    "carneo.cz",
+    "www.carneo.cz"
+   ],
+   "dg": {
+    "c": "5407"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "cisteobleceni",
+   "name": "CisteObleceni.cz",
+   "domain": "cisteobleceni.cz",
+   "hosts": [
+    "cisteobleceni.cz",
+    "www.cisteobleceni.cz"
+   ],
+   "dg": {
+    "c": "2833"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "cricksydog",
+   "name": "Cricksydog.cz",
+   "domain": "cricksydog.cz",
+   "hosts": [
+    "cricksydog.cz",
+    "www.cricksydog.cz"
+   ],
+   "dg": {
+    "c": "733"
+   },
+   "defaultCategory": "zvirata"
+  },
+  {
+   "slug": "cropp",
+   "name": "Cropp.com",
+   "domain": "cropp.com",
+   "hosts": [
+    "cropp.com",
+    "www.cropp.com"
+   ],
+   "dg": {
+    "c": "2601"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "dekorant",
+   "name": "Dekorant.cz",
+   "domain": "dekorant.cz",
+   "hosts": [
+    "dekorant.cz",
+    "www.dekorant.cz"
+   ],
+   "dg": {
+    "c": "581"
+   },
+   "defaultCategory": "kuchyne"
+  },
+  {
+   "slug": "dekoria-home",
+   "name": "Dekoria-home.cz",
+   "domain": "dekoria-home.cz",
+   "hosts": [
+    "dekoria-home.cz",
+    "www.dekoria-home.cz"
+   ],
+   "dg": {
+    "c": "2067"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "delife",
+   "name": "Delife.cz",
+   "domain": "delife.cz",
+   "hosts": [
+    "delife.cz",
+    "www.delife.cz"
+   ],
+   "dg": {
+    "c": "5123"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "desirel",
+   "name": "Desirel.cz",
+   "domain": "desirel.cz",
+   "hosts": [
+    "desirel.cz",
+    "www.desirel.cz"
+   ],
+   "dg": {
+    "c": "5955"
+   },
+   "defaultCategory": "erotika",
+   "adult": true
+  },
+  {
+   "slug": "dobrytextil",
+   "name": "DobrýTextil.cz",
+   "domain": "dobrytextil.cz",
+   "hosts": [
+    "dobrytextil.cz",
+    "www.dobrytextil.cz"
+   ],
+   "dg": {
+    "c": "3917"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "dokonalamoda",
+   "name": "Dokonalamoda.cz",
+   "domain": "dokonalamoda.cz",
+   "hosts": [
+    "dokonalamoda.cz",
+    "www.dokonalamoda.cz"
+   ],
+   "dg": {
+    "c": "1399"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "domibags",
+   "name": "DOMIbags.cz",
+   "domain": "domibags.cz",
+   "hosts": [
+    "domibags.cz",
+    "www.domibags.cz"
+   ],
+   "dg": {
+    "c": "3189"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "dyson",
+   "name": "Dyson.cz",
+   "domain": "dyson.cz",
+   "hosts": [
+    "dyson.cz",
+    "www.dyson.cz"
+   ],
+   "dg": {
+    "c": "425"
+   },
+   "defaultCategory": "domaci-spotrebice"
+  },
+  {
+   "slug": "e-kovani",
+   "name": "e-kovani.cz",
+   "domain": "e-kovani.cz",
+   "hosts": [
+    "e-kovani.cz",
+    "www.e-kovani.cz"
+   ],
+   "dg": {
+    "c": "5473"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "ejoytablety",
+   "name": "Ejoytablety.cz",
+   "domain": "ejoytablety.cz",
+   "hosts": [
+    "ejoytablety.cz",
+    "www.ejoytablety.cz"
+   ],
+   "dg": {
+    "c": "4617"
+   },
+   "defaultCategory": "erotika",
+   "adult": true
+  },
+  {
+   "slug": "elmich",
+   "name": "Elmich",
+   "domain": "elmich.cz",
+   "hosts": [
+    "elmich.cz",
+    "www.elmich.cz"
+   ],
+   "dg": {
+    "c": "5863"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "emi",
+   "name": "Emi.cz",
+   "domain": "emi.cz",
+   "hosts": [
+    "emi.cz",
+    "www.emi.cz"
+   ],
+   "dg": {
+    "c": "5629"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "emos",
+   "name": "EMOS.cz",
+   "domain": "emos.cz",
+   "hosts": [
+    "emos.cz",
+    "www.emos.cz"
+   ],
+   "dg": {
+    "c": "2001"
+   },
+   "defaultCategory": "domaci-spotrebice"
+  },
+  {
+   "slug": "enervit",
+   "name": "Enervit.cz",
+   "domain": "enervit.cz",
+   "hosts": [
+    "enervit.cz",
+    "www.enervit.cz"
+   ],
+   "dg": {
+    "c": "6449"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "estila-nabytek",
+   "name": "Estila-nabytek.cz",
+   "domain": "estila-nabytek.cz",
+   "hosts": [
+    "estila-nabytek.cz",
+    "www.estila-nabytek.cz"
+   ],
+   "dg": {
+    "c": "1317"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "exisport",
+   "name": "EXIsport.cz",
+   "domain": "exisport.cz",
+   "hosts": [
+    "exisport.cz",
+    "www.exisport.cz"
+   ],
+   "dg": {
+    "c": "1925"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "extraleginy",
+   "name": "Extraleginy.cz",
+   "domain": "extraleginy.cz",
+   "hosts": [
+    "extraleginy.cz",
+    "www.extraleginy.cz"
+   ],
+   "dg": {
+    "c": "285"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "feelpearls",
+   "name": "Feelpearls.cz",
+   "domain": "feelpearls.cz",
+   "hosts": [
+    "feelpearls.cz",
+    "www.feelpearls.cz"
+   ],
+   "dg": {
+    "c": "1471"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "fexi",
+   "name": "Fexi.cz",
+   "domain": "fexi.cz",
+   "hosts": [
+    "fexi.cz",
+    "www.fexi.cz"
+   ],
+   "dg": {
+    "c": "3363"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "filtrydokonvice",
+   "name": "Filtrydokonvice.cz",
+   "domain": "filtrydokonvice.cz",
+   "hosts": [
+    "filtrydokonvice.cz",
+    "www.filtrydokonvice.cz"
+   ],
+   "dg": {
+    "c": "5939"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "flamaro",
+   "name": "Flamaro.cz",
+   "domain": "flamaro.cz",
+   "hosts": [
+    "flamaro.cz",
+    "www.flamaro.cz"
+   ],
+   "dg": {
+    "c": "1241"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "floovia",
+   "name": "Floovia.cz",
+   "domain": "floovia.cz",
+   "hosts": [
+    "floovia.cz",
+    "www.floovia.cz"
+   ],
+   "dg": {
+    "c": "6405"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "foa",
+   "name": "Foa.cz",
+   "domain": "foa.cz",
+   "hosts": [
+    "foa.cz",
+    "www.foa.cz"
+   ],
+   "dg": {
+    "c": "5999"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "fotbalovydarek",
+   "name": "Fotbalovydarek.cz",
+   "domain": "fotbalovydarek.cz",
+   "hosts": [
+    "fotbalovydarek.cz",
+    "www.fotbalovydarek.cz"
+   ],
+   "dg": {
+    "c": "6085"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "fusakle",
+   "name": "Fusakle.cz",
+   "domain": "fusakle.cz",
+   "hosts": [
+    "fusakle.cz",
+    "www.fusakle.cz"
+   ],
+   "dg": {
+    "c": "543"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "garhome",
+   "name": "Garhome.cz",
+   "domain": "garhome.cz",
+   "hosts": [
+    "garhome.cz",
+    "www.garhome.cz"
+   ],
+   "dg": {
+    "c": "6351"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "gravon",
+   "name": "Gravon.cz",
+   "domain": "gravon.cz",
+   "hosts": [
+    "gravon.cz",
+    "www.gravon.cz"
+   ],
+   "dg": {
+    "c": "5995"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "gugenio",
+   "name": "Gugenio.cz",
+   "domain": "gugenio.cz",
+   "hosts": [
+    "gugenio.cz",
+    "www.gugenio.cz"
+   ],
+   "dg": {
+    "c": "251"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "hellococo",
+   "name": "Hellococo.cz",
+   "domain": "hellococo.cz",
+   "hosts": [
+    "hellococo.cz",
+    "www.hellococo.cz"
+   ],
+   "dg": {
+    "c": "5501"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "hemnia",
+   "name": "Hemnia.com",
+   "domain": "hemnia.com",
+   "hosts": [
+    "hemnia.com",
+    "www.hemnia.com"
+   ],
+   "dg": {
+    "c": "5723"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "herbatica",
+   "name": "Herbatica.cz",
+   "domain": "herbatica.cz",
+   "hosts": [
+    "herbatica.cz",
+    "www.herbatica.cz"
+   ],
+   "dg": {
+    "c": "5981"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "hezkekoberce",
+   "name": "Hezkekoberce.cz",
+   "domain": "hezkekoberce.cz",
+   "hosts": [
+    "hezkekoberce.cz",
+    "www.hezkekoberce.cz"
+   ],
+   "dg": {
+    "c": "757"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "hillvitalshop",
+   "name": "Hillvitalshop.cz",
+   "domain": "hillvitalshop.cz",
+   "hosts": [
+    "hillvitalshop.cz",
+    "www.hillvitalshop.cz"
+   ],
+   "dg": {
+    "c": "3851"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "home-point",
+   "name": "Home-point.cz",
+   "domain": "home-point.cz",
+   "hosts": [
+    "home-point.cz",
+    "www.home-point.cz"
+   ],
+   "dg": {
+    "c": "4637"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "houseland",
+   "name": "Houseland.cz",
+   "domain": "houseland.cz",
+   "hosts": [
+    "houseland.cz",
+    "www.houseland.cz"
+   ],
+   "dg": {
+    "c": "3377"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "i-podlahy",
+   "name": "i-podlahy.cz",
+   "domain": "i-podlahy.cz",
+   "hosts": [
+    "i-podlahy.cz",
+    "www.i-podlahy.cz"
+   ],
+   "dg": {
+    "c": "5457"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "i-zahradninabytek",
+   "name": "i-zahradninabytek.cz",
+   "domain": "i-zahradninabytek.cz",
+   "hosts": [
+    "i-zahradninabytek.cz",
+    "www.i-zahradninabytek.cz"
+   ],
+   "dg": {
+    "c": "2981"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "incacollagen",
+   "name": "Incacollagen.cz",
+   "domain": "incacollagen.cz",
+   "hosts": [
+    "incacollagen.cz",
+    "www.incacollagen.cz"
+   ],
+   "dg": {
+    "c": "3955"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "inzep",
+   "name": "Inzep.cz",
+   "domain": "inzep.cz",
+   "hosts": [
+    "inzep.cz",
+    "www.inzep.cz"
+   ],
+   "dg": {
+    "c": "3623"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "ironaesthetics",
+   "name": "IronAesthetics.cz",
+   "domain": "ironaesthetics.cz",
+   "hosts": [
+    "ironaesthetics.cz",
+    "www.ironaesthetics.cz"
+   ],
+   "dg": {
+    "c": "1871"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "issi",
+   "name": "Issi.cz",
+   "domain": "issi.cz",
+   "hosts": [
+    "issi.cz",
+    "www.issi.cz"
+   ],
+   "dg": {
+    "c": "6457"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "iveronika",
+   "name": "iVeronika.cz",
+   "domain": "iveronika.cz",
+   "hosts": [
+    "iveronika.cz",
+    "www.iveronika.cz"
+   ],
+   "dg": {
+    "c": "1239"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "izerex",
+   "name": "iZerex.cz",
+   "domain": "izerex.cz",
+   "hosts": [
+    "izerex.cz",
+    "www.izerex.cz"
+   ],
+   "dg": {
+    "c": "4951"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "kasvo",
+   "name": "Kasvo.cz",
+   "domain": "kasvo.cz",
+   "hosts": [
+    "kasvo.cz",
+    "www.kasvo.cz"
+   ],
+   "dg": {
+    "c": "3361"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "kkboty",
+   "name": "KKboty.cz",
+   "domain": "kkboty.cz",
+   "hosts": [
+    "kkboty.cz",
+    "www.kkboty.cz"
+   ],
+   "dg": {
+    "c": "979"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "kloubus",
+   "name": "Kloubus.cz",
+   "domain": "kloubus.cz",
+   "hosts": [
+    "kloubus.cz",
+    "www.kloubus.cz"
+   ],
+   "dg": {
+    "c": "3117"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "kolagendrink",
+   "name": "KolagenDrink.cz",
+   "domain": "kolagendrink.cz",
+   "hosts": [
+    "kolagendrink.cz",
+    "www.kolagendrink.cz"
+   ],
+   "dg": {
+    "c": "6147"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "kolorky",
+   "name": "Kolorky.cz",
+   "domain": "kolorky.cz",
+   "hosts": [
+    "kolorky.cz",
+    "www.kolorky.cz"
+   ],
+   "dg": {
+    "c": "5287"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "konopnafarmaliptov",
+   "name": "Konopnafarmaliptov.cz",
+   "domain": "konopnafarmaliptov.cz",
+   "hosts": [
+    "konopnafarmaliptov.cz",
+    "www.konopnafarmaliptov.cz"
+   ],
+   "dg": {
+    "c": "5709"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "kufrik",
+   "name": "Kufrik.cz",
+   "domain": "kufrik.cz",
+   "hosts": [
+    "kufrik.cz",
+    "www.kufrik.cz"
+   ],
+   "dg": {
+    "c": "5979"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "lahome",
+   "name": "Lahome.cz",
+   "domain": "lahome.cz",
+   "hosts": [
+    "lahome.cz",
+    "www.lahome.cz"
+   ],
+   "dg": {
+    "c": "3483"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "lovesexshop",
+   "name": "Lovesexshop.cz",
+   "domain": "lovesexshop.cz",
+   "hosts": [
+    "lovesexshop.cz",
+    "www.lovesexshop.cz"
+   ],
+   "dg": {
+    "c": "3767"
+   },
+   "defaultCategory": "erotika",
+   "adult": true
+  },
+  {
+   "slug": "lucylab",
+   "name": "Lucylab.cz",
+   "domain": "lucylab.cz",
+   "hosts": [
+    "lucylab.cz",
+    "www.lucylab.cz"
+   ],
+   "dg": {
+    "c": "591"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "luxusni-holeni",
+   "name": "Luxusni-holeni.cz",
+   "domain": "luxusni-holeni.cz",
+   "hosts": [
+    "luxusni-holeni.cz",
+    "www.luxusni-holeni.cz"
+   ],
+   "dg": {
+    "c": "3325"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "luxusni-noze",
+   "name": "Luxusni-noze.cz",
+   "domain": "luxusni-noze.cz",
+   "hosts": [
+    "luxusni-noze.cz",
+    "www.luxusni-noze.cz"
+   ],
+   "dg": {
+    "c": "3333"
+   },
+   "defaultCategory": "kuchyne"
+  },
+  {
+   "slug": "luxusni-pera",
+   "name": "Luxusni-pera.cz",
+   "domain": "luxusni-pera.cz",
+   "hosts": [
+    "luxusni-pera.cz",
+    "www.luxusni-pera.cz"
+   ],
+   "dg": {
+    "c": "3331"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "majya",
+   "name": "Majya.cz",
+   "domain": "majya.cz",
+   "hosts": [
+    "majya.cz",
+    "www.majya.cz"
+   ],
+   "dg": {
+    "c": "111"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "mamido",
+   "name": "Mamido.cz",
+   "domain": "mamido.cz",
+   "hosts": [
+    "mamido.cz",
+    "www.mamido.cz"
+   ],
+   "dg": {
+    "c": "949"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "medvidkovehracky",
+   "name": "Medvidkovehracky.cz",
+   "domain": "medvidkovehracky.cz",
+   "hosts": [
+    "medvidkovehracky.cz",
+    "www.medvidkovehracky.cz"
+   ],
+   "dg": {
+    "c": "1913"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "merch",
+   "name": "Merch.cz",
+   "domain": "merch.cz",
+   "hosts": [
+    "merch.cz",
+    "www.merch.cz"
+   ],
+   "dg": {
+    "c": "6433"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "miadresses",
+   "name": "Miadresses.cz",
+   "domain": "miadresses.cz",
+   "hosts": [
+    "miadresses.cz",
+    "www.miadresses.cz"
+   ],
+   "dg": {
+    "c": "5119"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "mikona",
+   "name": "Mikona.eu",
+   "domain": "mikona.eu",
+   "hosts": [
+    "mikona.eu",
+    "www.mikona.eu"
+   ],
+   "dg": {
+    "c": "5105"
+   },
+   "defaultCategory": "auto-moto"
+  },
+  {
+   "slug": "milenialcafe",
+   "name": "Milenialcafe.cz",
+   "domain": "milenialcafe.cz",
+   "hosts": [
+    "milenialcafe.cz",
+    "www.milenialcafe.cz"
+   ],
+   "dg": {
+    "c": "565"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "misura",
+   "name": "Misura.shop",
+   "domain": "misura.shop",
+   "hosts": [
+    "misura.shop",
+    "www.misura.shop"
+   ],
+   "dg": {
+    "c": "6271"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "mmspotrebice",
+   "name": "MMspotrebice.cz",
+   "domain": "mmspotrebice.cz",
+   "hosts": [
+    "mmspotrebice.cz",
+    "www.mmspotrebice.cz"
+   ],
+   "dg": {
+    "c": "5771"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "moonjewellery",
+   "name": "Moonjewellery.cz",
+   "domain": "moonjewellery.cz",
+   "hosts": [
+    "moonjewellery.cz",
+    "www.moonjewellery.cz"
+   ],
+   "dg": {
+    "c": "6401"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "morethanhoney",
+   "name": "Morethanhoney.cz",
+   "domain": "morethanhoney.cz",
+   "hosts": [
+    "morethanhoney.cz",
+    "www.morethanhoney.cz"
+   ],
+   "dg": {
+    "c": "6027"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "mujnabytek",
+   "name": "Mujnabytek.cz",
+   "domain": "mujnabytek.cz",
+   "hosts": [
+    "mujnabytek.cz",
+    "www.mujnabytek.cz"
+   ],
+   "dg": {
+    "c": "1745"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "mybesthome",
+   "name": "MyBestHome.cz",
+   "domain": "mybesthome.cz",
+   "hosts": [
+    "mybesthome.cz",
+    "www.mybesthome.cz"
+   ],
+   "dg": {
+    "c": "6107"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "nabytkomanie",
+   "name": "Nabytkomanie.cz",
+   "domain": "nabytkomanie.cz",
+   "hosts": [
+    "nabytkomanie.cz",
+    "www.nabytkomanie.cz"
+   ],
+   "dg": {
+    "c": "2769"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "napojelasky",
+   "name": "Napojelasky.cz",
+   "domain": "napojelasky.cz",
+   "hosts": [
+    "napojelasky.cz",
+    "www.napojelasky.cz"
+   ],
+   "dg": {
+    "c": "2423"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "navlas",
+   "name": "Navlas.cz",
+   "domain": "navlas.cz",
+   "hosts": [
+    "navlas.cz",
+    "www.navlas.cz"
+   ],
+   "dg": {
+    "c": "2091"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "nejkufry",
+   "name": "Nejkufry.cz",
+   "domain": "nejkufry.cz",
+   "hosts": [
+    "nejkufry.cz",
+    "www.nejkufry.cz"
+   ],
+   "dg": {
+    "c": "5133"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "nejlevnejsizbozi",
+   "name": "NejlevnejsiZbozi.cz",
+   "domain": "nejlevnejsizbozi.cz",
+   "hosts": [
+    "nejlevnejsizbozi.cz",
+    "www.nejlevnejsizbozi.cz"
+   ],
+   "dg": {
+    "c": "3953"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "nicholtrackt",
+   "name": "Nicholtrackt.cz",
+   "domain": "nicholtrackt.cz",
+   "hosts": [
+    "nicholtrackt.cz",
+    "www.nicholtrackt.cz"
+   ],
+   "dg": {
+    "c": "6137"
+   },
+   "defaultCategory": "auto-moto"
+  },
+  {
+   "slug": "olaola",
+   "name": "Olaola.cz",
+   "domain": "olaola.cz",
+   "hosts": [
+    "olaola.cz",
+    "www.olaola.cz"
+   ],
+   "dg": {
+    "c": "6057"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "olsakovi",
+   "name": "Olšákovi.cz",
+   "domain": "olsakovi.cz",
+   "hosts": [
+    "olsakovi.cz",
+    "www.olsakovi.cz"
+   ],
+   "dg": {
+    "c": "2509"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "orinbody",
+   "name": "Orinbody.cz",
+   "domain": "orinbody.cz",
+   "hosts": [
+    "orinbody.cz",
+    "www.orinbody.cz"
+   ],
+   "dg": {
+    "c": "5217"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "oxe",
+   "name": "OXE.cz",
+   "domain": "oxe.cz",
+   "hosts": [
+    "oxe.cz",
+    "www.oxe.cz"
+   ],
+   "dg": {
+    "c": "1499"
+   },
+   "defaultCategory": "domaci-spotrebice"
+  },
+  {
+   "slug": "oxybag",
+   "name": "Oxybag.cz",
+   "domain": "oxybag.cz",
+   "hosts": [
+    "oxybag.cz",
+    "www.oxybag.cz"
+   ],
+   "dg": {
+    "c": "2255"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "panakeia",
+   "name": "Panakeia.cz",
+   "domain": "panakeia.cz",
+   "hosts": [
+    "panakeia.cz",
+    "www.panakeia.cz"
+   ],
+   "dg": {
+    "c": "5203"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "papilora",
+   "name": "Papilora.cz",
+   "domain": "papilora.cz",
+   "hosts": [
+    "papilora.cz",
+    "www.papilora.cz"
+   ],
+   "dg": {
+    "c": "3729"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "parapetydeokork",
+   "name": "ParapetyDeokork.cz",
+   "domain": "parapetydeokork.cz",
+   "hosts": [
+    "parapetydeokork.cz",
+    "www.parapetydeokork.cz"
+   ],
+   "dg": {
+    "c": "5461"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "parolek-shop",
+   "name": "Parolek-shop.cz",
+   "domain": "parolek-shop.cz",
+   "hosts": [
+    "parolek-shop.cz",
+    "www.parolek-shop.cz"
+   ],
+   "dg": {
+    "c": "317"
+   },
+   "defaultCategory": "domaci-spotrebice"
+  },
+  {
+   "slug": "pepperfield",
+   "name": "KampotskyPepr.cz",
+   "domain": "pepperfield.cz",
+   "hosts": [
+    "pepperfield.cz",
+    "www.pepperfield.cz"
+   ],
+   "dg": {
+    "c": "2239"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "piumo",
+   "name": "Piumo.cz",
+   "domain": "piumo.cz",
+   "hosts": [
+    "piumo.cz",
+    "www.piumo.cz"
+   ],
+   "dg": {
+    "c": "6125"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "plavte",
+   "name": "Plavte.cz",
+   "domain": "plavte.cz",
+   "hosts": [
+    "plavte.cz",
+    "www.plavte.cz"
+   ],
+   "dg": {
+    "c": "105"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "pravaklobasa",
+   "name": "Pravaklobasa.cz",
+   "domain": "pravaklobasa.cz",
+   "hosts": [
+    "pravaklobasa.cz",
+    "www.pravaklobasa.cz"
+   ],
+   "dg": {
+    "c": "431"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "profikuchar",
+   "name": "Profikuchar.cz",
+   "domain": "profikuchar.cz",
+   "hosts": [
+    "profikuchar.cz",
+    "www.profikuchar.cz"
+   ],
+   "dg": {
+    "c": "2383"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "promamku",
+   "name": "Promamku.cz",
+   "domain": "promamku.cz",
+   "hosts": [
+    "promamku.cz",
+    "www.promamku.cz"
+   ],
+   "dg": {
+    "c": "1395"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "provysavace",
+   "name": "ProVysavace.cz",
+   "domain": "provysavace.cz",
+   "hosts": [
+    "provysavace.cz",
+    "www.provysavace.cz"
+   ],
+   "dg": {
+    "c": "3191"
+   },
+   "defaultCategory": "domaci-spotrebice"
+  },
+  {
+   "slug": "puravia",
+   "name": "Puravia.cz",
+   "domain": "puravia.cz",
+   "hosts": [
+    "puravia.cz",
+    "www.puravia.cz"
+   ],
+   "dg": {
+    "c": "1791"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "regiotoys",
+   "name": "Regiotoys.cz",
+   "domain": "regiotoys.cz",
+   "hosts": [
+    "regiotoys.cz",
+    "www.regiotoys.cz"
+   ],
+   "dg": {
+    "c": "6339"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "restorio",
+   "name": "Restorio.cz",
+   "domain": "restorio.cz",
+   "hosts": [
+    "restorio.cz",
+    "www.restorio.cz"
+   ],
+   "dg": {
+    "c": "1723"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "ronsoft",
+   "name": "Ronsoft.cz",
+   "domain": "ronsoft.cz",
+   "hosts": [
+    "ronsoft.cz",
+    "www.ronsoft.cz"
+   ],
+   "dg": {
+    "c": "6311"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "rostlinkovo",
+   "name": "Rostlinkovo.cz",
+   "domain": "rostlinkovo.cz",
+   "hosts": [
+    "rostlinkovo.cz",
+    "www.rostlinkovo.cz"
+   ],
+   "dg": {
+    "c": "5949"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "royalbay",
+   "name": "Royalbay.cz",
+   "domain": "royalbay.cz",
+   "hosts": [
+    "royalbay.cz",
+    "www.royalbay.cz"
+   ],
+   "dg": {
+    "c": "6453"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "rukahore",
+   "name": "Rukahore.cz",
+   "domain": "rukahore.cz",
+   "hosts": [
+    "rukahore.cz",
+    "www.rukahore.cz"
+   ],
+   "dg": {
+    "c": "6513"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "sapelo",
+   "name": "Sapelo.cz",
+   "domain": "sapelo.cz",
+   "hosts": [
+    "sapelo.cz",
+    "www.sapelo.cz"
+   ],
+   "dg": {
+    "c": "6059"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "sentop",
+   "name": "Sentop.cz",
+   "domain": "sentop.cz",
+   "hosts": [
+    "sentop.cz",
+    "www.sentop.cz"
+   ],
+   "dg": {
+    "c": "6003"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "sixtol",
+   "name": "Sixtol.cz",
+   "domain": "sixtol.cz",
+   "hosts": [
+    "sixtol.cz",
+    "www.sixtol.cz"
+   ],
+   "dg": {
+    "c": "5317"
+   },
+   "defaultCategory": "auto-moto"
+  },
+  {
+   "slug": "skladova-okna",
+   "name": "Skladova-okna.cz",
+   "domain": "skladova-okna.cz",
+   "hosts": [
+    "konfigurator.skladova-okna.cz",
+    "skladova-okna.cz",
+    "www.skladova-okna.cz"
+   ],
+   "dg": {
+    "c": "4087"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "skvelecesko",
+   "name": "SkveleCesko.cz",
+   "domain": "skvelecesko.cz",
+   "hosts": [
+    "skvelecesko.cz",
+    "www.skvelecesko.cz"
+   ],
+   "dg": {
+    "c": "1133"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "sofia",
+   "name": "Sofia.cz",
+   "domain": "sofia.cz",
+   "hosts": [
+    "sofia.cz",
+    "www.sofia.cz"
+   ],
+   "dg": {
+    "c": "1567"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "softlite",
+   "name": "Softlite.cz",
+   "domain": "softlite.cz",
+   "hosts": [
+    "softlite.cz",
+    "www.softlite.cz"
+   ],
+   "dg": {
+    "c": "5849"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "solapoint",
+   "name": "Solapoint.cz",
+   "domain": "solapoint.cz",
+   "hosts": [
+    "solapoint.cz",
+    "www.solapoint.cz"
+   ],
+   "dg": {
+    "c": "2325"
+   },
+   "defaultCategory": "kuchyne"
+  },
+  {
+   "slug": "sonnentor",
+   "name": "Sonnentor.com",
+   "domain": "sonnentor.com",
+   "hosts": [
+    "sonnentor.com",
+    "www.sonnentor.com"
+   ],
+   "dg": {
+    "c": "463"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "sparkl",
+   "name": "Sparkl.cz",
+   "domain": "sparkl.cz",
+   "hosts": [
+    "sparkl.cz",
+    "www.sparkl.cz"
+   ],
+   "dg": {
+    "c": "245"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "sportby",
+   "name": "Sportby.cz",
+   "domain": "sportby.cz",
+   "hosts": [
+    "sportby.cz",
+    "www.sportby.cz"
+   ],
+   "dg": {
+    "c": "2849"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "stavebniceprovsechny",
+   "name": "StavebniceProVsechny.cz",
+   "domain": "stavebniceprovsechny.cz",
+   "hosts": [
+    "stavebniceprovsechny.cz",
+    "www.stavebniceprovsechny.cz"
+   ],
+   "dg": {
+    "c": "5403"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "stressfix",
+   "name": "Stressfix.cz",
+   "domain": "stressfix.cz",
+   "hosts": [
+    "stressfix.cz",
+    "www.stressfix.cz"
+   ],
+   "dg": {
+    "c": "2071"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "superkotlik",
+   "name": "SuperKotlik.cz",
+   "domain": "superkotlik.cz",
+   "hosts": [
+    "superkotlik.cz",
+    "www.superkotlik.cz"
+   ],
+   "dg": {
+    "c": "6131"
+   },
+   "defaultCategory": "kuchyne"
+  },
+  {
+   "slug": "swissten",
+   "name": "Swissten.eu",
+   "domain": "swissten.eu",
+   "hosts": [
+    "swissten.eu",
+    "www.swissten.eu"
+   ],
+   "dg": {
+    "c": "1809"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "tera",
+   "name": "Tera.cz",
+   "domain": "tera.cz",
+   "hosts": [
+    "tera.cz",
+    "www.tera.cz"
+   ],
+   "dg": {
+    "c": "2207"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "tesla-electronics",
+   "name": "eshop.tesla-electronics.eu",
+   "domain": "eshop.tesla-electronics.eu",
+   "hosts": [
+    "eshop.tesla-electronics.eu"
+   ],
+   "dg": {
+    "c": "1215"
+   },
+   "defaultCategory": "domaci-spotrebice"
+  },
+  {
+   "slug": "theywear",
+   "name": "TheyWear.cz",
+   "domain": "theywear.cz",
+   "hosts": [
+    "theywear.cz",
+    "www.theywear.cz"
+   ],
+   "dg": {
+    "c": "4369"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "tiahome",
+   "name": "Tiahome.cz",
+   "domain": "tiahome.cz",
+   "hosts": [
+    "tiahome.cz",
+    "www.tiahome.cz"
+   ],
+   "dg": {
+    "c": "5113"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "tirendo",
+   "name": "Tirendo.cz",
+   "domain": "tirendo.cz",
+   "hosts": [
+    "tirendo.cz",
+    "www.tirendo.cz"
+   ],
+   "dg": {
+    "c": "2243"
+   },
+   "defaultCategory": "auto-moto"
+  },
+  {
+   "slug": "tmnabytek",
+   "name": "TMnabytek.cz",
+   "domain": "tmnabytek.cz",
+   "hosts": [
+    "tmnabytek.cz",
+    "www.tmnabytek.cz"
+   ],
+   "dg": {
+    "c": "5497"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "tozax",
+   "name": "Tozax.cz",
+   "domain": "tozax.cz",
+   "hosts": [
+    "tozax.cz",
+    "www.tozax.cz"
+   ],
+   "dg": {
+    "c": "6111"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "travelino",
+   "name": "Travelino.cz",
+   "domain": "travelino.cz",
+   "hosts": [
+    "travelino.cz",
+    "www.travelino.cz"
+   ],
+   "dg": {
+    "c": "5397"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "vegmart",
+   "name": "Vegmart.cz",
+   "domain": "vegmart.cz",
+   "hosts": [
+    "vegmart.cz",
+    "www.vegmart.cz"
+   ],
+   "dg": {
+    "c": "5903"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "vivolifeprotein",
+   "name": "Vivolifeprotein.cz",
+   "domain": "vivolifeprotein.cz",
+   "hosts": [
+    "vivolifeprotein.cz",
+    "www.vivolifeprotein.cz"
+   ],
+   "dg": {
+    "c": "6073"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "vsepropejska",
+   "name": "Vsepropejska.cz",
+   "domain": "vsepropejska.cz",
+   "hosts": [
+    "vsepropejska.cz",
+    "www.vsepropejska.cz"
+   ],
+   "dg": {
+    "c": "4103"
+   },
+   "defaultCategory": "zvirata"
+  },
+  {
+   "slug": "vyprodej-regalu",
+   "name": "Vyprodej-regalu.cz",
+   "domain": "vyprodej-regalu.cz",
+   "hosts": [
+    "vyprodej-regalu.cz",
+    "www.vyprodej-regalu.cz"
+   ],
+   "dg": {
+    "c": "5951"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "zarovky",
+   "name": "Zarovky.cz",
+   "domain": "zarovky.cz",
+   "hosts": [
+    "www.zarovky.cz",
+    "zarovky.cz"
+   ],
+   "dg": {
+    "c": "3621"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "zdravotnidoplnky",
+   "name": "Zdravotnidoplnky.com",
+   "domain": "zdravotnidoplnky.com",
+   "hosts": [
+    "www.zdravotnidoplnky.com",
+    "zdravotnidoplnky.com"
+   ],
+   "dg": {
+    "c": "5985"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "zeneacare",
+   "name": "Zeneacare.cz",
+   "domain": "zeneacare.cz",
+   "hosts": [
+    "www.zeneacare.cz",
+    "zeneacare.cz"
+   ],
+   "dg": {
+    "c": "5961"
+   },
+   "defaultCategory": "moda"
+  }
+ ]
+}

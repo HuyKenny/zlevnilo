@@ -7,6 +7,10 @@
 201,
 80
 ],
+"4home": [
+218,
+80
+],
 "4kids": [
 240,
 71
@@ -51,6 +55,10 @@
 240,
 69
 ],
+"ajprodukty": [
+109,
+80
+],
 "ajshop": [
 240,
 61
@@ -87,6 +95,10 @@
 208,
 80
 ],
+"alphega": [
+219,
+80
+],
 "alpik": [
 129,
 80
@@ -99,6 +111,14 @@
 225,
 80
 ],
+"amazestore": [
+240,
+77
+],
+"ambeauty": [
+240,
+57
+],
 "ame": [
 146,
 80
@@ -106,6 +126,10 @@
 "amix": [
 161,
 80
+],
+"amk-decor": [
+240,
+76
 ],
 "ampul": [
 109,
@@ -119,9 +143,17 @@
 240,
 75
 ],
+"apoteus": [
+80,
+80
+],
 "applemix": [
 240,
 66
+],
+"aquatopshop": [
+240,
+58
 ],
 "ariete": [
 240,
@@ -134,6 +166,10 @@
 "armyshop": [
 240,
 53
+],
+"artmie": [
+240,
+79
 ],
 "asiafood": [
 191,
@@ -159,6 +195,10 @@
 240,
 47
 ],
+"avita": [
+79,
+80
+],
 "aylla": [
 149,
 80
@@ -178,6 +218,10 @@
 "baktoma": [
 218,
 80
+],
+"balabim": [
+240,
+73
 ],
 "balonkypraha": [
 195,
@@ -201,6 +245,10 @@
 ],
 "baron": [
 129,
+80
+],
+"batohbobby": [
+215,
 80
 ],
 "battery": [
@@ -263,6 +311,10 @@
 240,
 80
 ],
+"biomineraly": [
+240,
+68
+],
 "birne": [
 124,
 80
@@ -273,6 +325,10 @@
 ],
 "boardstar": [
 91,
+80
+],
+"bombasleva": [
+220,
 80
 ],
 "bookshop": [
@@ -315,6 +371,18 @@
 195,
 80
 ],
+"bubulakovo": [
+79,
+80
+],
+"budchlap": [
+213,
+80
+],
+"budsforbuddies": [
+240,
+75
+],
 "bylik": [
 80,
 80
@@ -335,9 +403,21 @@
 240,
 76
 ],
+"canatura": [
+151,
+80
+],
 "candlemania": [
 240,
 55
+],
+"cannapio": [
+101,
+80
+],
+"carneo": [
+238,
+80
 ],
 "carnilove": [
 189,
@@ -370,6 +450,10 @@
 "chrusticek": [
 240,
 64
+],
+"cisteobleceni": [
+82,
+80
 ],
 "cistytriko": [
 126,
@@ -411,6 +495,14 @@
 135,
 80
 ],
+"cricksydog": [
+240,
+54
+],
+"cropp": [
+240,
+67
+],
 "cubenest": [
 240,
 52
@@ -447,6 +539,22 @@
 240,
 65
 ],
+"dekorant": [
+229,
+80
+],
+"dekoria-home": [
+237,
+80
+],
+"delife": [
+240,
+41
+],
+"desirel": [
+140,
+80
+],
 "detskeboty": [
 240,
 51
@@ -471,8 +579,20 @@
 133,
 80
 ],
+"dobrytextil": [
+219,
+80
+],
 "doke": [
 203,
+80
+],
+"dokonalamoda": [
+240,
+53
+],
+"domibags": [
+229,
 80
 ],
 "domo-elektro": [
@@ -511,6 +631,14 @@
 121,
 80
 ],
+"dyson": [
+188,
+80
+],
+"e-kovani": [
+240,
+73
+],
 "e-matrace": [
 240,
 67
@@ -522,6 +650,10 @@
 "e-sportshop": [
 240,
 39
+],
+"ejoytablety": [
+122,
+80
 ],
 "ekoi": [
 240,
@@ -539,6 +671,18 @@
 79,
 80
 ],
+"elmich": [
+240,
+77
+],
+"emi": [
+141,
+80
+],
+"emos": [
+240,
+79
+],
 "empolas-zdravi": [
 214,
 80
@@ -546,6 +690,10 @@
 "energieprirody": [
 151,
 80
+],
+"enervit": [
+240,
+66
 ],
 "enori": [
 240,
@@ -575,6 +723,10 @@
 89,
 80
 ],
+"estila-nabytek": [
+127,
+80
+],
 "eurowings": [
 240,
 74
@@ -595,9 +747,17 @@
 240,
 73
 ],
+"exisport": [
+219,
+80
+],
 "expondo": [
 240,
 58
+],
+"extraleginy": [
+127,
+80
 ],
 "fajnspanek": [
 240,
@@ -627,12 +787,24 @@
 240,
 64
 ],
+"feelpearls": [
+240,
+71
+],
+"fexi": [
+240,
+46
+],
 "fieldmann": [
 240,
 70
 ],
 "filsonstore": [
 211,
+80
+],
+"filtrydokonvice": [
+209,
 80
 ],
 "fionshop": [
@@ -647,8 +819,20 @@
 185,
 80
 ],
+"flamaro": [
+201,
+80
+],
 "fleurop": [
 157,
+80
+],
+"floovia": [
+240,
+69
+],
+"foa": [
+199,
 80
 ],
 "footballtime": [
@@ -667,6 +851,10 @@
 240,
 77
 ],
+"fotbalovydarek": [
+240,
+58
+],
 "fotopasti-bunaty": [
 240,
 65
@@ -683,9 +871,17 @@
 240,
 71
 ],
+"fusakle": [
+240,
+70
+],
 "gamivo": [
 240,
 53
+],
+"garhome": [
+231,
+80
 ],
 "gengar": [
 240,
@@ -731,6 +927,10 @@
 240,
 67
 ],
+"gravon": [
+240,
+68
+],
 "greenidea": [
 240,
 69
@@ -746,6 +946,10 @@
 "grilykrby": [
 240,
 63
+],
+"gugenio": [
+72,
+80
 ],
 "gummylife": [
 240,
@@ -771,6 +975,14 @@
 240,
 73
 ],
+"hellococo": [
+126,
+80
+],
+"hemnia": [
+137,
+80
+],
 "hempworld": [
 240,
 54
@@ -779,6 +991,18 @@
 240,
 42
 ],
+"herbatica": [
+233,
+80
+],
+"hezkekoberce": [
+197,
+80
+],
+"hillvitalshop": [
+228,
+80
+],
 "hnojik": [
 240,
 69
@@ -786,6 +1010,10 @@
 "holkyztrhu": [
 240,
 53
+],
+"home-point": [
+240,
+46
 ],
 "homeandcook": [
 80,
@@ -810,6 +1038,10 @@
 "hotovebryle": [
 240,
 37
+],
+"houseland": [
+240,
+52
 ],
 "hoverair": [
 240,
@@ -843,9 +1075,21 @@
 131,
 80
 ],
+"i-podlahy": [
+240,
+63
+],
+"i-zahradninabytek": [
+102,
+80
+],
 "idea-nabytek": [
 185,
 80
+],
+"incacollagen": [
+240,
+33
 ],
 "inpenezenky": [
 240,
@@ -859,16 +1103,36 @@
 240,
 75
 ],
+"inzep": [
+240,
+77
+],
 "iphonemarket": [
 240,
 66
+],
+"ironaesthetics": [
+240,
+63
 ],
 "isostar": [
 240,
 65
 ],
+"issi": [
+159,
+80
+],
 "istyle": [
 235,
+80
+],
+"iveronika": [
+240,
+47
+],
+"izerex": [
+78,
 80
 ],
 "jbl": [
@@ -907,6 +1171,10 @@
 240,
 75
 ],
+"kasvo": [
+152,
+80
+],
 "kava-kromeriz": [
 80,
 80
@@ -939,6 +1207,10 @@
 151,
 80
 ],
+"kkboty": [
+240,
+51
+],
 "kkday": [
 180,
 80
@@ -954,6 +1226,10 @@
 "klook": [
 237,
 80
+],
+"kloubus": [
+240,
+53
 ],
 "knihy": [
 240,
@@ -975,9 +1251,21 @@
 65,
 80
 ],
+"kolagendrink": [
+240,
+77
+],
+"kolorky": [
+240,
+73
+],
 "kompresory-vzduchotechnika": [
 240,
 72
+],
+"konopnafarmaliptov": [
+99,
+80
 ],
 "korejskakrasa": [
 178,
@@ -1031,12 +1319,20 @@
 240,
 77
 ],
+"kufrik": [
+89,
+80
+],
 "kvalitex": [
 240,
 59
 ],
 "lacoste": [
 127,
+80
+],
+"lahome": [
+133,
 80
 ],
 "laicaitaly": [
@@ -1127,6 +1423,26 @@
 240,
 49
 ],
+"lovesexshop": [
+210,
+80
+],
+"lucylab": [
+240,
+79
+],
+"luxusni-holeni": [
+240,
+80
+],
+"luxusni-noze": [
+240,
+62
+],
+"luxusni-pera": [
+203,
+80
+],
 "luxusnipradlo": [
 240,
 57
@@ -1139,7 +1455,15 @@
 206,
 80
 ],
+"majya": [
+129,
+80
+],
 "maluna": [
+231,
+80
+],
+"mamido": [
 231,
 80
 ],
@@ -1179,6 +1503,14 @@
 240,
 64
 ],
+"medvidkovehracky": [
+100,
+80
+],
+"merch": [
+240,
+51
+],
 "merinoobchod": [
 80,
 80
@@ -1187,8 +1519,20 @@
 240,
 52
 ],
+"miadresses": [
+155,
+80
+],
+"mikona": [
+189,
+80
+],
 "mikov": [
 238,
+80
+],
+"milenialcafe": [
+80,
 80
 ],
 "militarysklad": [
@@ -1201,6 +1545,14 @@
 ],
 "ministerstvohracek": [
 224,
+80
+],
+"misura": [
+101,
+67
+],
+"mmspotrebice": [
+91,
 80
 ],
 "mobilegear": [
@@ -1231,6 +1583,14 @@
 240,
 63
 ],
+"moonjewellery": [
+80,
+80
+],
+"morethanhoney": [
+240,
+52
+],
 "moto-kvalitne": [
 240,
 54
@@ -1247,8 +1607,16 @@
 210,
 80
 ],
+"mujnabytek": [
+240,
+38
+],
 "museum-of-bricks": [
 157,
+80
+],
+"mybesthome": [
+202,
 80
 ],
 "mytrip": [
@@ -1258,6 +1626,10 @@
 "naboso": [
 240,
 80
+],
+"nabytkomanie": [
+240,
+75
 ],
 "nadeta": [
 145,
@@ -1279,6 +1651,10 @@
 240,
 49
 ],
+"napojelasky": [
+80,
+80
+],
 "naradi-praha": [
 240,
 59
@@ -1299,11 +1675,23 @@
 64,
 80
 ],
+"navlas": [
+240,
+73
+],
+"nejkufry": [
+219,
+80
+],
 "nejlevnejsipneu": [
 240,
 43
 ],
 "nejlevnejsiprotein": [
+240,
+59
+],
+"nejlevnejsizbozi": [
 240,
 59
 ],
@@ -1325,6 +1713,10 @@
 ],
 "newbalance": [
 137,
+80
+],
+"nicholtrackt": [
+80,
 80
 ],
 "nobe": [
@@ -1391,13 +1783,25 @@
 99,
 80
 ],
+"olaola": [
+177,
+80
+],
 "olpran": [
 240,
 69
 ],
+"olsakovi": [
+240,
+57
+],
 "originalnipneu": [
 240,
 75
+],
+"orinbody": [
+235,
+80
 ],
 "osloskinlab": [
 84,
@@ -1411,6 +1815,14 @@
 141,
 80
 ],
+"oxe": [
+158,
+80
+],
+"oxybag": [
+240,
+72
+],
 "ozonidy": [
 83,
 80
@@ -1419,6 +1831,10 @@
 240,
 50
 ],
+"panakeia": [
+149,
+80
+],
 "panalfred": [
 139,
 80
@@ -1426,6 +1842,18 @@
 "pandora": [
 240,
 49
+],
+"papilora": [
+240,
+72
+],
+"parapetydeokork": [
+105,
+80
+],
+"parolek-shop": [
+148,
+80
 ],
 "pavona": [
 240,
@@ -1443,6 +1871,10 @@
 233,
 80
 ],
+"pepperfield": [
+151,
+80
+],
 "perfect-dress": [
 169,
 80
@@ -1451,9 +1883,17 @@
 240,
 62
 ],
+"piumo": [
+235,
+80
+],
 "pixiecrew": [
 240,
 45
+],
+"plavte": [
+240,
+74
 ],
 "pneu-kvalitne": [
 240,
@@ -1495,6 +1935,10 @@
 99,
 80
 ],
+"pravaklobasa": [
+80,
+80
+],
 "probione": [
 240,
 62
@@ -1507,17 +1951,33 @@
 240,
 49
 ],
+"profikuchar": [
+240,
+66
+],
 "progolfistu": [
 221,
 80
+],
+"promamku": [
+240,
+59
 ],
 "promobily": [
 240,
 69
 ],
+"provysavace": [
+240,
+70
+],
 "puccini": [
 240,
 48
+],
+"puravia": [
+203,
+80
 ],
 "qatarairways": [
 240,
@@ -1551,6 +2011,10 @@
 239,
 80
 ],
+"regiotoys": [
+156,
+80
+],
 "relaxin": [
 240,
 71
@@ -1571,6 +2035,14 @@
 240,
 57
 ],
+"restorio": [
+124,
+80
+],
+"ronsoft": [
+240,
+78
+],
 "roseskingdom": [
 233,
 80
@@ -1579,8 +2051,20 @@
 235,
 80
 ],
+"rostlinkovo": [
+240,
+77
+],
+"royalbay": [
+240,
+63
+],
 "rufruf": [
 89,
+80
+],
+"rukahore": [
+106,
 80
 ],
 "sablio": [
@@ -1607,9 +2091,17 @@
 240,
 52
 ],
+"sapelo": [
+183,
+80
+],
 "sencor": [
 240,
 52
+],
+"sentop": [
+240,
+71
 ],
 "sephora": [
 240,
@@ -1639,9 +2131,17 @@
 194,
 80
 ],
+"sixtol": [
+233,
+80
+],
 "skibi": [
 101,
 80
+],
+"skladova-okna": [
+240,
+59
 ],
 "sklenenyshop": [
 240,
@@ -1650,6 +2150,10 @@
 "skloobaly": [
 240,
 65
+],
+"skvelecesko": [
+240,
+61
 ],
 "skyshowtime": [
 177,
@@ -1687,8 +2191,24 @@
 143,
 80
 ],
+"sofia": [
+179,
+80
+],
+"softlite": [
+237,
+80
+],
+"solapoint": [
+240,
+37
+],
 "solar-import": [
 223,
+80
+],
+"sonnentor": [
+121,
 80
 ],
 "sorrygravity": [
@@ -1698,6 +2218,10 @@
 "soxano": [
 240,
 69
+],
+"sparkl": [
+240,
+51
 ],
 "sparkys": [
 240,
@@ -1715,6 +2239,10 @@
 240,
 47
 ],
+"sportby": [
+240,
+61
+],
 "sportisimo": [
 80,
 80
@@ -1731,6 +2259,14 @@
 240,
 49
 ],
+"stavebniceprovsechny": [
+152,
+80
+],
+"stressfix": [
+229,
+80
+],
 "stromkyonline": [
 240,
 45
@@ -1742,6 +2278,10 @@
 "sunshop": [
 240,
 48
+],
+"superkotlik": [
+69,
+80
 ],
 "superpotraviny-naturalis": [
 240,
@@ -1771,6 +2311,10 @@
 240,
 64
 ],
+"swissten": [
+165,
+80
+],
 "swix": [
 240,
 68
@@ -1791,9 +2335,17 @@
 240,
 61
 ],
+"tera": [
+195,
+80
+],
 "tescoma": [
 240,
 51
+],
+"tesla-electronics": [
+240,
+69
 ],
 "tetadrogerie": [
 91,
@@ -1803,6 +2355,14 @@
 240,
 67
 ],
+"theywear": [
+240,
+46
+],
+"tiahome": [
+240,
+77
+],
 "tipa": [
 115,
 80
@@ -1811,9 +2371,17 @@
 240,
 69
 ],
+"tirendo": [
+240,
+55
+],
 "tlama-games": [
 189,
 80
+],
+"tmnabytek": [
+240,
+51
 ],
 "tomek-naradi": [
 227,
@@ -1835,12 +2403,20 @@
 221,
 80
 ],
+"tozax": [
+83,
+80
+],
 "tradetex": [
 240,
 55
 ],
 "trailstore": [
 204,
+80
+],
+"travelino": [
+196,
 80
 ],
 "travelsimasia": [
@@ -1887,6 +2463,10 @@
 240,
 53
 ],
+"vegmart": [
+224,
+80
+],
 "velkoobchod-salony": [
 176,
 80
@@ -1919,6 +2499,10 @@
 240,
 78
 ],
+"vivolifeprotein": [
+140,
+80
+],
 "vlasy-obchod": [
 240,
 62
@@ -1943,9 +2527,17 @@
 117,
 80
 ],
+"vsepropejska": [
+235,
+80
+],
 "vwshop": [
 240,
 61
+],
+"vyprodej-regalu": [
+240,
+78
 ],
 "vyspimese": [
 238,
@@ -1999,8 +2591,20 @@
 240,
 65
 ],
+"zarovky": [
+219,
+80
+],
 "zavarovacisklo": [
 171,
+80
+],
+"zdravotnidoplnky": [
+240,
+59
+],
+"zeneacare": [
+143,
 80
 ],
 "zgastro": [

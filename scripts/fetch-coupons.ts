@@ -1,20 +1,21 @@
 // Coupons and shop-wide promotions from the affiliate networks, only for shops in our catalog.
 //   node scripts/fetch-coupons.ts   → data/snapshot/coupons.json (read by scripts/import.ts)
 // eHub: GET /v3/publishers/{id}/vouchers (EHUB_API_KEY, EHUB_PUBLISHER_ID); CJ: link-search promotion-type=coupon;
-// AffiliatePort: the public AffiliateClub coupon board (no key)
+// AffiliatePort: the public AffiliateClub coupon board (no key); Dognet: POST /coupons/filter after a login (DOGNET_EMAIL,
+// DOGNET_PASSWORD; the coupons of our channel's joined campaigns, links already carry our channel)
 // for our website id (CJ_API_KEY). Campaigns that forbid coupon sites are not in our catalog at all.
 // Keys come from the environment only and are never printed; a network that fails keeps its previous entries.
 import fs from 'node:fs';
 import path from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
-import { CJ_PID, SHOPS } from '../src/data/catalog.ts';
+import { CJ_PID, DG_CHANNEL_ID, SHOPS } from '../src/data/catalog.ts';
 import type { Shop } from '../src/lib/types.ts';
 import { ehubLink } from './fetch-feeds.ts';
-import { apLink } from '../src/lib/url.ts';
+import { apLink, dgLink, trackedLink } from '../src/lib/url.ts';
 
 export interface Coupon {
-  key: string; // stable source key: ehub-v:<id> | cj-l:<link id> | ap-c:<coupon id>
-  network: 'ehub' | 'cj' | 'ap';
+  key: string; // stable source key: ehub-v:<id> | cj-l:<link id> | ap-c:<coupon id> | dg-c:<coupon id>
+  network: 'ehub' | 'cj' | 'ap' | 'dg';
   shop: string;
   code: string | null;
   text: string; // conditions as the shop states them
@@ -141,11 +142,58 @@ async function ap(): Promise<Coupon[]> {
   return out;
 }
 
+interface DgCoupon { id: number; campaign_id: number; code?: string | null; url?: string | null; valid_from?: string | null; valid_to?: string | null; description?: string | null; detailed_description?: string | null; countries?: Record<string, string> | null }
+interface DgJson { token?: string; access_token?: string; data?: DgCoupon[] & { token?: string }; meta?: { last_page?: number } }
+
+/** Dognet: coupons of the joined campaigns of our ad channel (DG_CHID), only campaigns that are shops in our catalog. */
+async function dg(): Promise<Coupon[]> {
+  const email = process.env.DOGNET_EMAIL, password = process.env.DOGNET_PASSWORD;
+  if (!email || !password) throw new Error('DOGNET_EMAIL / DOGNET_PASSWORD not set');
+  const api = 'https://api.app.dognet.com/api/v1';
+  const post = async (p: string, body: unknown, token?: string) => {
+    const res = await fetch(api + p, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'user-agent': UA, ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} ${p.split('?')[0]}`);
+    return res.json() as Promise<DgJson>;
+  };
+  const login = await post('/auth/login', { email, password });
+  const token = login.token ?? login.access_token ?? login.data?.token;
+  if (!token) throw new Error('login without token');
+  const ours = new Map(SHOPS.filter((s) => s.dg).map((s) => [s.dg!.c, s]));
+  const out: Coupon[] = [];
+  for (let page = 1; page <= 30; page++) {
+    const d = await post(`/coupons/filter?page=${page}&per-page=100`, { ad_channel_id: DG_CHANNEL_ID, from_joined_campaigns: true, filter: [{ validity: { eq: 'present' } }] }, token);
+    for (const c of d.data ?? []) {
+      const shop = ours.get(String(c.campaign_id));
+      if (!shop) continue;
+      if (c.countries && typeof c.countries === 'object' && Object.keys(c.countries).length && !Object.values(c.countries).includes('CZ')) continue;
+      const till = day(c.valid_to);
+      if (till && till < today) continue;
+      const text = clean(c.description || c.detailed_description);
+      if (text.length < 6) continue;
+      let target: string | null = null;
+      try {
+        target = new URL(String(c.url ?? '')).searchParams.get('url');
+      } catch { /* no link: homepage */ }
+      const url = target && shopOf(target)?.slug === shop.slug ? landing(shop, target) : `https://${shop.hosts[0]}/`;
+      const go = dgLink(shop, url);
+      if (!go || !trackedLink(go, url)) continue;
+      out.push({ key: `dg-c:${c.id}`, network: 'dg', shop: shop.slug, code: codeOk(c.code), text, validFrom: day(c.valid_from), validTill: till, url, go });
+    }
+    if (page >= Number(d.meta?.last_page ?? 1)) break;
+  }
+  return out;
+}
+
 async function main() {
   const prev: Coupon[] = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).coupons : [];
   const status: Record<string, string> = {};
   const all: Coupon[] = [];
-  for (const [net, fn] of [['ehub', ehub], ['cj', cj], ['ap', ap]] as const) {
+  for (const [net, fn] of [['ehub', ehub], ['cj', cj], ['ap', ap], ['dg', dg]] as const) {
     try {
       const got = await fn();
       all.push(...got);

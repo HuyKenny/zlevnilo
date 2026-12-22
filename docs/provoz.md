@@ -127,6 +127,13 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - Loga: `public/img/shops/<slug>.webp` (max 240×80, ≤ 8 kB) + rozměry v `src/data/shop-logos.json`, komponenta `ShopLogo.astro` (bez loga barevná iniciála). Zdroj = knihovna obchodů kuponmat.cz, skript `scripts/zlevnilo/shop-logos.py` ve workspace (náhled ke kontrole očima, `--apply`, `--only=slug`). Nový obchod → spustit pro jeho slug.
 - `/kupony/`: jedno pole hledá obchody i kódy (bez diakritiky), filtry kategorie a druhu slevy, řazení, stav v URL (`?q=&kat=&typ=&razeni=`, kanonická zůstává `/kupony/`). Klientský kód `src/client/kupony.ts`. Z obchodu max. 4 nabídky, všechny na jeho stránce. Seznam A–Z obsahuje i obchody bez kódu, ale se zlevněným zbožím (odkaz na `/obchod/<slug>/`).
 
+## Dognet: obchody, kupóny a produkty (od 22. 12. 2026, Kenny)
+- Zatím přes kanál kuponmat.cz (`DG_CHID = 'pcou97un'`, API id 28293 v `src/data/catalog.ts`); odkaz `https://go.dognet.com/?chid=pcou97un&url=<stránka>` (`dgLink`, `trackedLink` pustí jen náš kanál a stránku téhož obchodu). Až bude mít Zlevnilo vlastní kanál, stačí změnit tyto dvě konstanty a přegenerovat.
+- Obchody generuje `scripts/zlevnilo/dognet-shops.py` ve workspace (připojené kampaně kanálu, CZ, ne končící, ne tabák/finance/služby/semena konopí, ne obchody už vedené jinou sítí; musí mít živý kupón nebo použitelný feed) → `src/data/shops-dognet.json` + feedy (`src: "dognet"`) v `credentials/.zlevnilo-feeds.json` → `set-feeds-secret.sh`. 22. 12.: 151 obchodů, 142 s feedem, 3 erotické (jen 18+).
+- Feedy vrací API (`POST /campaigns/feeds/filter`), většinou vlastní Heureka/Google export obchodu; produkty dostanou náš odkaz Dognetu.
+- Kupóny: `fetch-coupons.ts` se v noci přihlásí do API (secrets `DOGNET_EMAIL`, `DOGNET_PASSWORD`) a vezme platné kupóny připojených kampaní (`dg-c:<id>`).
+- `FEEDS_JSON` je od 22. 12. uložený zkomprimovaně (`gz:` + base64 gzipu, GitHub dovolí max. 48 KB; čistý seznam měl 38 KB jen s eHubem a AP). Dekóduje ho `fetch-feeds.ts`.
+
 ## Léky s povinným upozorněním (od 22. 12. 2026, Kenny)
 - `isMedicine()` (`src/import/parse.ts`) pozná nabídky z kategorií léčiv (BENU „Volně prodejné léky“, Lékárna AVE „Léčiva“); import jim nastaví `deals.notice = 'medicine'` (migrace 0010).
 - Karta i detail akce pak ukáží text z `src/lib/notice.ts`: „Léčivý přípravek. Před použitím si pozorně přečtěte příbalovou informaci nebo údaje na obalu.“ (výzva podle zákona 40/1995 Sb., § 5d odst. 1 písm. c); detail přidává radu poradit se s lékařem nebo lékárníkem.

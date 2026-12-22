@@ -1,4 +1,4 @@
-import { AP_HOST, AP_PARTNER, CJ_CLICK_HOSTS, CJ_PID, EHUB_AID, SHOPS } from '../data/catalog.ts';
+import { AP_HOST, AP_PARTNER, CJ_CLICK_HOSTS, CJ_PID, DG_CHID, DG_HOST, EHUB_AID, SHOPS } from '../data/catalog.ts';
 import type { Shop } from './types.ts';
 
 /** Query parameters that only track the visitor and never change the product. */
@@ -95,6 +95,15 @@ export function apLink(shop: Pick<Shop, 'ap'>, url?: string | null): string | nu
   return u.href;
 }
 
+/** Dognet click link of a shop: our channel plus the target page (the shop's homepage when none is given). */
+export function dgLink(shop: Pick<Shop, 'dg' | 'domain'>, url?: string | null): string | null {
+  if (!shop.dg) return null;
+  const u = new URL(`https://${DG_HOST}/`);
+  u.searchParams.set('chid', DG_CHID);
+  u.searchParams.set('url', url || `https://${shop.domain}/`);
+  return u.href;
+}
+
 export function trackedLink(goUrl: string | null | undefined, dealUrl: string): string | null {
   if (!goUrl) return null;
   let u: URL;
@@ -119,6 +128,9 @@ export function trackedLink(goUrl: string | null | undefined, dealUrl: string): 
     dest = shop.ap.deep ? u.searchParams.get(shop.ap.deep) : null;
     if (!dest) return [...u.searchParams.keys()].every((k) => k === 'o' || k === 'a') ? goUrl : null;
   }
+  // Dognet: our channel, a Dognet shop, nothing else in the link; the target must be a page of the same shop (below)
+  else if (u.hostname === DG_HOST && u.pathname === '/' && !!shop.dg && u.searchParams.get('chid') === DG_CHID && [...u.searchParams.keys()].every((k) => k === 'chid' || k === 'url'))
+    dest = u.searchParams.get('url');
   // the shop's own program: a page of the shop itself carrying exactly our parameters
   else if (shop.linkParams && shop.hosts.includes(u.hostname) && Object.entries(shop.linkParams).every(([k, v]) => u.searchParams.get(k) === v))
     dest = goUrl;
