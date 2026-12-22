@@ -180,7 +180,7 @@
     "o": "1149",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "elektronika"
   },
   {
    "slug": "benu",
@@ -194,7 +194,7 @@
     "o": "799",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "krasa-zdravi"
   },
   {
    "slug": "bezdoteku",
@@ -294,6 +294,20 @@
    "defaultCategory": "moda"
   },
   {
+   "slug": "candlemania",
+   "name": "Candlemania.cz",
+   "domain": "candlemania.cz",
+   "hosts": [
+    "candlemania.cz",
+    "www.candlemania.cz"
+   ],
+   "ap": {
+    "o": "897",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
    "slug": "ccc",
    "name": "CCC.eu",
    "domain": "ccc.eu",
@@ -319,7 +333,7 @@
     "o": "1767",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "elektronika"
   },
   {
    "slug": "copy-color",
@@ -333,7 +347,7 @@
     "o": "1725",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "elektronika"
   },
   {
    "slug": "cvlife",
@@ -375,7 +389,7 @@
     "o": "1084",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "elektronika"
   },
   {
    "slug": "douglas",
@@ -557,7 +571,7 @@
     "o": "1030",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "moda"
   },
   {
    "slug": "fleurop",
@@ -571,7 +585,7 @@
     "o": "736",
     "deep": "deep_link"
    },
-   "defaultCategory": "sluzby"
+   "defaultCategory": "dum-zahrada"
   },
   {
    "slug": "foreo",
@@ -599,7 +613,7 @@
     "o": "234",
     "deep": "deep_link"
    },
-   "defaultCategory": "knihy"
+   "defaultCategory": "elektronika"
   },
   {
    "slug": "gamivo",
@@ -722,6 +736,20 @@
    ],
    "ap": {
     "o": "1164",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "hospodynkam",
+   "name": "Hospodynkam.cz",
+   "domain": "hospodynkam.cz",
+   "hosts": [
+    "hospodynkam.cz",
+    "www.hospodynkam.cz"
+   ],
+   "ap": {
+    "o": "311",
     "deep": "deep_link"
    },
    "defaultCategory": "dum-zahrada"
@@ -1047,6 +1075,20 @@
    "defaultCategory": "hracky"
   },
   {
+   "slug": "levna-koupelna",
+   "name": "Levna-koupelna.cz",
+   "domain": "levna-koupelna.cz",
+   "hosts": [
+    "levna-koupelna.cz",
+    "www.levna-koupelna.cz"
+   ],
+   "ap": {
+    "o": "1166",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
    "slug": "lobey",
    "name": "Lobey.cz",
    "domain": "lobey.cz",
@@ -1169,7 +1211,7 @@
     "o": "226",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "auto-moto"
   },
   {
    "slug": "nejvyhodnejsipneu",
@@ -1183,7 +1225,7 @@
     "o": "465",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "auto-moto"
   },
   {
    "slug": "newbalance",
@@ -1266,7 +1308,7 @@
     "o": "1722",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "sluzby"
   },
   {
    "slug": "ottocast",
@@ -1670,7 +1712,7 @@
     "o": "954",
     "deep": "deep_link"
    },
-   "defaultCategory": "dum-zahrada"
+   "defaultCategory": "elektronika"
   },
   {
    "slug": "topgal",
@@ -1770,6 +1812,20 @@
    "defaultCategory": "moda"
   },
   {
+   "slug": "vip-pradlo",
+   "name": "Vip-pradlo.cz",
+   "domain": "vip-pradlo.cz",
+   "hosts": [
+    "vip-pradlo.cz",
+    "www.vip-pradlo.cz"
+   ],
+   "ap": {
+    "o": "706",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "voghion",
    "name": "Voghion",
    "domain": "voghion.com",
@@ -1782,6 +1838,20 @@
     "deep": "sub_id5"
    },
    "defaultCategory": "moda"
+  },
+  {
+   "slug": "vzdusin",
+   "name": "Vzdusin.cz",
+   "domain": "vzdusin.cz",
+   "hosts": [
+    "vzdusin.cz",
+    "www.vzdusin.cz"
+   ],
+   "ap": {
+    "o": "693",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
   },
   {
    "slug": "zaminutu",

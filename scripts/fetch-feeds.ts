@@ -3,7 +3,7 @@
 //
 //   node scripts/fetch-feeds.ts [slug …]          feeds from FEEDS_JSON (inline JSON or a file path): [{ "shop": "slug", "url": "…" }]
 //   node scripts/fetch-feeds.ts --probe <file>    survey mode for new feeds [{ "url": "…" }]: format, size, item count, CZK share,
-//                                                 dominant product host — writes data/feeds/probe.json, no shop needed
+//                                                 dominant product host — writes data/feeds/probe.json (or PROBE_OUT), no shop needed
 //
 // Feeds are streamed and split into items, so a 1 GB feed never sits in memory. Guards: https only (http is upgraded),
 // public hosts only, every redirect re-checked, no credentials in URLs, hard byte and time caps, no DOCTYPE/ENTITY.
@@ -51,6 +51,7 @@ async function streamFeed(source: string, onItem: (it: Item, format: Format) => 
   try {
     let res: Response;
     for (let hop = 0; ; hop++) {
+      if (url.protocol === 'http:') url.protocol = 'https:'; // a redirect to http (some AffiliatePort feeds) is tried over https
       if (url.protocol !== 'https:') throw new Error('non-https redirect');
       if (!isPublicHost(url.hostname)) throw new Error('blocked host');
       if (url.username || url.password) throw new Error('credentials in URL');
@@ -149,11 +150,16 @@ const hostOf = (u: string) => {
   }
 };
 
-/** Some exports (datadepo) already carry eHub click links: use the shop page inside, we add our own link later. */
+/** Some exports (datadepo, AffiliatePort feeds) already carry click links: use the shop page inside, we add our own link later. */
 export function unwrapTracked(url: string): string {
   try {
     const u = new URL(url);
     if (u.hostname === 'ehub.cz' && u.pathname === '/system/scripts/click.php') return u.searchParams.get('desturl') ?? url;
+    if (u.hostname.endsWith('affiliateport.eu') || u.hostname === 'affiliateport.scaletrk.com')
+      return u.searchParams.get('deep_link') ?? u.searchParams.get('sub_id5') ?? u.searchParams.get('url') ?? url;
+    // AffiliatePort re-exports feeds of other networks with their click links: Rakuten (murl), Awin (ued)
+    if (u.hostname === 'click.linksynergy.com') return u.searchParams.get('murl') ?? url;
+    if (/(^|\.)awin1\.com$/.test(u.hostname)) return u.searchParams.get('ued') ?? url;
   } catch {
     /* not a URL: the host check drops it */
   }
@@ -202,8 +208,9 @@ async function probe(file: string) {
     out[i] = { i, feedHost: hostOf(f.url), format: st.format, title: st.title, mb: +(st.bytes / 1048576).toFixed(1), items: st.items, offers: st.offers, noCzk: st.czkMiss, sale, ean, stock, hosts, s: Math.round((Date.now() - t0) / 1000), error };
     log(`[${i}] ${hostOf(f.url)} ${st.format ?? '-'} ${st.offers}/${st.items} ${error ?? ''}`);
   });
-  fs.mkdirSync(path.dirname(path.join(ROOT, 'data/feeds/probe.json')), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'data/feeds/probe.json'), JSON.stringify(out, null, 1));
+  const dest = process.env.PROBE_OUT ?? path.join(ROOT, 'data/feeds/probe.json'); // AffiliatePort probes write elsewhere
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, JSON.stringify(out, null, 1));
 }
 
 async function main() {

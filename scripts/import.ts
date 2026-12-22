@@ -19,7 +19,7 @@ import type { Coupon } from './fetch-coupons.ts';
 import { bestCode, pageKey, parseCouponRule, type CouponRule } from '../src/import/coupon-rules.ts';
 import { checkPage, mapPool, type PageState } from '../src/import/page-check.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
-import { effectivePrice, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
+import { effectivePrice, isMedicine, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
 
 interface FeedConf { shop: string; type: 'google' | 'heureka' | 'prepared'; url: string; defaultCategory?: string; affiliate?: boolean; maxBytes?: number }
@@ -65,7 +65,7 @@ function eachPrepared(file: string, fn: (o: Offer) => void) {
     if (b < 0) b = buf.length;
     if (b === a) continue;
     const o = JSON.parse(buf.toString('utf8', a, b)) as Offer;
-    if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice) fn(o);
+    if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice && !isMedicine(o.category)) fn(o);
   }
 }
 

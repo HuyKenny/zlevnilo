@@ -139,7 +139,8 @@ export function googleItem(it: Item, shop: string, now = new Date()): Offer | nu
 
 /** One Heureka SHOPITEM → Offer. PRICE_VAT is the final price; DELIVERY gives per-carrier prices. */
 export function heurekaItem(it: Item, shop: string): Offer | null {
-  const price = parseMoney(str(it.PRICE_VAT));
+  // AffiliatePort re-exports (LEGO from Rakuten) carry the retail price in PRICE with CURRENCY CZK and no PRICE_VAT
+  const price = parseMoney(str(it.PRICE_VAT)) ?? (/^CZK$/i.test(str(it.CURRENCY).trim()) ? parseMoney(str(it.PRICE)) : null);
   if (price == null || price <= 0) return null;
   const url = https(str(it.URL));
   if (!url) return null;
@@ -191,3 +192,11 @@ export function effectivePrice(o: Pick<Offer, 'price' | 'coupon'>): number {
   if (c.percent != null) return Math.round((o.price * (100 - c.percent)) / 100);
   return o.price;
 }
+
+/**
+ * Medicinal products (OTC drugs of the pharmacies: BENU, Lékárna AVE) are never shown as deals: advertising a medicine
+ * needs the mandatory notices of zákon 40/1995 Sb. § 5, which a deal card does not carry. Food supplements, cosmetics
+ * and medical devices stay. Matched on the shop's own category path (prepared files keep it entity-escaped: "&gt;").
+ */
+const MEDICINE = /(^|[>;|/,]\s*)(volně prodejné )?léky\b|léčiv[éá] přípravk|\bléčiva\b|medicine (&|&amp;) drugs|arzneimittel/iu;
+export const isMedicine = (category: string | null | undefined) => MEDICINE.test(category ?? '');
