@@ -69,6 +69,7 @@ const beforeCode = d.kind === 'deal' && d.code ? d.summary.match(/bez kódu ([^)
       )}{pv.shipping && !(pv.delivered && d.comparison?.sameDelivery) && <span class="ship"><Icon name="truck" /><span class="sr-only">Doprava: </span>{pv.shipping}</span>}</span>
       <span class="meta">
         {shop && <span class="shop">v <a href={`/obchod/${shop.slug}/`}>{hasLogo && <ShopLogo shop={shop} w={56} h={18} class="card-logo" />}<b>{shop.name}</b></a></span>}
+        {!shop && d.shop.includes('.') && <span class="shop">v <b>{d.shop}</b></span>}
         {d.origin !== 'import' && <span class="author"><Avatar name={d.author} /><span class="sr-only">Přidal(a) </span>{d.author}</span>}
       </span>
     </div>

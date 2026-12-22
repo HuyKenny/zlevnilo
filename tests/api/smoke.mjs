@@ -111,15 +111,22 @@ await t('duplicate check ignores tracking params', async () => {
   assert.equal(r.json.duplicates[0].id, 1001);
 });
 let newId;
-await t('submit: duplicate → 409, untracked shop → 422, valid → pending', async () => {
+await t('submit: duplicate → 409, redirector → 422, other shop → clean link, valid → pending with our link', async () => {
   const dup = await call('/api/deals', { cookie: user.cookie, body: { url: 'https://www.legenio.cz/lego-technic-42172-mclaren-p1-p75290/?utm_source=fb', title: 'LEGO McLaren P1 znovu levně', price: 7990, category: 'lego', description: 'Stejná akce jako minule, jen přes Facebook, chci ji sdílet znovu.' } });
   assert.equal(dup.status, 409);
-  const foreign = await call('/api/deals', { cookie: user.cookie, body: { url: 'https://www.example.com/x', title: 'Něco úplně jiného levně', price: 10, category: 'lego', description: 'Popis popis popis popis popis popis popis.' } });
-  assert.equal(foreign.status, 422);
-  const ok = await call('/api/deals', { cookie: user.cookie, body: { url: `https://www.alza.cz/lego-42171-d${Date.now()}.htm`, title: 'LEGO Technic 42171 Mercedes-AMG F1 W14', price: 4290, listPrice: 5299, shipping: 0, category: 'lego', description: 'Alza má Mercedes F1 za 4 290 Kč, obvykle 5 299 Kč. Doprava na AlzaBox zdarma.' } });
+  const via = await call('/api/deals', { cookie: user.cookie, body: { url: 'https://www.heureka.cz/lego-42171/', title: 'Něco úplně jiného levně', price: 10, category: 'lego', description: 'Popis popis popis popis popis popis popis.' } });
+  assert.equal(via.status, 422);
+  const other = await call('/api/deals', { cookie: user.cookie, body: { url: 'https://www.nejaky-obchod.example/lego?a_aid=cizi&utm_source=kuponmat&id=7', title: 'LEGO z obchodu mimo katalog', price: 10, category: 'lego', description: 'Popis popis popis popis popis popis popis.' } });
+  assert.equal(other.status, 201);
+  assert.deepEqual(d1(`SELECT url, go_url, shop, affiliate FROM deals WHERE id = ${other.json.id}`)[0], { url: 'https://www.nejaky-obchod.example/lego?id=7', go_url: null, shop: 'nejaky-obchod.example', affiliate: 0 });
+  const ok = await call('/api/deals', { cookie: user.cookie, body: { url: `https://www.alza.cz/lego-42171-d${Date.now()}.htm?idp=1111&utm_source=x`, title: 'LEGO Technic 42171 Mercedes-AMG F1 W14', price: 4290, listPrice: 5299, shipping: 0, category: 'lego', description: 'Alza má Mercedes F1 za 4 290 Kč, obvykle 5 299 Kč. Doprava na AlzaBox zdarma.' } });
   assert.equal(ok.status, 201);
   assert.equal(ok.json.moderation, 'pending');
   newId = ok.json.id;
+  const row = d1(`SELECT url, go_url, affiliate FROM deals WHERE id = ${newId}`)[0];
+  assert.doesNotMatch(row.url, /idp=|utm_/);
+  assert.match(row.go_url, /idp=9648/);
+  assert.equal(row.affiliate, 1);
 });
 await t('pending deal cannot be voted on or redirected to', async () => {
   assert.equal((await call('/api/vote', { body: { dealId: newId, dir: 1 }, cookie: user.cookie })).status, 404);
@@ -139,9 +146,11 @@ await t('alert + approval → exactly one notification and one e-mail with a wor
   assert.match((await call(new URL(unsub).pathname + new URL(unsub).search)).location, /odhlaseni=ok/);
   assert.match((await call(new URL(unsub).pathname + new URL(unsub).search.replace(/t=[^&]+/, 't=forged'))).location, /odhlaseni=chyba/);
 });
-await t('/go/ redirects only to tracked shop hosts', async () => {
-  assert.equal((await call('/go/1001/')).location, 'https://www.legenio.cz/lego-technic-42172-mclaren-p1-p75290/');
+await t('/go/ redirects only to tracked shop hosts, through our link', async () => {
+  // a community deal stored without a network link goes through our eHub deep link to the same page
+  assert.equal((await call('/go/1001/')).location, `https://ehub.cz/system/scripts/click.php?a_aid=052443b7&a_bid=193ec796&desturl=${encodeURIComponent('https://www.legenio.cz/lego-technic-42172-mclaren-p1-p75290/')}`);
   assert.equal((await call("/go/999999/")).location, "/");
+  assert.match((await call(`/go/${newId}/`)).location, /^https:\/\/www\.alza\.cz\/lego-42171-d\d+\.htm\?.*idp=9648/);
 });
 await t('/go/shop/ goes to the shop homepage (tracked link when the shop has one), unknown shop → home', async () => {
   assert.match((await call('/go/shop/legenio/')).location, /legenio\.cz/);

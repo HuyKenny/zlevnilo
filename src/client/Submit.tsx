@@ -4,9 +4,9 @@ import { api, ApiError, dealHref } from './http';
 interface Cat { slug: string; name: string; parent?: string }
 interface Dup { id: number; slug: string; title: string; status: string; moderation: string }
 
-export default function Submit({ categories, shops }: { categories: Cat[]; shops: string[] }) {
+export default function Submit({ categories }: { categories: Cat[] }) {
   const [f, setF] = useState({ url: '', title: '', kind: 'deal', price: '', listPrice: '', shipping: '', code: '', category: '', description: '' });
-  const [check, setCheck] = useState<{ shop: { name: string } | null; duplicates: Dup[] } | null>(null);
+  const [check, setCheck] = useState<{ shop: { name: string } | null; redirector?: boolean; duplicates: Dup[] } | null>(null);
   const [err, setErr] = useState('');
   const [done, setDone] = useState<{ id: number; moderation: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,8 +48,9 @@ export default function Submit({ categories, shops }: { categories: Cat[]; shops
       <div class="field">
         <label for="url">Odkaz na produkt</label>
         <input class="input" id="url" type="url" inputMode="url" required value={f.url} onInput={set('url')} onBlur={checkUrl} placeholder="https://www.alza.cz/…" aria-describedby="url-hint" />
-        <span class="hint" id="url-hint">Zatím přijímáme tyto obchody: {shops.join(', ')}.</span>
-        {check && !check.shop && <span class="error">Tenhle obchod zatím nesledujeme.</span>}
+        <span class="hint" id="url-hint">Odkaz přímo na produkt v e-shopu. Sledovací a cizí partnerské parametry z něj sami odstraníme.</span>
+        {check?.redirector && <span class="error">Tohle je přesměrování přes jiný web nebo zkracovač. Otevřete ho a vložte odkaz z adresního řádku obchodu.</span>}
+        {check?.shop && <span class="hint">Obchod: {check.shop.name}</span>}
         {check?.duplicates.length ? (
           <div class="notice" style="justify-content:flex-start;text-align:left;margin-top:4px" role="status">
             <span>Tenhle odkaz už tu je: {check.duplicates.map((d) => <a href={dealHref(d)} style="display:block">{d.title}{d.moderation === 'pending' ? ' (čeká na schválení)' : ''}</a>)}

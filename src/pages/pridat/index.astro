@@ -2,7 +2,7 @@
 import { guestMode } from '@/lib/features';
 import SimplePage from '@/components/SimplePage.astro';
 import Submit from '@/client/Submit';
-import { CATEGORIES, SHOPS } from '@/data/catalog';
+import { CATEGORIES } from '@/data/catalog';
 ---
 {guestMode ? (
 <SimplePage title="Přidat akci" h1="Přidat akci" noindex description="Pro přidání nabídky je potřeba účet. Přihlašování e-mailem zatím není dostupné." lead="Pro přidání nabídky je potřeba účet. Přihlašování e-mailem zatím není dostupné.">
@@ -11,6 +11,6 @@ import { CATEGORIES, SHOPS } from '@/data/catalog';
 </SimplePage>
 ) : (
 <SimplePage title="Přidat akci" description="Sdílejte akci, kterou jste našli." h1="Přidat akci" noindex lead="Vložte odkaz a zkontrolujeme, jestli tu akce už není. Před zveřejněním ji projde moderátor.">
-  <Submit client:only="preact" categories={CATEGORIES.filter((c) => !c.hidden)} shops={SHOPS.filter((s) => !s.adult).map((s) => s.name)} />
+  <Submit client:only="preact" categories={CATEGORIES.filter((c) => !c.hidden)} />
 </SimplePage>
 )}

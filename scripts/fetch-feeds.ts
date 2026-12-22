@@ -13,10 +13,10 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
 import { XMLParser } from 'fast-xml-parser';
-import { EHUB_AID, SHOPS } from '../src/data/catalog.ts';
+import { SHOPS } from '../src/data/catalog.ts';
 import { THRESHOLDS } from '../src/import/evaluate.ts';
 import { effectivePrice, googleItem, heurekaItem, type Item, type Offer } from '../src/import/parse.ts';
-import { apLink, cleanProductUrl, dgLink, directLink, isPublicHost } from '../src/lib/url.ts';
+import { apLink, cleanProductUrl, dgLink, directLink, ehubLink, isPublicHost, unwrapTracked } from '../src/lib/url.ts';
 import type { Shop } from '../src/lib/types.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -150,28 +150,7 @@ const hostOf = (u: string) => {
   }
 };
 
-/** Some exports (datadepo, AffiliatePort feeds) already carry click links: use the shop page inside, we add our own link later. */
-export function unwrapTracked(url: string): string {
-  try {
-    const u = new URL(url);
-    if (u.hostname === 'ehub.cz' && u.pathname === '/system/scripts/click.php') return u.searchParams.get('desturl') ?? url;
-    if (u.hostname.endsWith('affiliateport.eu') || u.hostname === 'affiliateport.scaletrk.com')
-      return u.searchParams.get('deep_link') ?? u.searchParams.get('sub_id5') ?? u.searchParams.get('url') ?? url;
-    // AffiliatePort re-exports feeds of other networks with their click links: Rakuten (murl), Awin (ued)
-    if (u.hostname === 'click.linksynergy.com') return u.searchParams.get('murl') ?? url;
-    if (/(^|\.)awin1\.com$/.test(u.hostname)) return u.searchParams.get('ued') ?? url;
-    if (u.hostname === 'go.dognet.com') return u.searchParams.get('url') ?? url;
-  } catch {
-    /* not a URL: the host check drops it */
-  }
-  return url;
-}
-
-/** eHub deep link for a product page of an allow-listed shop (public ids only). */
-export function ehubLink(shop: Shop, url: string): string | null {
-  if (!shop.ehub) return null;
-  return `https://ehub.cz/system/scripts/click.php?a_aid=${EHUB_AID}&a_bid=${shop.ehub}&desturl=${encodeURIComponent(url)}`;
-}
+export { ehubLink, unwrapTracked };
 
 function newStats(): Stats {
   return { bytes: 0, items: 0, offers: 0, skipped: 0, czkMiss: 0, hostMiss: 0, hosts: new Map(), format: null, title: '' };

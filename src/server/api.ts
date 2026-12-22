@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 z.config(z.locales.cs());
-import { CATEGORIES, EHUB_AID, SHOPS, shopBySlug } from '../data/catalog';
+import { CATEGORIES, EHUB_AID, shopBySlug } from '../data/catalog';
 import { slugify } from '../lib/format';
-import { apLink, dgLink, directLink, normalizeUrl, safeNext, shopForUrl, trackedLink } from '../lib/url';
+import { apLink, dgLink, directLink, isPublicHost, safeNext, shopForUrl, siteKey, stripTracking, trackedLink } from '../lib/url';
+import { cjLink, dealLink, dealTarget } from './links';
 import { bannerById, bannerClickUrl } from '../lib/ads';
 import { consumeLoginToken, createLoginToken, currentUser, logout, requireRole, requireUser } from './auth';
 import { notifyAlerts, unsubscribeToken, type DealForAlert } from './alerts';
@@ -241,12 +242,15 @@ const postMe: Handler = async (req, env) => {
 };
 
 /* ------------------------------------------------------------------ submit a deal from a URL */
-const getDuplicate: Handler = async (_req, env, url) => {
-  const norm = normalizeUrl(url.searchParams.get('url') ?? '');
-  if (!norm) throw new HttpError(400, 'Neplatná adresa.');
-  const shop = shopForUrl(url.searchParams.get('url') ?? '');
-  const dup = await env.DB.prepare(`SELECT id, slug, title, status, moderation FROM deals WHERE url_norm = ?1 AND moderation != 'rejected' ORDER BY id DESC LIMIT 3`).bind(norm).all();
-  return json({ normalized: norm, shop: shop ? { slug: shop.slug, name: shop.name } : null, duplicates: dup.results });
+const getDuplicate: Handler = async (req, env, url) => {
+  const raw = (url.searchParams.get('url') ?? '').slice(0, 1000);
+  if (!/^https?:\/\//i.test(raw)) throw new HttpError(400, 'Neplatná adresa.');
+  // resolving may follow a shortener: keep it from turning into an open fetch proxy
+  await limit(env, `resolve:${await ipKey(req)}`, 30, 3600);
+  const t = await dealTarget(raw);
+  if (!t.norm) throw new HttpError(400, 'Neplatná adresa.');
+  const dup = await env.DB.prepare(`SELECT id, slug, title, status, moderation FROM deals WHERE url_norm = ?1 AND moderation != 'rejected' ORDER BY id DESC LIMIT 3`).bind(t.norm).all();
+  return json({ normalized: t.norm, url: t.url, redirector: t.redirector, shop: t.redirector ? null : { name: t.shop?.name ?? t.shopKey }, duplicates: dup.results });
 };
 
 const SubmitSchema = z.object({
@@ -268,10 +272,13 @@ const postDeal: Handler = async (req, env) => {
   const u = await requireUser(req, env);
   const p = SubmitSchema.parse(await body(req));
   await limit(env, `deal:${u.id}`, 5, 86_400);
-  const norm = normalizeUrl(p.url);
+  // the link as pasted may be a click link of another site or carry another publisher's parameters: keep only the clean
+  // product page, and send visitors through our own program where we have one with the shop
+  const t = await dealTarget(p.url);
+  const norm = t.norm;
   if (!norm) throw new HttpError(400, 'Tahle adresa nejde použít.');
-  const shop = shopForUrl(p.url);
-  if (!shop) throw new HttpError(422, `Zatím přijímáme jen sledované obchody: ${SHOPS.map((s) => s.name).join(', ')}.`);
+  if (t.redirector) throw new HttpError(422, 'Vložte přímo odkaz na produkt v obchodě, ne přesměrování přes jiný web nebo zkracovač.');
+  const goUrl = t.shop ? await dealLink(env, t.shop, t.url) : null;
   if (p.kind === 'coupon' && !p.code) throw new HttpError(422, 'U kupónu vyplňte kód.');
   if (p.kind !== 'coupon' && p.kind !== 'freebie' && (p.price == null || p.price <= 0)) throw new HttpError(422, 'Vyplňte cenu.');
   if (p.listPrice != null && p.price != null && p.listPrice <= p.price) throw new HttpError(422, 'Původní cena musí být vyšší než akční.');
@@ -285,8 +292,8 @@ const postDeal: Handler = async (req, env) => {
   // trusted roles skip the queue; everyone else waits for a moderator
   const moderation = u.role === 'user' ? 'pending' : 'approved';
   const row = await env.DB.prepare(
-    `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, shipping, shop, category, author_id, url, url_norm, affiliate, code, summary, body, created_at, expires_at)
-     VALUES (?1, ?2, 'community', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 0, ?14, ?15, ?16, ?17, ?18) RETURNING id, slug`,
+    `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, shipping, shop, category, author_id, url, url_norm, go_url, affiliate, code, summary, body, created_at, expires_at)
+     VALUES (?1, ?2, 'community', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?19, ?20, ?14, ?15, ?16, ?17, ?18) RETURNING id, slug`,
   )
     .bind(
       slugify(p.title),
@@ -297,16 +304,18 @@ const postDeal: Handler = async (req, env) => {
       listPrice != null ? 'shop_list' : null,
       listPrice,
       h(p.shipping),
-      shop.slug,
+      t.shopKey,
       p.category,
       u.id,
-      p.url,
+      t.url,
       norm,
       p.code || null,
       p.description.split('\n')[0]!.slice(0, 240),
       p.description,
       now(),
       p.expiresAt ?? null,
+      goUrl,
+      goUrl ? 1 : 0,
     )
     .first<{ id: number; slug: string }>();
   if (moderation === 'approved') await notifyAlerts(env, [{ id: row!.id, slug: row!.slug, title: p.title, category: p.category, price, comp_price: listPrice }]);
@@ -406,12 +415,26 @@ const getUnsubscribe: Handler = async (_req, env, url) => {
 
 /* ------------------------------------------------------------------ outgoing links */
 async function go(env: Env, dealId: number): Promise<Response> {
-  const d = await env.DB.prepare(`SELECT url, go_url, affiliate FROM deals WHERE id = ?1 AND moderation = 'approved'`)
+  const d = await env.DB.prepare(`SELECT url, go_url, shop, origin FROM deals WHERE id = ?1 AND moderation = 'approved'`)
     .bind(dealId)
-    .first<{ url: string; go_url: string | null; affiliate: number }>();
-  // Only tracked shop hosts; anything else (or a missing deal) goes back to the site, never to an arbitrary URL.
-  if (!d || !shopForUrl(d.url)) return redirect('/', 302);
-  return redirect(trackedLink(d.go_url, d.url) ?? d.url, 302, { 'x-robots-tag': 'noindex, nofollow' });
+    .first<{ url: string; go_url: string | null; shop: string; origin: string }>();
+  const headers = { 'x-robots-tag': 'noindex, nofollow' };
+  if (!d) return redirect('/', 302);
+  const shop = shopForUrl(d.url);
+  if (shop) {
+    // our stored network link; for a community deal without one, our deep link now (programs added since count too);
+    // otherwise the clean page, never with someone else's affiliate parameters
+    const to = trackedLink(d.go_url, d.url) ?? (d.origin === 'community' ? await dealLink(env, shop, d.url) : null) ?? stripTracking(d.url);
+    return redirect(to, 302, headers);
+  }
+  // a moderated community deal from a shop outside our programs: only to that deal's own host, cleaned
+  const clean = stripTracking(d.url);
+  let ok = false;
+  try {
+    const u = new URL(clean);
+    ok = d.origin === 'community' && (u.protocol === 'https:' || u.protocol === 'http:') && isPublicHost(u.hostname) && d.shop === siteKey(clean);
+  } catch { /* not a URL */ }
+  return redirect(ok ? clean : '/', 302, headers);
 }
 
 /* ------------------------------------------------------------------ sidebar ad slot */
@@ -489,18 +512,8 @@ async function goShop(env: Env, slug: string): Promise<Response> {
     const u = `https://ehub.cz/system/scripts/click.php?a_aid=${EHUB_AID}&a_bid=${encodeURIComponent(shop.ehub)}&desturl=${encodeURIComponent(home)}`;
     if (trackedLink(u, home)) return redirect(u, 302, headers);
   }
-  if (shop.cj) {
-    const d = await env.DB.prepare(`SELECT go_url FROM deals WHERE shop = ?1 AND go_url LIKE '%url=%' AND moderation = 'approved' ORDER BY id DESC LIMIT 1`).bind(slug).first<{ go_url: string }>();
-    if (d) {
-      try {
-        const u = new URL(d.go_url);
-        u.search = ''; // drop the product's own parameters (cjsku…), keep only the destination
-        u.searchParams.set('url', home);
-        if (trackedLink(u.href, home)) return redirect(u.href, 302, headers);
-      } catch { /* fall through to the plain homepage */ }
-    }
-  }
-  return redirect(home, 302, headers);
+  const cj = await cjLink(env, shop, home);
+  return redirect(cj ?? home, 302, headers);
 }
 
 export async function handle(req: Request, env: Env): Promise<Response> {

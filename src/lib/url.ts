@@ -1,8 +1,24 @@
 import { AP_HOST, AP_PARTNER, CJ_CLICK_HOSTS, CJ_PID, DG_CHID, DG_HOST, EHUB_AID, SHOPS } from '../data/catalog.ts';
 import type { Shop } from './types.ts';
 
-/** Query parameters that only track the visitor and never change the product. */
-const TRACKING = /^(utm_|gclid$|fbclid$|msclkid$|dclid$|yclid$|mc_[a-z]+$|_ga$|ref$|ref_src$|srsltid$|affiliate|a_aid$|a_bid$|aff_|sub_?id|cjevent$|irclickid$|ehub$|ap_)/i;
+/**
+ * Query parameters that only track the visitor or credit some publisher, never change the product. Stripped from every
+ * submitted link (another site's commission must not ride on our deals) and ignored by the duplicate check. A shop's own
+ * program parameters (Alza idp/banner_id) are here too: directLink puts ours back.
+ */
+const TRACKING = /^(utm_|gclid$|gbraid$|wbraid$|fbclid$|msclkid$|dclid$|yclid$|ttclid$|twclid$|mc_[a-z]+$|_ga$|_gl$|_hs[a-z]+$|mkt_tok$|s_kwcid$|ef_id$|ref$|ref_src$|srsltid$|affiliate|affil|aff$|affid$|aff_|a_aid$|a_bid$|a_box$|sub_?id|cjevent$|cjdata$|irclickid$|irgwc$|clickid$|click_id$|ehub$|dognet|ap_|awc$|tduid$|ranmid$|raneaid$|ransiteid$|wgu$|wgexpiry$|zanpid$|partner_?id$|idp$|banner_id$)/i;
+
+/** The link without tracking and other publishers' parameters (see TRACKING); anything unparsable comes back unchanged. */
+export function stripTracking(input: string): string {
+  try {
+    const u = new URL(input);
+    for (const k of [...u.searchParams.keys()]) if (TRACKING.test(k)) u.searchParams.delete(k);
+    u.hash = '';
+    return u.href;
+  } catch {
+    return input;
+  }
+}
 
 /**
  * Canonical form of a product URL for duplicate checks: https, lowercase host without "www.",
@@ -37,14 +53,71 @@ export function isPublicHost(hostname: string): boolean {
   return /^[a-z0-9.-]+$/.test(h);
 }
 
+/** Host → catalog shop, built once: feeds run every offer through shopForUrl/unwrapTracked. */
+let byHost: Map<string, Shop> | undefined;
+const shopByHost = (host: string) => {
+  if (!byHost) {
+    byHost = new Map();
+    for (const s of SHOPS) for (const h of s.hosts) if (!byHost.has(h)) byHost.set(h, s);
+  }
+  return byHost.get(host);
+};
+
+const hostOf = (input: string) => {
+  try {
+    return new URL(input).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+};
+
+/** Host of a link without "www.": the shop key of a community deal from a shop we have no program with. */
+export const siteKey = (input: string) => hostOf(input).replace(/^www\./, '');
+
+/** Parameters that carry the target page in click links of networks and redirectors we do not know by name. */
+const TARGET_PARAMS = ['desturl', 'deep_link', 'deeplink', 'url', 'murl', 'ued', 'wgtarget', 'dest', 'destination', 'target', 'redirect', 'redirect_url', 'u', 'to', 'goto', 'link'];
+
+const asHttp = (v: string | null) => (v && /^https?:\/\//i.test(v) ? v : null);
+
+/**
+ * One step of unwrapping a click link (feeds re-exporting other networks, people pasting a link from another deal site):
+ * the page inside, or the input itself when it is not a click link. A shop's own page is never unwrapped.
+ */
+export function unwrapTracked(url: string): string {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.toLowerCase();
+    if (shopByHost(h)) return url;
+    if (h === 'ehub.cz' && u.pathname === '/system/scripts/click.php') return u.searchParams.get('desturl') ?? url;
+    if (h.endsWith('affiliateport.eu') || h === 'affiliateport.scaletrk.com')
+      return u.searchParams.get('deep_link') ?? u.searchParams.get('sub_id5') ?? u.searchParams.get('url') ?? url;
+    // AffiliatePort re-exports feeds of other networks with their click links: Rakuten (murl), Awin (ued)
+    if (h === 'click.linksynergy.com') return u.searchParams.get('murl') ?? url;
+    if (/(^|\.)awin1\.com$/.test(h)) return u.searchParams.get('ued') ?? url;
+    if (h === 'go.dognet.com') return u.searchParams.get('url') ?? url;
+    // Partnerize keeps the target in the path: /…/destination:<encoded url>
+    const prf = /\/destination:(.+)$/.exec(u.pathname);
+    if (prf) return asHttp(decodeURIComponent(prf[1]!)) ?? url;
+    for (const k of TARGET_PARAMS) {
+      const v = asHttp(u.searchParams.get(k));
+      if (v) return v;
+    }
+  } catch {
+    /* not a URL: the host check drops it */
+  }
+  return url;
+}
+
+/** eHub deep link for a product page of an allow-listed shop (public ids only). */
+export function ehubLink(shop: Pick<Shop, 'ehub'>, url: string): string | null {
+  if (!shop.ehub) return null;
+  return `https://ehub.cz/system/scripts/click.php?a_aid=${EHUB_AID}&a_bid=${shop.ehub}&desturl=${encodeURIComponent(url)}`;
+}
+
 /** The tracked shop that owns this URL, or undefined. Only these hosts can appear on /go/ redirects. */
 export function shopForUrl(input: string): Shop | undefined {
-  try {
-    const host = new URL(input).hostname.toLowerCase();
-    return SHOPS.find((s) => s.hosts.includes(host));
-  } catch {
-    return undefined;
-  }
+  const host = hostOf(input);
+  return host ? shopByHost(host) : undefined;
 }
 
 /** Safe internal redirect target after login: same-site path only. */
@@ -135,4 +208,15 @@ export function trackedLink(goUrl: string | null | undefined, dealUrl: string): 
   else if (shop.linkParams && shop.hosts.includes(u.hostname) && Object.entries(shop.linkParams).every(([k, v]) => u.searchParams.get(k) === v))
     dest = goUrl;
   return dest && shop && shopForUrl(dest)?.slug === shop.slug ? goUrl : null;
+}
+
+/**
+ * Our affiliate link straight to this product page, from the shop's programs in the order the feeds use: the shop's own
+ * program, eHub, AffiliatePort (only offers that take a deep link), Dognet. Null when none fits (CJ needs a link id
+ * from the database, see dealLink on the server).
+ */
+export function ourLink(shop: Shop, url: string): string | null {
+  const ap = shop.ap?.deep ? apLink(shop, url) : null;
+  for (const l of [directLink(shop, url), ehubLink(shop, url), ap, dgLink(shop, url)]) if (l && trackedLink(l, url)) return l;
+  return null;
 }
