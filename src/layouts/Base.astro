@@ -3,7 +3,7 @@ import '@fontsource-variable/dm-sans/wght.css';
 import '@/styles/global.css';
 import Icon from '@/components/Icon.astro';
 import ShopLogo from '@/components/ShopLogo.astro';
-import AdConsent from '@/components/AdConsent.astro';
+import Consent from '@/components/Consent.astro';
 import { guestMode } from '@/lib/features';
 import { availableCategories, hasFree, hasDiscussion, hasCoupons, couponShops } from '@/lib/navigation';
 import { listingTabs, sortMeta } from '@/lib/listing';
@@ -37,6 +37,17 @@ const topCats = availableCategories.filter(c => !c.parent);
 <html lang="cs" class={adult ? 'adult-locked' : undefined}>
   <head>
     <meta charset="utf-8" />
+    {/* Consent Mode v2 defaults before anything else (client/consent-state.ts: same key, version and 183-day validity); gtm.js itself loads late (client/consent.ts) */}
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      var c = null;
+      try { c = JSON.parse(localStorage.getItem('zl-consent') || 'null'); } catch (e) {}
+      if (!c || c.v !== 1 || Date.now() - c.t > 15811200000) c = { stat: 0, ads: 0 };
+      var g = function (on) { return on ? 'granted' : 'denied'; };
+      gtag('consent', 'default', { analytics_storage: g(c.stat), ad_storage: g(c.ads), ad_user_data: g(c.ads), ad_personalization: g(c.ads), functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500 });
+      dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -151,7 +162,7 @@ const topCats = availableCategories.filter(c => !c.parent);
           <ul>
             <li><a href="/jak-to-funguje/">Jak vybíráme a vyděláváme</a></li>
             <li><a href="/jak-to-funguje/#ceny">Jak porovnáváme ceny</a></li>
-            <li><a href="/jak-to-funguje/#reklamy" data-ad-settings>Reklamy podle zájmů</a></li>
+            <li><a href="/jak-to-funguje/#data" data-consent-open>Nastavení cookies</a></li>
           </ul>
         </div>
       </div>
@@ -185,7 +196,7 @@ const topCats = availableCategories.filter(c => !c.parent);
         <a href="/jak-to-funguje/"><Icon name="info" />Jak to funguje</a>
       </nav>
     </dialog>
-    {!adult && <AdConsent />}
+    <Consent />
     <script src="../client/app.ts"></script>
   </body>
 </html>

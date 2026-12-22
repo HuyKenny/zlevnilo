@@ -3161,7 +3161,7 @@ p {
     display: none;
   }
 }
-/* the one ad personalisation question (components/AdConsent.astro), above the bottom bar on phones */
+/* cookie bar (components/Consent.astro), above the bottom bar on phones */
 .ad-consent {
   position: fixed;
   z-index: 60;
@@ -3183,9 +3183,41 @@ p {
   font-size: 15px;
   margin-bottom: 6px;
 }
-.adc-state {
-  margin-top: 6px;
+.cc-set {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cc-set[hidden] {
+  display: none;
+}
+.cc-set label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 18px;
+}
+.cc-set input {
+  margin-top: 2px;
+  flex: none;
+}
+.cc-more {
+  margin-top: 8px;
+  text-align: center;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 13px;
   color: var(--c-text-2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-btn[hidden] {
+  display: none;
 }
 .adc-btns {
   display: flex;

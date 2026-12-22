@@ -1,8 +1,9 @@
 // In-browser interest profile for the partner banner slot (retargeting without any third party): which shops and
 // categories the visitor looked at or went to, how often each banner was shown to them and whether they clicked it.
 // Kept only in this browser's localStorage, never sent anywhere, and only after the visitor said yes
-// (components/AdConsent.astro); saying no deletes it.
-import { AD_CONSENT_KEY, AD_PROFILE_KEY } from '../lib/ads-config';
+// to "Reklama" in the cookie bar (components/Consent.astro); saying no deletes it.
+import { AD_PROFILE_KEY } from '../lib/ads-config';
+import { readConsent } from './consent-state';
 
 type Score = [weight: number, day: number];
 export interface Profile {
@@ -20,7 +21,8 @@ const decayed = ([w, d]: Score, t: number) => w * 0.5 ** ((t - d) / HALF_LIFE);
 export const emptyProfile = (): Profile => ({ s: {}, c: {}, seen: {}, clk: {} });
 
 export function hasConsent(): boolean {
-  try { return localStorage.getItem(AD_CONSENT_KEY)?.startsWith('y') ?? false; } catch { return false; }
+  const c = readConsent();
+  return !!c && c !== 'blocked' && c.ads === 1;
 }
 
 /** The profile when the visitor allowed it, else null (then nothing is read or written). */

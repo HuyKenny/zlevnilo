@@ -1,0 +1,26 @@
+---
+/**
+ * Cookie bar: one decision for statistics (Google Analytics through Google Tag Manager, Consent Mode v2) and ads
+ * (Google ad signals + the ad slot's in-browser interest profile). Shown once to undecided visitors, after first paint.
+ * "Odmítnout vše" is as prominent as "Přijmout vše", nothing is pre-ticked, Escape = refuse.
+ * "Nastavení cookies" in the footer ([data-consent-open]) reopens it.
+ */
+---
+<div class="ad-consent" data-consent role="dialog" aria-labelledby="cc-h" aria-describedby="cc-p" hidden>
+  <p id="cc-h" class="adc-h">Cookies a měření</p>
+  <p id="cc-p">K provozu webu stačí nezbytné úložiště. Se souhlasem navíc měříme návštěvnost (Google Analytics) a reklamy partnerů vybíráme podle toho, na které obchody a kategorie se díváte. Bez souhlasu se nic z toho neukládá. <a href="/jak-to-funguje/#data">Podrobnosti</a></p>
+  <div class="cc-set" data-cc-set hidden>
+    <label><input type="checkbox" checked disabled /> <span><b>Nezbytné</b>: přihlášení, hlasy, uložené akce a tahle volba. Vždy zapnuté.</span></label>
+    <label><input type="checkbox" data-cc-stat /> <span><b>Statistika</b>: Google Analytics (cookies <code>_ga</code>, <code>_ga_*</code>), měření návštěvnosti a prokliků.</span></label>
+    <label><input type="checkbox" data-cc-ads /> <span><b>Reklama</b>: výběr bannerů podle vašich zájmů (jen ve vašem prohlížeči) a reklamní signály Googlu.</span></label>
+  </div>
+  <div class="adc-btns">
+    <button type="button" class="btn btn-outline" data-cc="none">Odmítnout vše</button>
+    <button type="button" class="btn btn-outline" data-cc="all">Přijmout vše</button>
+  </div>
+  <p class="cc-more">
+    <button type="button" class="link-btn" data-cc="settings">Nastavení</button>
+    <button type="button" class="link-btn" data-cc="save" hidden>Uložit výběr</button>
+  </p>
+</div>
+<script src="../client/consent.ts"></script>

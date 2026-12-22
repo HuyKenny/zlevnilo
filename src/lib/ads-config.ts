@@ -15,6 +15,7 @@ export const AD_PRIOR = 200;
  */
 export const AD_VALUE_K = 150;
 
-/** localStorage keys: the visitor's answer to the ad personalisation question, and the interest profile it allows. */
-export const AD_CONSENT_KEY = 'zl-ad-ok';
+/** localStorage key of the ad slot's in-browser interest profile (only with the "Reklama" consent). */
 export const AD_PROFILE_KEY = 'zl-ad-int';
+/** Google Tag Manager container (public id, part of every page). */
+export const GTM_ID = 'GTM-P5SGKF6D';
