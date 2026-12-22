@@ -1,0 +1,67 @@
+---
+import ShopLogo from './ShopLogo.astro';
+import Icon from './Icon.astro';
+import { shopBySlug } from '@/data/catalog';
+import { BUILD_NOW, DISCUSSIONS } from '@/lib/deals';
+import { couponBadge, couponText, daysLeft, liveCoupons } from '@/lib/coupons';
+import { relativeTime, typo } from '@/lib/format';
+import type { Shop } from '@/lib/types';
+
+/**
+ * "Aktuálně": what changed on the site lately, built from the data at build time (nightly): codes that end today or
+ * tomorrow first (the urgent ones), then the newest codes and discussions. One item per shop, so one shop with
+ * many new codes does not fill the box.
+ */
+interface Item { key: string; href: string; shop: Shop | null; tag: string; text: string; at: string; hot?: boolean }
+const N = 6;
+
+const live = liveCoupons().filter((d) => shopBySlug(d.shop) && !shopBySlug(d.shop)!.adult);
+const pct = (d: (typeof live)[number]) => Number(couponBadge(d).match(/(\d+) %/)?.[1] ?? 0);
+const ending: Item[] = live
+  .filter((d) => d.code && daysLeft(d) !== null && daysLeft(d)! <= 1)
+  .sort((a, b) => Date.parse(a.expiresAt!) - Date.parse(b.expiresAt!) || pct(b) - pct(a))
+  .map((d) => ({ key: `c${d.id}`, href: `/kupony/${d.shop}/`, shop: shopBySlug(d.shop)!, tag: daysLeft(d) === 0 ? 'Končí dnes' : 'Končí zítra', text: couponText(d), at: d.createdAt, hot: true }));
+const fresh: Item[] = [...live]
+  // newest first; among codes added together (one import run) the bigger discount and codes before promotions
+  .sort((a, b) => b.createdAt.slice(0, 13).localeCompare(a.createdAt.slice(0, 13)) || Number(!!b.code) - Number(!!a.code) || pct(b) - pct(a))
+  .map((d) => ({ key: `c${d.id}`, href: `/kupony/${d.shop}/`, shop: shopBySlug(d.shop)!, tag: d.code ? 'Nový kód' : 'Nová akce', text: couponText(d), at: d.createdAt }));
+const talk: Item[] = [...DISCUSSIONS]
+  .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  .map((d) => ({ key: `d${d.id}`, href: '/diskuze/', shop: null, tag: 'Diskuze', text: d.title, at: d.createdAt }));
+
+const seen = new Set<string>();
+const items: Item[] = [];
+const add = (list: Item[], max: number) => {
+  for (const it of list) {
+    if (items.length >= max) break;
+    const k = it.shop?.slug ?? it.key;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    items.push(it);
+  }
+};
+add(ending, 2);
+add(talk.slice(0, 2), items.length + 2);
+add(fresh, N);
+items.sort((a, b) => Number(!!b.hot) - Number(!!a.hot) || b.at.localeCompare(a.at));
+---
+{items.length > 0 && (
+  <section class="side-box news-box" aria-labelledby="news-h">
+    <div class="side-head"><h2 id="news-h">Aktuálně</h2></div>
+    <ul class="news-list">
+      {items.map((it) => (
+        <li>
+          <a class="news-item" href={it.href}>
+            <span class="news-logo">{it.shop ? <ShopLogo shop={it.shop} w={44} h={44} lazy /> : <Icon name="message-square" />}</span>
+            <span class="news-txt">
+              <span class="news-meta"><b class:list={['news-tag', { hot: it.hot }]}>{it.tag}</b>{it.shop && <span>{it.shop.name}</span>}</span>
+              <span class="news-title">{typo(it.text)}</span>
+              {!it.hot && <time datetime={it.at}>{relativeTime(it.at, BUILD_NOW)}</time>}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="side-more" href="/kupony/">Všechny slevové kódy<Icon name="arrow-right" /></a>
+  </section>
+)}

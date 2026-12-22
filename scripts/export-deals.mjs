@@ -58,3 +58,14 @@ const file = path.join(ROOT, 'src/data/generated/deals.json');
 fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.writeFileSync(file, JSON.stringify(out, null, 1));
 console.log(`exported ${out.deals.length} deals, ${out.comments.length} comments from ${where} D1 → ${path.relative(ROOT, file)}`);
+
+// Sidebar ad slot: clicks and sampled views per banner over the last 90 days (missing table = no data yet).
+let ads = {};
+try {
+  const since = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
+  ads = Object.fromEntries(run(`SELECT ad, SUM(clicks) AS c, SUM(views) AS v FROM ad_stats WHERE day >= '${since}' GROUP BY ad`).map((r) => [r.ad, [r.c, r.v]]));
+} catch {
+  console.log('ad_stats not readable, banners start without history');
+}
+fs.writeFileSync(path.join(ROOT, 'src/data/generated/ad-stats.json'), JSON.stringify(ads));
+console.log(`ad stats for ${Object.keys(ads).length} banners`);

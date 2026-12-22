@@ -3,6 +3,8 @@ import { guestMode } from '@/lib/features';
 import Base from '@/layouts/Base.astro';
 import DealCard from './DealCard.astro';
 import HotSidebar from './HotSidebar.astro';
+import NewsSidebar from './NewsSidebar.astro';
+import AdSlot from './AdSlot.astro';
 import Pager from './Pager.astro';
 import Icon from './Icon.astro';
 import FilterDialog from './FilterDialog.astro';
@@ -77,6 +79,8 @@ const jsonLd = p.crumbs ? {
         </div>
         <aside class="side" aria-label="Doplňkový obsah">
           <HotSidebar />
+          {!p.adult && <NewsSidebar />}
+          {!p.adult && <AdSlot shop={p.filterPreset?.obchod} category={p.filterPreset?.kategorie} />}
         </aside>
       </div>
     </div>

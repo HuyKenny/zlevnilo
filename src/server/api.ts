@@ -4,6 +4,7 @@ z.config(z.locales.cs());
 import { CATEGORIES, EHUB_AID, SHOPS, shopBySlug } from '../data/catalog';
 import { slugify } from '../lib/format';
 import { directLink, normalizeUrl, safeNext, shopForUrl, trackedLink } from '../lib/url';
+import { bannerById, bannerClickUrl } from '../lib/ads';
 import { consumeLoginToken, createLoginToken, currentUser, logout, requireRole, requireUser } from './auth';
 import { notifyAlerts, unsubscribeToken, type DealForAlert } from './alerts';
 import { HttpError, assertSameOrigin, body, cookies, ipKey, json, now, randomToken, redirect, setCookie, type Env } from './http';
@@ -413,6 +414,34 @@ async function go(env: Env, dealId: number): Promise<Response> {
   return redirect(trackedLink(d.go_url, d.url) ?? d.url, 302, { 'x-robots-tag': 'noindex, nofollow' });
 }
 
+/* ------------------------------------------------------------------ sidebar ad slot */
+const BOT_UA = /bot|crawl|spider|slurp|preview|fetch|monitor|headless|python|curl|wget/i;
+const today = () => new Date().toISOString().slice(0, 10);
+async function adCount(env: Env, id: string, col: 'views' | 'clicks') {
+  // col is one of two literals, never user input
+  await env.DB.prepare(`INSERT INTO ad_stats (ad, day, ${col}) VALUES (?1, ?2, 1) ON CONFLICT(ad, day) DO UPDATE SET ${col} = ${col} + 1`).bind(id, today()).run();
+}
+
+/** Banner click: count it (people only), then on to the network's tracked link. Unknown ids go back to the site. */
+async function goAd(req: Request, env: Env, id: string): Promise<Response> {
+  const b = bannerById(id);
+  const to = b && bannerClickUrl(b);
+  if (!b || !to) return redirect('/', 302);
+  if (!BOT_UA.test(req.headers.get('user-agent') ?? '')) {
+    try { await adCount(env, b.id, 'clicks'); } catch (e) { console.error('ad click count', (e as Error).message); }
+  }
+  return redirect(to, 302, { 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' });
+}
+
+/** Viewable impression of a banner (sampled by the page, see AD_VIEW_SAMPLE). */
+const postAdView: Handler = async (req, env) => {
+  assertSameOrigin(req, env);
+  const p = z.object({ id: z.string().max(40) }).parse(await body(req, 200));
+  if (!bannerById(p.id) || BOT_UA.test(req.headers.get('user-agent') ?? '')) return json({ ok: false });
+  await adCount(env, p.id, 'views');
+  return json({ ok: true });
+};
+
 /* ------------------------------------------------------------------ router */
 /* ------------------------------------------------------------------ cron (nightly Actions run) */
 const postCronOutbox: Handler = async (req, env) => {
@@ -441,6 +470,7 @@ const routes: Record<string, Handler> = {
   'POST /api/alerts/update': postAlertUpdate,
   'GET /api/alerts/unsubscribe': getUnsubscribe,
   'POST /api/notifications/read': postNotificationsRead,
+  'POST /api/ad/view': postAdView,
 };
 
 /** Shop homepage through our affiliate link: eHub campaign link, or a CJ deep link reused from one of the shop's deals. */
@@ -477,6 +507,8 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (goMatch && req.method === 'GET') return await go(env, Number(goMatch[1]));
     const goShopMatch = /^\/go\/shop\/([a-z0-9-]{1,60})$/.exec(path);
     if (goShopMatch && req.method === 'GET') return await goShop(env, goShopMatch[1]!);
+    const goAdMatch = /^\/go\/ad\/((?:cj|eh)-[A-Za-z0-9]{1,20})$/.exec(path);
+    if (goAdMatch && req.method === 'GET') return await goAd(req, env, goAdMatch[1]!);
     const h = routes[`${req.method} ${path}`];
     if (!h) return json({ error: 'Nenalezeno.' }, 404);
     return await h(req, env, url);

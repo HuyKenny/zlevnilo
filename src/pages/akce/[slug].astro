@@ -1,4 +1,5 @@
 ---
+import AdSlot from '@/components/AdSlot.astro';
 import { guestMode } from '@/lib/features';
 import Base from '@/layouts/Base.astro';
 import Crumbs from '@/components/Crumbs.astro';
@@ -169,6 +170,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
               <ol class="cards">{related.map((r) => <li><DealCard deal={r} /></li>)}</ol>
             </section>
           )}
+          {!adult && <AdSlot shop={d.shop} category={d.category} />}
         </aside>
       </div>
     </div>

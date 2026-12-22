@@ -1,4 +1,5 @@
 ---
+import AdSlot from '@/components/AdSlot.astro';
 import Base from '@/layouts/Base.astro';
 import Crumbs from '@/components/Crumbs.astro';
 import Icon from '@/components/Icon.astro';
@@ -119,6 +120,7 @@ const watch = `/hlidani/?q=${encodeURIComponent(shop.name)}`;
             <p><a href="/kupony/">Všechny obchody s kódy</a></p>
           </section>
         )}
+        <AdSlot shop={shop.slug} category={shop.defaultCategory} />
       </aside>
     </div>
   </div>

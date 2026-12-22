@@ -3,6 +3,8 @@ import { guestMode } from '@/lib/features';
 import Base from '@/layouts/Base.astro';
 import DealCard from '@/components/DealCard.astro';
 import HotSidebar from '@/components/HotSidebar.astro';
+import NewsSidebar from '@/components/NewsSidebar.astro';
+import AdSlot from '@/components/AdSlot.astro';
 import FilterDialog from '@/components/FilterDialog.astro';
 import Icon from '@/components/Icon.astro';
 import { DEALS, BUILD_NOW } from '@/lib/deals';
@@ -49,7 +51,7 @@ const words = (d: (typeof list)[number]) =>
           </ol>
           <div class="panel empty" data-no-results hidden><img src="/brand/empty-alerts.webp" srcset="/brand/empty-alerts.webp 1x, /brand/empty-alerts@2x.webp 2x" width="200" height="232" alt="" /><p>Nic jsme nenašli.</p><p style="margin-top:8px">{!guestMode && <><a href="/hlidani/" data-alert-link>Hlídat tento výraz</a> · </>}<a href="/hledat/">Zrušit filtry</a></p></div>
         </div>
-        <aside class="side" aria-label="Doplňkový obsah"><HotSidebar /></aside>
+        <aside class="side" aria-label="Doplňkový obsah"><HotSidebar /><NewsSidebar /><AdSlot /></aside>
       </div>
     </div>
   </div>
