@@ -43,7 +43,7 @@ if (CJ)
   for (const s of SHOPS.filter((x) => x.cj))
     feeds.push({ shop: s.slug, type: 'prepared', url: `data/feeds/cj/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
 if (EHUB)
-  for (const s of SHOPS.filter((x) => x.ehub || x.linkParams))
+  for (const s of SHOPS.filter((x) => x.ehub || x.linkParams || x.ap))
     feeds.push({ shop: s.slug, type: 'prepared', url: `data/feeds/ehub/${s.slug}.jsonl.gz`, defaultCategory: s.defaultCategory, affiliate: true });
 const snapFile = path.join(ROOT, 'data/snapshot', SAMPLE ? 'sample.json.gz' : PREPARED && !feedsFile && !inline ? 'prepared.json.gz' : 'feeds.json.gz');
 // the CJ-only runs before 21. 12. 2026 kept their snapshot in cj.json.gz
@@ -410,7 +410,7 @@ if (APPLY) {
   const stillGood = new Set(goodCands.map((c) => `${c.offer.shop}:${c.offer.offerId}`)); // one variant per model
   const active = d1json(`SELECT id, shop, source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string }[];
   // network coupons expire when they leave the network's list; product deals when they stop qualifying
-  const isCoupon = (k: string) => /^(ehub-v|cj-l):/.test(k);
+  const isCoupon = (k: string) => /^(ehub-v|cj-l|ap-c):/.test(k);
   const expire = active.filter((d) => (isCoupon(d.source_key) ? couponsFetched && !couponKeys.has(d.source_key) : okShops.has(d.shop) && !stillGood.has(d.source_key)));
   if (expire.length) {
     fs.writeFileSync(path.join(outDir, 'last-expire.sql'), expire.map((d) => `UPDATE deals SET status = 'expired', expires_at = ${q(nowIso)} WHERE id = ${d.id};`).join('\n') + '\n');

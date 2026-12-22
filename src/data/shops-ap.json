@@ -1,0 +1,1829 @@
+{
+ "shops": [
+  {
+   "slug": "aeg",
+   "name": "AEG.cz",
+   "domain": "aeg.cz",
+   "hosts": [
+    "aeg.cz",
+    "www.aeg.cz"
+   ],
+   "ap": {
+    "o": "1667",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "agbeauty",
+   "name": "AGBeauty.cz",
+   "domain": "agbeauty.cz",
+   "hosts": [
+    "agbeauty.cz",
+    "www.agbeauty.cz"
+   ],
+   "ap": {
+    "o": "1913",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "airasia",
+   "name": "AirAsia.com",
+   "domain": "airasia.com",
+   "hosts": [
+    "airasia.com",
+    "www.airasia.com"
+   ],
+   "ap": {
+    "o": "1761",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "airbaltic",
+   "name": "airBaltic.com",
+   "domain": "airbaltic.com",
+   "hosts": [
+    "airbaltic.com",
+    "www.airbaltic.com"
+   ],
+   "ap": {
+    "o": "1737",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "airpaz",
+   "name": "Airpaz",
+   "domain": "airpaz.com",
+   "hosts": [
+    "airpaz.com",
+    "www.airpaz.com"
+   ],
+   "ap": {
+    "o": "1985",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "alapointe",
+   "name": "Alapointe.cz",
+   "domain": "alapointe.cz",
+   "hosts": [
+    "alapointe.cz",
+    "www.alapointe.cz"
+   ],
+   "ap": {
+    "o": "1605",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "albatrosmedia",
+   "name": "Albatrosmedia.cz",
+   "domain": "albatrosmedia.cz",
+   "hosts": [
+    "albatrosmedia.cz",
+    "www.albatrosmedia.cz"
+   ],
+   "ap": {
+    "o": "1763",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "aliexpress",
+   "name": "Aliexpress.com",
+   "domain": "aliexpress.com",
+   "hosts": [
+    "aliexpress.com",
+    "www.aliexpress.com"
+   ],
+   "ap": {
+    "o": "1346",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "allegro",
+   "name": "Allegro",
+   "domain": "allegro.cz",
+   "hosts": [
+    "allegro.cz",
+    "www.allegro.cz"
+   ],
+   "ap": {
+    "o": "1816",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "apetitos",
+   "name": "Apetitos.cz",
+   "domain": "apetitos.cz",
+   "hosts": [
+    "apetitos.cz",
+    "www.apetitos.cz"
+   ],
+   "ap": {
+    "o": "1790",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "autodoc",
+   "name": "Autodoc.cz",
+   "domain": "autodoc.cz",
+   "hosts": [
+    "autodoc.cz",
+    "www.autodoc.cz"
+   ],
+   "ap": {
+    "o": "1613",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "automobilovedily24",
+   "name": "Automobilovedily24.cz",
+   "domain": "automobilovedily24.cz",
+   "hosts": [
+    "automobilovedily24.cz",
+    "www.automobilovedily24.cz"
+   ],
+   "ap": {
+    "o": "1621",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "battery-import",
+   "name": "Battery-Import.cz",
+   "domain": "battery-import.cz",
+   "hosts": [
+    "battery-import.cz",
+    "www.battery-import.cz"
+   ],
+   "ap": {
+    "o": "1149",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "benu",
+   "name": "BENU.cz",
+   "domain": "benu.cz",
+   "hosts": [
+    "benu.cz",
+    "www.benu.cz"
+   ],
+   "ap": {
+    "o": "799",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "bezdoteku",
+   "name": "Bezdoteku.cz",
+   "domain": "bezdoteku.cz",
+   "hosts": [
+    "bezdoteku.cz",
+    "www.bezdoteku.cz"
+   ],
+   "ap": {
+    "o": "431",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "bezkarbonu",
+   "name": "Bezkarbonu.cz",
+   "domain": "bezkarbonu.cz",
+   "hosts": [
+    "bezkarbonu.cz",
+    "www.bezkarbonu.cz"
+   ],
+   "ap": {
+    "o": "1716",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "boardstar",
+   "name": "BoardStar.cz",
+   "domain": "boardstar.cz",
+   "hosts": [
+    "boardstar.cz",
+    "www.boardstar.cz"
+   ],
+   "ap": {
+    "o": "324",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "brimi",
+   "name": "Brimi.cz",
+   "domain": "brimi.cz",
+   "hosts": [
+    "brimi.cz",
+    "www.brimi.cz"
+   ],
+   "ap": {
+    "o": "940",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "britishcouncil",
+   "name": "British Council",
+   "domain": "englishonline.britishcouncil.org",
+   "hosts": [
+    "englishonline.britishcouncil.org"
+   ],
+   "ap": {
+    "o": "1923",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "bytesim",
+   "name": "ByteSIM",
+   "domain": "bytesim.com",
+   "hosts": [
+    "bytesim.com",
+    "www.bytesim.com"
+   ],
+   "ap": {
+    "o": "1961",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "cabinzero",
+   "name": "CabinZero.com",
+   "domain": "cabinzero.com",
+   "hosts": [
+    "cabinzero.com",
+    "www.cabinzero.com"
+   ],
+   "ap": {
+    "o": "1742",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "ccc",
+   "name": "CCC.eu",
+   "domain": "ccc.eu",
+   "hosts": [
+    "ccc.eu",
+    "www.ccc.eu"
+   ],
+   "ap": {
+    "o": "1887",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "comfor",
+   "name": "Comfor.cz",
+   "domain": "comfor.cz",
+   "hosts": [
+    "comfor.cz",
+    "www.comfor.cz"
+   ],
+   "ap": {
+    "o": "1767",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "copy-color",
+   "name": "copy-color.cz",
+   "domain": "copy-color.cz",
+   "hosts": [
+    "copy-color.cz",
+    "www.copy-color.cz"
+   ],
+   "ap": {
+    "o": "1725",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "cvlife",
+   "name": "CVLIFE",
+   "domain": "cvlife.com",
+   "hosts": [
+    "cvlife.com",
+    "www.cvlife.com"
+   ],
+   "ap": {
+    "o": "1966",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "cybercart",
+   "name": "Cybercart",
+   "domain": "cybercart.com",
+   "hosts": [
+    "cybercart.com",
+    "www.cybercart.com"
+   ],
+   "ap": {
+    "o": "2003",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "domo-elektro",
+   "name": "DOMO-ELEKTRO.cz",
+   "domain": "domo-elektro.cz",
+   "hosts": [
+    "domo-elektro.cz",
+    "www.domo-elektro.cz"
+   ],
+   "ap": {
+    "o": "1084",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "douglas",
+   "name": "Douglas.cz",
+   "domain": "douglas.cz",
+   "hosts": [
+    "douglas.cz",
+    "www.douglas.cz"
+   ],
+   "ap": {
+    "o": "901",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "ekoi",
+   "name": "Ekoi.cz",
+   "domain": "ekoi.cz",
+   "hosts": [
+    "ekoi.cz",
+    "www.ekoi.cz"
+   ],
+   "ap": {
+    "o": "1538",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "ekster",
+   "name": "Ekster",
+   "domain": "ekster.com",
+   "hosts": [
+    "ekster.com",
+    "www.ekster.com"
+   ],
+   "ap": {
+    "o": "1995",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "elega",
+   "name": "Elega.cz",
+   "domain": "elega.cz",
+   "hosts": [
+    "elega.cz",
+    "www.elega.cz"
+   ],
+   "ap": {
+    "o": "1108",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "eobuv",
+   "name": "eobuv.cz",
+   "domain": "eobuv.cz",
+   "hosts": [
+    "eobuv.cz",
+    "www.eobuv.cz"
+   ],
+   "ap": {
+    "o": "860",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "ergo-interier",
+   "name": "Ergo-interier.cz",
+   "domain": "ergo-interier.cz",
+   "hosts": [
+    "ergo-interier.cz",
+    "www.ergo-interier.cz"
+   ],
+   "ap": {
+    "o": "695",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "esimania",
+   "name": "eSIMania.com",
+   "domain": "esimania.com",
+   "hosts": [
+    "esimania.com",
+    "www.esimania.com"
+   ],
+   "ap": {
+    "o": "1875",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "eurowings",
+   "name": "Eurowings.com",
+   "domain": "eurowings.com",
+   "hosts": [
+    "eurowings.com",
+    "www.eurowings.com"
+   ],
+   "ap": {
+    "o": "1838",
+    "deep": null
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "excursia",
+   "name": "Excursia.cz",
+   "domain": "excursia.cz",
+   "hosts": [
+    "excursia.cz",
+    "www.excursia.cz"
+   ],
+   "ap": {
+    "o": "1919",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "expondo",
+   "name": "Expondo",
+   "domain": "expondo.cz",
+   "hosts": [
+    "expondo.cz",
+    "www.expondo.cz"
+   ],
+   "ap": {
+    "o": "1693",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "fastketo",
+   "name": "FastKeto.fit",
+   "domain": "fastketo.fit",
+   "hosts": [
+    "fastketo.fit",
+    "www.fastketo.fit"
+   ],
+   "ap": {
+    "o": "1901",
+    "deep": null
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "fc-moto",
+   "name": "FC-Moto",
+   "domain": "fc-moto.com",
+   "hosts": [
+    "fc-moto.com",
+    "www.fc-moto.com"
+   ],
+   "ap": {
+    "o": "1427",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "filsonstore",
+   "name": "FILSONstore.cz",
+   "domain": "filsonstore.cz",
+   "hosts": [
+    "filsonstore.cz",
+    "www.filsonstore.cz"
+   ],
+   "ap": {
+    "o": "1030",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "fleurop",
+   "name": "Fleurop.cz",
+   "domain": "fleurop.cz",
+   "hosts": [
+    "fleurop.cz",
+    "www.fleurop.cz"
+   ],
+   "ap": {
+    "o": "736",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "foreo",
+   "name": "Foreo.com",
+   "domain": "foreo.com",
+   "hosts": [
+    "foreo.com",
+    "www.foreo.com"
+   ],
+   "ap": {
+    "o": "1290",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "fotoskoda",
+   "name": "Fotoskoda.cz",
+   "domain": "fotoskoda.cz",
+   "hosts": [
+    "fotoskoda.cz",
+    "www.fotoskoda.cz"
+   ],
+   "ap": {
+    "o": "234",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "gamivo",
+   "name": "Gamivo",
+   "domain": "gamivo.com",
+   "hosts": [
+    "gamivo.com",
+    "www.gamivo.com"
+   ],
+   "ap": {
+    "o": "1973",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "getyourguide",
+   "name": "GetYourGuide.cz",
+   "domain": "getyourguide.com",
+   "hosts": [
+    "getyourguide.com",
+    "www.getyourguide.com"
+   ],
+   "ap": {
+    "o": "1777",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "giftlab",
+   "name": "Giftlab",
+   "domain": "giftlab.com",
+   "hosts": [
+    "giftlab.com",
+    "www.giftlab.com"
+   ],
+   "ap": {
+    "o": "1918",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "glorystyles",
+   "name": "Glorystyles.cz",
+   "domain": "glorystyles.cz",
+   "hosts": [
+    "glorystyles.cz",
+    "www.glorystyles.cz"
+   ],
+   "ap": {
+    "o": "1219",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "gocity",
+   "name": "GoCity.com",
+   "domain": "gocity.com",
+   "hosts": [
+    "gocity.com",
+    "www.gocity.com"
+   ],
+   "ap": {
+    "o": "1422",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "gotogate",
+   "name": "Gotogate.com",
+   "domain": "gotogate.com",
+   "hosts": [
+    "gotogate.com",
+    "www.gotogate.com"
+   ],
+   "ap": {
+    "o": "1729",
+    "deep": null
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "govee",
+   "name": "Govee",
+   "domain": "eu.govee.com",
+   "hosts": [
+    "eu.govee.com"
+   ],
+   "ap": {
+    "o": "1912",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "hauzi",
+   "name": "Hauzi CZ, SK",
+   "domain": "hauzi.cz",
+   "hosts": [
+    "hauzi.cz",
+    "www.hauzi.cz"
+   ],
+   "ap": {
+    "o": "1990",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "homeville",
+   "name": "Homeville.cz",
+   "domain": "homeville.cz",
+   "hosts": [
+    "homeville.cz",
+    "www.homeville.cz"
+   ],
+   "ap": {
+    "o": "1164",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "hoverair",
+   "name": "HOVER Air",
+   "domain": "hoverair.com",
+   "hosts": [
+    "hoverair.com",
+    "www.hoverair.com"
+   ],
+   "ap": {
+    "o": "1971",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "hpmarket",
+   "name": "HPmarket.cz",
+   "domain": "hpmarket.cz",
+   "hosts": [
+    "hpmarket.cz",
+    "www.hpmarket.cz"
+   ],
+   "ap": {
+    "o": "1992",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "huawei",
+   "name": "Huawei",
+   "domain": "shop.huawei.com",
+   "hosts": [
+    "shop.huawei.com"
+   ],
+   "ap": {
+    "o": "956",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "humanic",
+   "name": "Humanic",
+   "domain": "humanic.net",
+   "hosts": [
+    "humanic.net",
+    "www.humanic.net"
+   ],
+   "ap": {
+    "o": "1043",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "i-living",
+   "name": "I-Living.cz",
+   "domain": "i-living.cz",
+   "hosts": [
+    "i-living.cz",
+    "www.i-living.cz"
+   ],
+   "ap": {
+    "o": "307",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "idea-nabytek",
+   "name": "IDEA-nabytek.cz",
+   "domain": "idea-nabytek.cz",
+   "hosts": [
+    "idea-nabytek.cz",
+    "www.idea-nabytek.cz"
+   ],
+   "ap": {
+    "o": "346",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "inpenezenky",
+   "name": "Inpenezenky.cz",
+   "domain": "inpenezenky.cz",
+   "hosts": [
+    "inpenezenky.cz",
+    "www.inpenezenky.cz"
+   ],
+   "ap": {
+    "o": "1190",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "isostar",
+   "name": "Isostar.cz",
+   "domain": "isostar.cz",
+   "hosts": [
+    "isostar.cz",
+    "www.isostar.cz"
+   ],
+   "ap": {
+    "o": "1596",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "joom",
+   "name": "Joom.com",
+   "domain": "joom.com",
+   "hosts": [
+    "joom.com",
+    "www.joom.com"
+   ],
+   "ap": {
+    "o": "1826",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "zvirata"
+  },
+  {
+   "slug": "kafista",
+   "name": "Kafista.cz",
+   "domain": "kafista.cz",
+   "hosts": [
+    "kafista.cz",
+    "www.kafista.cz"
+   ],
+   "ap": {
+    "o": "1935",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "kanzelsberger",
+   "name": "Kanzelsberger.cz",
+   "domain": "kanzelsberger.cz",
+   "hosts": [
+    "kanzelsberger.cz",
+    "www.kanzelsberger.cz"
+   ],
+   "ap": {
+    "o": "767",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "kenwoodworld",
+   "name": "Kenwood",
+   "domain": "kenwoodworld.com",
+   "hosts": [
+    "kenwoodworld.com",
+    "www.kenwoodworld.com"
+   ],
+   "ap": {
+    "o": "1152",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "kinguin",
+   "name": "Kinguin.net",
+   "domain": "campaigns.kinguin.net",
+   "hosts": [
+    "campaigns.kinguin.net"
+   ],
+   "ap": {
+    "o": "1464",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "kiwi",
+   "name": "Kiwi.com",
+   "domain": "kiwi.com",
+   "hosts": [
+    "kiwi.com",
+    "www.kiwi.com"
+   ],
+   "ap": {
+    "o": "1305",
+    "deep": null
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "kkday",
+   "name": "KKday.com",
+   "domain": "kkday.com",
+   "hosts": [
+    "kkday.com",
+    "www.kkday.com"
+   ],
+   "ap": {
+    "o": "1783",
+    "deep": null
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "klenotyaurum",
+   "name": "Klenotyaurum.cz",
+   "domain": "klenotyaurum.cz",
+   "hosts": [
+    "klenotyaurum.cz",
+    "www.klenotyaurum.cz"
+   ],
+   "ap": {
+    "o": "451",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "klook",
+   "name": "Klook.com",
+   "domain": "klook.com",
+   "hosts": [
+    "klook.com",
+    "www.klook.com"
+   ],
+   "ap": {
+    "o": "1423",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "kola-radotin",
+   "name": "Kola-radotin.cz",
+   "domain": "kola-radotin.cz",
+   "hosts": [
+    "kola-radotin.cz",
+    "www.kola-radotin.cz"
+   ],
+   "ap": {
+    "o": "577",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "korejskakrasa",
+   "name": "Korejskakrasa.eu",
+   "domain": "korejskakrasa.eu",
+   "hosts": [
+    "korejskakrasa.eu",
+    "www.korejskakrasa.eu"
+   ],
+   "ap": {
+    "o": "1622",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "krasa",
+   "name": "Krasa.cz",
+   "domain": "krasa.cz",
+   "hosts": [
+    "krasa.cz",
+    "www.krasa.cz"
+   ],
+   "ap": {
+    "o": "778",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "krbylevne",
+   "name": "Krbylevne.cz",
+   "domain": "krbylevne.cz",
+   "hosts": [
+    "krbylevne.cz",
+    "www.krbylevne.cz"
+   ],
+   "ap": {
+    "o": "583",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "lacoste",
+   "name": "Lacoste",
+   "domain": "lacoste.cz",
+   "hosts": [
+    "lacoste.cz",
+    "www.lacoste.cz"
+   ],
+   "ap": {
+    "o": "2004",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "lego",
+   "name": "Lego.com",
+   "domain": "lego.com",
+   "hosts": [
+    "lego.com",
+    "www.lego.com"
+   ],
+   "ap": {
+    "o": "1736",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "lobey",
+   "name": "Lobey.cz",
+   "domain": "lobey.cz",
+   "hosts": [
+    "lobey.cz",
+    "www.lobey.cz"
+   ],
+   "ap": {
+    "o": "1957",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "lonelyplanet",
+   "name": "Lonelyplanet.cz",
+   "domain": "eshop.lonelyplanet.cz",
+   "hosts": [
+    "eshop.lonelyplanet.cz"
+   ],
+   "ap": {
+    "o": "986",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "lyze-radotin",
+   "name": "Lyze-radotin.cz",
+   "domain": "lyze-radotin.cz",
+   "hosts": [
+    "lyze-radotin.cz",
+    "www.lyze-radotin.cz"
+   ],
+   "ap": {
+    "o": "485",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "massivo",
+   "name": "Massivo.cz",
+   "domain": "massivo.cz",
+   "hosts": [
+    "massivo.cz",
+    "www.massivo.cz"
+   ],
+   "ap": {
+    "o": "1156",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "modivo",
+   "name": "Modivo.cz",
+   "domain": "modivo.cz",
+   "hosts": [
+    "modivo.cz",
+    "www.modivo.cz"
+   ],
+   "ap": {
+    "o": "890",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "mytrip",
+   "name": "MyTrip.com",
+   "domain": "mytrip.com",
+   "hosts": [
+    "mytrip.com",
+    "www.mytrip.com"
+   ],
+   "ap": {
+    "o": "1381",
+    "deep": null
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "nanoagtive",
+   "name": "NANOSHOP",
+   "domain": "nanoagtive.cz",
+   "hosts": [
+    "nanoagtive.cz",
+    "www.nanoagtive.cz"
+   ],
+   "ap": {
+    "o": "1048",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "nastrojezdravi",
+   "name": "Nastrojezdravi.cz",
+   "domain": "nastrojezdravi.cz",
+   "hosts": [
+    "nastrojezdravi.cz",
+    "www.nastrojezdravi.cz"
+   ],
+   "ap": {
+    "o": "1563",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "nejlevnejsipneu",
+   "name": "NejlevnejsiPneu.cz",
+   "domain": "nejlevnejsipneu.cz",
+   "hosts": [
+    "nejlevnejsipneu.cz",
+    "www.nejlevnejsipneu.cz"
+   ],
+   "ap": {
+    "o": "226",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "nejvyhodnejsipneu",
+   "name": "Nejvyhodnejsipneu.cz",
+   "domain": "nejvyhodnejsipneu.cz",
+   "hosts": [
+    "nejvyhodnejsipneu.cz",
+    "www.nejvyhodnejsipneu.cz"
+   ],
+   "ap": {
+    "o": "465",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "newbalance",
+   "name": "NewBalance.cz",
+   "domain": "newbalance.cz",
+   "hosts": [
+    "newbalance.cz",
+    "www.newbalance.cz"
+   ],
+   "ap": {
+    "o": "1122",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "nobe",
+   "name": "Nobe.cz",
+   "domain": "nobe.cz",
+   "hosts": [
+    "nobe.cz",
+    "www.nobe.cz"
+   ],
+   "ap": {
+    "o": "1408",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "noblepanacea",
+   "name": "Noble Panacea",
+   "domain": "noblepanacea.com",
+   "hosts": [
+    "noblepanacea.com",
+    "www.noblepanacea.com"
+   ],
+   "ap": {
+    "o": "1916",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "nubia",
+   "name": "Nubia.com",
+   "domain": "intl.nubia.com",
+   "hosts": [
+    "intl.nubia.com"
+   ],
+   "ap": {
+    "o": "1364",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "nutraceutics",
+   "name": "Nutraceutics.cz",
+   "domain": "nutraceutics.cz",
+   "hosts": [
+    "nutraceutics.cz",
+    "www.nutraceutics.cz"
+   ],
+   "ap": {
+    "o": "390",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "obchodrazitek",
+   "name": "obchodRAZITEK.cz",
+   "domain": "obchodrazitek.cz",
+   "hosts": [
+    "obchodrazitek.cz",
+    "www.obchodrazitek.cz"
+   ],
+   "ap": {
+    "o": "1722",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "ottocast",
+   "name": "Ottocast",
+   "domain": "ottocast.com",
+   "hosts": [
+    "ottocast.com",
+    "www.ottocast.com"
+   ],
+   "ap": {
+    "o": "1934",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "oxalisdessous",
+   "name": "OxalisDessous.cz",
+   "domain": "oxalisdessous.cz",
+   "hosts": [
+    "oxalisdessous.cz",
+    "www.oxalisdessous.cz"
+   ],
+   "ap": {
+    "o": "366",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "palmknihy",
+   "name": "Palmknihy.cz",
+   "domain": "palmknihy.cz",
+   "hosts": [
+    "palmknihy.cz",
+    "www.palmknihy.cz"
+   ],
+   "ap": {
+    "o": "1745",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "panalfred",
+   "name": "PanAlfred.cz",
+   "domain": "panalfred.cz",
+   "hosts": [
+    "panalfred.cz",
+    "www.panalfred.cz"
+   ],
+   "ap": {
+    "o": "1717",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "pandora",
+   "name": "Pandora",
+   "domain": "cz.pandora.net",
+   "hosts": [
+    "cz.pandora.net"
+   ],
+   "ap": {
+    "o": "1982",
+    "deep": null
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "pelago",
+   "name": "Pelago by Singapore Airlines",
+   "domain": "pelago.com",
+   "hosts": [
+    "pelago.com",
+    "www.pelago.com"
+   ],
+   "ap": {
+    "o": "1940",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "pixiecrew",
+   "name": "PIXIE CREW",
+   "domain": "pixiecrew.cz",
+   "hosts": [
+    "pixiecrew.cz",
+    "www.pixiecrew.cz"
+   ],
+   "ap": {
+    "o": "805",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "pneushop",
+   "name": "Pneushop",
+   "domain": "pneushop.cz",
+   "hosts": [
+    "pneushop.cz",
+    "www.pneushop.cz"
+   ],
+   "ap": {
+    "o": "1952",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "auto-moto"
+  },
+  {
+   "slug": "povlecemevse",
+   "name": "Povlecemevse.cz",
+   "domain": "povlecemevse.cz",
+   "hosts": [
+    "povlecemevse.cz",
+    "www.povlecemevse.cz"
+   ],
+   "ap": {
+    "o": "905",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "praguevisitorpass",
+   "name": "Prague Visitor Pass",
+   "domain": "praguevisitorpass.eu",
+   "hosts": [
+    "praguevisitorpass.eu",
+    "www.praguevisitorpass.eu"
+   ],
+   "ap": {
+    "o": "1856",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "progolfistu",
+   "name": "Progolfistu.cz",
+   "domain": "progolfistu.cz",
+   "hosts": [
+    "progolfistu.cz",
+    "www.progolfistu.cz"
+   ],
+   "ap": {
+    "o": "1085",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "puccini",
+   "name": "Puccini",
+   "domain": "puccini.cz",
+   "hosts": [
+    "puccini.cz",
+    "www.puccini.cz"
+   ],
+   "ap": {
+    "o": "1972",
+    "deep": null
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "qatarairways",
+   "name": "Qatar Airways",
+   "domain": "qatarairways.com",
+   "hosts": [
+    "qatarairways.com",
+    "www.qatarairways.com"
+   ],
+   "ap": {
+    "o": "1813",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "radissonhotels",
+   "name": "Radisson Hotels",
+   "domain": "radissonhotels.com",
+   "hosts": [
+    "radissonhotels.com",
+    "www.radissonhotels.com"
+   ],
+   "ap": {
+    "o": "1984",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "roseskingdom",
+   "name": "Roseskingdom.cz",
+   "domain": "roseskingdom.cz",
+   "hosts": [
+    "roseskingdom.cz",
+    "www.roseskingdom.cz"
+   ],
+   "ap": {
+    "o": "1379",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "saily",
+   "name": "Saily eSim",
+   "domain": "saily.com",
+   "hosts": [
+    "saily.com",
+    "www.saily.com"
+   ],
+   "ap": {
+    "o": "1930",
+    "deep": null
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "samsung",
+   "name": "Samsung",
+   "domain": "samsung.com",
+   "hosts": [
+    "samsung.com",
+    "www.samsung.com"
+   ],
+   "ap": {
+    "o": "1726",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "siksilk",
+   "name": "SikSilk",
+   "domain": "siksilk.com",
+   "hosts": [
+    "siksilk.com",
+    "www.siksilk.com"
+   ],
+   "ap": {
+    "o": "1997",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "sinsay",
+   "name": "Sinsay CZ",
+   "domain": "sinsay.com",
+   "hosts": [
+    "sinsay.com",
+    "www.sinsay.com"
+   ],
+   "ap": {
+    "o": "1847",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "skibi",
+   "name": "Skibi.cz",
+   "domain": "skibi.cz",
+   "hosts": [
+    "skibi.cz",
+    "www.skibi.cz"
+   ],
+   "ap": {
+    "o": "483",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "skyshowtime",
+   "name": "Sky Showtime",
+   "domain": "skyshowtime.com",
+   "hosts": [
+    "skyshowtime.com",
+    "www.skyshowtime.com"
+   ],
+   "ap": {
+    "o": "1756",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "smartpress",
+   "name": "SmartPress.cz",
+   "domain": "smartpress.cz",
+   "hosts": [
+    "smartpress.cz",
+    "www.smartpress.cz"
+   ],
+   "ap": {
+    "o": "701",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "sportano",
+   "name": "Sportano.cz",
+   "domain": "sportano.cz",
+   "hosts": [
+    "sportano.cz",
+    "www.sportano.cz"
+   ],
+   "ap": {
+    "o": "1504",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "stylevana",
+   "name": "Stylevana.com",
+   "domain": "stylevana.com",
+   "hosts": [
+    "stylevana.com",
+    "www.stylevana.com"
+   ],
+   "ap": {
+    "o": "1937",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "superpotraviny-naturalis",
+   "name": "Superpotraviny-naturalis.cz",
+   "domain": "superpotraviny-naturalis.cz",
+   "hosts": [
+    "superpotraviny-naturalis.cz",
+    "www.superpotraviny-naturalis.cz"
+   ],
+   "ap": {
+    "o": "613",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "svojtka",
+   "name": "Svojtka.cz",
+   "domain": "svojtka.cz",
+   "hosts": [
+    "svojtka.cz",
+    "www.svojtka.cz"
+   ],
+   "ap": {
+    "o": "988",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "knihy"
+  },
+  {
+   "slug": "telly",
+   "name": "Shop.Telly.cz",
+   "domain": "shop.telly.cz",
+   "hosts": [
+    "shop.telly.cz"
+   ],
+   "ap": {
+    "o": "2008",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "tetadrogerie",
+   "name": "Teta drogerie",
+   "domain": "tetadrogerie.cz",
+   "hosts": [
+    "tetadrogerie.cz",
+    "www.tetadrogerie.cz"
+   ],
+   "ap": {
+    "o": "704",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "tipnet",
+   "name": "TIPnet.cz",
+   "domain": "tipnet.cz",
+   "hosts": [
+    "tipnet.cz",
+    "www.tipnet.cz"
+   ],
+   "ap": {
+    "o": "954",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "topgal",
+   "name": "Topgal.cz",
+   "domain": "topgal.cz",
+   "hosts": [
+    "topgal.cz",
+    "www.topgal.cz"
+   ],
+   "ap": {
+    "o": "415",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
+   "slug": "travelsimasia",
+   "name": "Travelsim Asia",
+   "domain": "travelsimasia.com",
+   "hosts": [
+    "travelsimasia.com",
+    "www.travelsimasia.com"
+   ],
+   "ap": {
+    "o": "1969",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "trip",
+   "name": "Trip.com",
+   "domain": "trip.com",
+   "hosts": [
+    "trip.com",
+    "www.trip.com"
+   ],
+   "ap": {
+    "o": "1734",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "trotec",
+   "name": "Trotec - Eastern",
+   "domain": "cz.trotec.com",
+   "hosts": [
+    "cz.trotec.com"
+   ],
+   "ap": {
+    "o": "1917",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "ultrahuman",
+   "name": "Ultrahuman Healthcare",
+   "domain": "ultrahuman.com",
+   "hosts": [
+    "ultrahuman.com",
+    "www.ultrahuman.com"
+   ],
+   "ap": {
+    "o": "1978",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "viagogo",
+   "name": "Viagogo.com",
+   "domain": "viagogo.com",
+   "hosts": [
+    "viagogo.com",
+    "www.viagogo.com"
+   ],
+   "ap": {
+    "o": "1471",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "victoriassecret",
+   "name": "Victoria's Secret",
+   "domain": "victoriassecret.cz",
+   "hosts": [
+    "victoriassecret.cz",
+    "www.victoriassecret.cz"
+   ],
+   "ap": {
+    "o": "1718",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "voghion",
+   "name": "Voghion",
+   "domain": "voghion.com",
+   "hosts": [
+    "voghion.com",
+    "www.voghion.com"
+   ],
+   "ap": {
+    "o": "1928",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "zaminutu",
+   "name": "Zaminutu.cz",
+   "domain": "zaminutu.cz",
+   "hosts": [
+    "www.zaminutu.cz",
+    "zaminutu.cz"
+   ],
+   "ap": {
+    "o": "1177",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "zgastro",
+   "name": "Zgastro.cz",
+   "domain": "zgastro.cz",
+   "hosts": [
+    "www.zgastro.cz",
+    "zgastro.cz"
+   ],
+   "ap": {
+    "o": "1102",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "zoohit",
+   "name": "Zoohit.cz",
+   "domain": "zoohit.cz",
+   "hosts": [
+    "www.zoohit.cz",
+    "zoohit.cz"
+   ],
+   "ap": {
+    "o": "869",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "zvirata"
+  }
+ ]
+}

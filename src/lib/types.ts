@@ -69,6 +69,8 @@ export interface Shop {
   hosts: string[];
   /** CJ advertiser id when the shop's products come from CJ (website id = CJ_PID). */
   cj?: string; /** eHub campaign a_bid (public, part of every click link) */ ehub?: string;
+  /** AffiliatePort offer (partner AP_PARTNER) and how it takes a deep link: sub_id5 / deep_link, null = homepage only. */
+  ap?: { o: string; deep: 'sub_id5' | 'deep_link' | null };
   /** Category for products whose own category does not match a rule. */
   defaultCategory?: string;
   /**

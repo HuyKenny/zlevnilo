@@ -1,6 +1,7 @@
 // Coupons and shop-wide promotions from the affiliate networks, only for shops in our catalog.
 //   node scripts/fetch-coupons.ts   → data/snapshot/coupons.json (read by scripts/import.ts)
-// eHub: GET /v3/publishers/{id}/vouchers (EHUB_API_KEY, EHUB_PUBLISHER_ID); CJ: link-search promotion-type=coupon
+// eHub: GET /v3/publishers/{id}/vouchers (EHUB_API_KEY, EHUB_PUBLISHER_ID); CJ: link-search promotion-type=coupon;
+// AffiliatePort: the public AffiliateClub coupon board (no key)
 // for our website id (CJ_API_KEY). Campaigns that forbid coupon sites are not in our catalog at all.
 // Keys come from the environment only and are never printed; a network that fails keeps its previous entries.
 import fs from 'node:fs';
@@ -9,10 +10,11 @@ import { XMLParser } from 'fast-xml-parser';
 import { CJ_PID, SHOPS } from '../src/data/catalog.ts';
 import type { Shop } from '../src/lib/types.ts';
 import { ehubLink } from './fetch-feeds.ts';
+import { apLink } from '../src/lib/url.ts';
 
 export interface Coupon {
-  key: string; // stable source key: ehub-v:<id> | cj-l:<link id>
-  network: 'ehub' | 'cj';
+  key: string; // stable source key: ehub-v:<id> | cj-l:<link id> | ap-c:<coupon id>
+  network: 'ehub' | 'cj' | 'ap';
   shop: string;
   code: string | null;
   text: string; // conditions as the shop states them
@@ -114,11 +116,36 @@ async function cj(): Promise<Coupon[]> {
   return out;
 }
 
+/** AffiliatePort: the public coupon board of AffiliateClub (no key), only offers that are shops in our catalog. */
+async function ap(): Promise<Coupon[]> {
+  const ours = new Map(SHOPS.filter((s) => s.ap).map((s) => [s.ap!.o, s]));
+  const res = await fetch('https://board.affiliateclub.cz/api/public/coupons', { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const list = (await res.json()) as Record<string, unknown>[];
+  if (!Array.isArray(list)) throw new Error('unexpected JSON');
+  const out: Coupon[] = [];
+  for (const c of list) {
+    const shop = ours.get(String(c.offerId));
+    if (!shop || c.locale !== 'cs') continue;
+    const till = day(c.validTill);
+    if (till && till < today) continue;
+    const name = clean(c.name), cond = clean(c.conditions);
+    const text = cond.length > name.length && !cond.toLowerCase().startsWith(name.toLowerCase().slice(0, 20)) ? `${name}. ${cond}` : cond.length > name.length ? cond : name;
+    if (text.length < 6) continue;
+    // a tracking redirect (e.g. awstrack.me) as the target → the shop's homepage
+    const url = shopOf(String(c.url ?? ''))?.slug === shop.slug ? landing(shop, String(c.url)) : `https://${shop.hosts[0]}/`;
+    const go = apLink(shop, url);
+    if (!go) continue;
+    out.push({ key: `ap-c:${c.id}`, network: 'ap', shop: shop.slug, code: codeOk(c.code), text: text.slice(0, 300), validFrom: day(c.validFrom), validTill: till, url, go });
+  }
+  return out;
+}
+
 async function main() {
   const prev: Coupon[] = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).coupons : [];
   const status: Record<string, string> = {};
   const all: Coupon[] = [];
-  for (const [net, fn] of [['ehub', ehub], ['cj', cj]] as const) {
+  for (const [net, fn] of [['ehub', ehub], ['cj', cj], ['ap', ap]] as const) {
     try {
       const got = await fn();
       all.push(...got);

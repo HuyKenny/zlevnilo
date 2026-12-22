@@ -1,4 +1,4 @@
-import { CJ_CLICK_HOSTS, CJ_PID, EHUB_AID, SHOPS } from '../data/catalog.ts';
+import { AP_HOST, AP_PARTNER, CJ_CLICK_HOSTS, CJ_PID, EHUB_AID, SHOPS } from '../data/catalog.ts';
 import type { Shop } from './types.ts';
 
 /** Query parameters that only track the visitor and never change the product. */
@@ -82,6 +82,19 @@ export function directLink(shop: Pick<Shop, 'linkParams'>, url: string): string 
   }
 }
 
+/**
+ * AffiliatePort click link of a shop: the product page in the offer's deep-link parameter (last, AffiliatePort reads
+ * everything after it as the target), or the offer's own landing page when the offer takes no deep link.
+ */
+export function apLink(shop: Pick<Shop, 'ap'>, url?: string | null): string | null {
+  if (!shop.ap) return null;
+  const u = new URL(`https://${AP_HOST}/click`);
+  u.searchParams.set('o', shop.ap.o);
+  u.searchParams.set('a', AP_PARTNER);
+  if (url && shop.ap.deep) u.searchParams.set(shop.ap.deep, url);
+  return u.href;
+}
+
 export function trackedLink(goUrl: string | null | undefined, dealUrl: string): string | null {
   if (!goUrl) return null;
   let u: URL;
@@ -101,6 +114,11 @@ export function trackedLink(goUrl: string | null | undefined, dealUrl: string): 
   // eHub: our publisher id and exactly the campaign of the deal's shop
   else if (u.hostname === 'ehub.cz' && u.pathname === '/system/scripts/click.php' && u.searchParams.get('a_aid') === EHUB_AID && !!shop.ehub && u.searchParams.get('a_bid') === shop.ehub)
     dest = u.searchParams.get('desturl');
+  // AffiliatePort: our partner id and exactly the offer of the deal's shop; without a deep link only the bare offer link
+  else if (u.hostname === AP_HOST && u.pathname === '/click' && !!shop.ap && u.searchParams.get('o') === shop.ap.o && u.searchParams.get('a') === AP_PARTNER) {
+    dest = shop.ap.deep ? u.searchParams.get(shop.ap.deep) : null;
+    if (!dest) return [...u.searchParams.keys()].every((k) => k === 'o' || k === 'a') ? goUrl : null;
+  }
   // the shop's own program: a page of the shop itself carrying exactly our parameters
   else if (shop.linkParams && shop.hosts.includes(u.hostname) && Object.entries(shop.linkParams).every(([k, v]) => u.searchParams.get(k) === v))
     dest = goUrl;
