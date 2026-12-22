@@ -28,7 +28,9 @@ export const MIN_VOTES = 10;
 const tieBreak = (a: Deal, b: Deal) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id;
 
 /** How the deal's price was compared: a gap to other shops is the strongest evidence, a shop's own struck price the weakest. */
-const KIND_WEIGHT = { next_offer: 1, last_check: 0.8, shop_list: 0.6 } as const;
+const KIND_WEIGHT = { next_offer: 1, last_check: 0.7, shop_list: 0.5 } as const;
+/** Kč saved count up to this much (same as the import score): a 150 000 Kč screen must not bury what people buy. */
+const SAVED_CAP_KC = 8000;
 
 /**
  * Size of the saving in "degrees", so a big real discount can lead the page before anyone votes: percent × √(Kč saved) / 50.
@@ -39,7 +41,7 @@ export function dealScore(d: Deal): number {
   if (!s || !d.comparison) return 0;
   // imported deals carry the import's score: the same saving, weighted by evidence, price history and demand
   if (d.quality != null) return d.quality / 50;
-  return (KIND_WEIGHT[d.comparison.kind] ?? 0.6) * ((s.ratio * 100 * Math.sqrt(s.difference / 100)) / 50);
+  return (KIND_WEIGHT[d.comparison.kind] ?? 0.5) * ((Math.min(s.ratio * 100, 70) * Math.sqrt(Math.min(s.difference / 100, SAVED_CAP_KC))) / 50);
 }
 
 export function popularScore(d: Deal, now: Date): number {
