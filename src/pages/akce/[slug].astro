@@ -14,6 +14,7 @@ import { dealIndexable } from '@/lib/seo';
 import { priceView } from '@/lib/price-view';
 import { typo, formatDateTime, formatCzk } from '@/lib/format';
 import { isLive } from '@/lib/ranking';
+import { NOTICES, MEDICINE_ADVICE } from '@/lib/notice';
 import { shopBySlug, categoryBySlug, brandBySlug } from '@/data/catalog';
 import type { Deal } from '@/lib/types';
 
@@ -108,6 +109,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
                 {d.codeTerms && <p class="code-terms">{d.codeTerms}</p>}
               </div>
             )}
+            {d.notice && <p class="deal-notice deal-notice-lg"><Icon name="info" /><span><b>{NOTICES[d.notice]}</b>{d.notice === 'medicine' && <> {MEDICINE_ADVICE}</>}</span></p>}
             {live ? (
               <a class="cta cta-lg" href={`/go/${d.id}/`} rel={rel} target="_blank" data-copy={d.code ?? undefined}>{d.code ? 'Kopírovat kód a jít do obchodu' : 'Do obchodu'}{d.affiliate ? '*' : ''}<Icon name="external-link" /></a>
             ) : (

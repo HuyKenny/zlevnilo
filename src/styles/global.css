@@ -3201,3 +3201,8 @@ p {
     padding: 6px;
   }
 }
+/* Mandatory notice (OTC medicines): legible, not clamped like the summary */
+.deal-notice { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; padding: 6px 9px; border: 1px solid #d9dfdb; border-radius: 6px; background: #f6f8f7; font-size: 13px; line-height: 18px; color: #2f3833 }
+.deal-notice .ico { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; color: var(--c-info) }
+.deal-notice-lg { font-size: 14px; line-height: 20px; padding: 9px 12px; margin: 12px 0 }
+.deal-notice-lg b { font-weight: 650 }

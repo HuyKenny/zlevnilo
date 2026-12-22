@@ -200,3 +200,6 @@ export function effectivePrice(o: Pick<Offer, 'price' | 'coupon'>): number {
  */
 const MEDICINE = /(^|[>;|/,]\s*)(volně prodejné )?léky\b|léčiv[éá] přípravk|\bléčiva\b|medicine (&|&amp;) drugs|arzneimittel/iu;
 export const isMedicine = (category: string | null | undefined) => MEDICINE.test(category ?? '');
+// Prescription medicines must not be advertised to the public at all (§ 5a); Czech shops sell them online only rarely.
+const PRESCRIPTION = /(vázan[éáý] )?na (lékařský )?předpis|\bna recept\b|\brx\b léky|prescription (drugs|medicine)/iu;
+export const isPrescription = (category: string | null | undefined) => PRESCRIPTION.test(category ?? '');

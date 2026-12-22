@@ -45,6 +45,8 @@ export interface Deal {
   /** Longer description for the detail, paragraphs. */
   body?: string[];
   code?: string | null;
+  /** Mandatory notice shown with the deal ('medicine' = OTC medicinal product, see src/lib/notice.ts). */
+  notice?: 'medicine';
   codeTerms?: string | null;
   url: string;
   /** True = the outgoing link can earn us a commission → "*" and rel="sponsored". Never affects ranking. */

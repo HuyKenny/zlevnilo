@@ -43,6 +43,7 @@ const out = {
     summary: d.summary,
     body: d.body ? d.body.split(/\n{2,}/) : [],
     code: d.code,
+    notice: d.notice ?? undefined,
     url: d.url,
     affiliate: !!d.affiliate,
     votesUp: d.votes_up,

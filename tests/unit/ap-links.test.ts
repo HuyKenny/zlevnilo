@@ -55,4 +55,12 @@ describe('medicines are never deals', () => {
     expect(isMedicine('E-shop &gt; Zdravotnické potřeby &gt; Zdravotnické prostředky')).toBe(false);
     expect(isMedicine(null)).toBe(false);
   });
+
+  it('recognises prescription categories, which are never imported', async () => {
+    const { isPrescription } = await import('../../src/import/parse.ts');
+    expect(isPrescription('Léky > Léky vázané na lékařský předpis')).toBe(true);
+    expect(isPrescription('Léky na recept')).toBe(true);
+    expect(isPrescription('E-shop &gt; Volně prodejné léky &gt; Léky na bolest')).toBe(false);
+    expect(isPrescription('Knihy > Kuchařky > Knihy na recepty')).toBe(false);
+  });
 });

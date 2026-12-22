@@ -1,4 +1,5 @@
 ---
+import { NOTICES } from '@/lib/notice';
 import type { Deal } from '@/lib/types';
 import Icon from './Icon.astro';
 import ShopLogo from './ShopLogo.astro';
@@ -74,6 +75,7 @@ const beforeCode = d.kind === 'deal' && d.code ? d.summary.match(/bez kódu ([^)
     {pv.delivered ? <p class="delivery-total">{d.comparison?.sameDelivery ? `Zboží ${pv.price} + doprava ${pv.shipping}` : `S dopravou ${pv.delivered}`}</p> : d.shipping == null && d.kind === 'deal' && <p class="delivery-total">Dopravu ověřte v obchodě</p>}
     {pv.note && <p class="cmp-note">{pv.note}</p>}
     <p class="summary">{typo(d.summary.replace(/ Dopravu ověřte v obchodě[.]$/, ''))}</p>
+    {d.notice && <p class="deal-notice"><Icon name="info" /><span>{NOTICES[d.notice]}</span></p>}
   </div>
   <div class="card-foot">
     <div class="acts">

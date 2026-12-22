@@ -19,7 +19,7 @@ import type { Coupon } from './fetch-coupons.ts';
 import { bestCode, pageKey, parseCouponRule, type CouponRule } from '../src/import/coupon-rules.ts';
 import { checkPage, mapPool, type PageState } from '../src/import/page-check.ts';
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
-import { effectivePrice, isMedicine, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
+import { effectivePrice, isMedicine, isPrescription, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
 
 interface FeedConf { shop: string; type: 'google' | 'heureka' | 'prepared'; url: string; defaultCategory?: string; affiliate?: boolean; maxBytes?: number }
@@ -65,7 +65,7 @@ function eachPrepared(file: string, fn: (o: Offer) => void) {
     if (b < 0) b = buf.length;
     if (b === a) continue;
     const o = JSON.parse(buf.toString('utf8', a, b)) as Offer;
-    if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice && !isMedicine(o.category)) fn(o);
+    if (o.inStock && o.isNew && effectivePrice(o) >= THRESHOLDS.minPrice && !isPrescription(o.category)) fn(o);
   }
 }
 
@@ -326,6 +326,7 @@ const rows = cands.map((c) => {
     go_url: o.go ?? null,
     // a deal priced with a network code ends with the code (end of its last day, Prague time ≈ 21:59 UTC)
     expires_at: (() => { const r = o.coupon ? ruleOf(o.shop, o.coupon.code) : undefined; return r?.until ? `${r.until}T21:59:59.000Z` : null; })(),
+    notice: isMedicine(o.category) ? 'medicine' : null,
     pct: c.pct,
   };
 });
@@ -333,10 +334,10 @@ const rows = cands.map((c) => {
 // 4) SQL: idempotent upsert by source_key; a community deal with the same URL is left alone
 // created_at steps back one minute per rank, so the most trustworthy/biggest deal of a run is the newest at the top
 const sql = rows.map(
-  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, created_at, checked_at, source_key, expires_at)
-SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key, r.expires_at].map(q).join(', ')}
+  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, notice, created_at, checked_at, source_key, expires_at)
+SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, r.notice, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key, r.expires_at].map(q).join(', ')}
 WHERE NOT EXISTS (SELECT 1 FROM deals WHERE url_norm = ${q(r.url_norm)} AND origin = 'community' AND status = 'active')
-ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code,
+ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code, notice = excluded.notice,
 summary = CASE WHEN deals.ean IS excluded.ean AND deals.summary <> ''
   AND deals.summary NOT LIKE 'Nové zboží%' AND deals.summary NOT LIKE 'Obchod při kontrole%'
   AND deals.summary NOT LIKE 'Dostupnost ověřte%' AND deals.code IS NULL AND excluded.code IS NULL

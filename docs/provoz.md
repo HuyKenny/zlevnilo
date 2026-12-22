@@ -127,8 +127,10 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 - Loga: `public/img/shops/<slug>.webp` (max 240×80, ≤ 8 kB) + rozměry v `src/data/shop-logos.json`, komponenta `ShopLogo.astro` (bez loga barevná iniciála). Zdroj = knihovna obchodů kuponmat.cz, skript `scripts/zlevnilo/shop-logos.py` ve workspace (náhled ke kontrole očima, `--apply`, `--only=slug`). Nový obchod → spustit pro jeho slug.
 - `/kupony/`: jedno pole hledá obchody i kódy (bez diakritiky), filtry kategorie a druhu slevy, řazení, stav v URL (`?q=&kat=&typ=&razeni=`, kanonická zůstává `/kupony/`). Klientský kód `src/client/kupony.ts`. Z obchodu max. 4 nabídky, všechny na jeho stránce. Seznam A–Z obsahuje i obchody bez kódu, ale se zlevněným zbožím (odkaz na `/obchod/<slug>/`).
 
-## Léky se jako akce nezobrazují (od 22. 12. 2026)
-- `isMedicine()` (`src/import/parse.ts`) vyřadí při importu nabídky z kategorií léčiv (BENU „Volně prodejné léky“, Lékárna AVE „Léčiva“): reklama na léčivý přípravek musí nést povinné údaje podle zákona 40/1995 Sb. § 5, které karta akce nemá. Doplňky stravy, kosmetika a zdravotnické prostředky zůstávají.
+## Léky s povinným upozorněním (od 22. 12. 2026, Kenny)
+- `isMedicine()` (`src/import/parse.ts`) pozná nabídky z kategorií léčiv (BENU „Volně prodejné léky“, Lékárna AVE „Léčiva“); import jim nastaví `deals.notice = 'medicine'` (migrace 0010).
+- Karta i detail akce pak ukáží text z `src/lib/notice.ts`: „Léčivý přípravek. Před použitím si pozorně přečtěte příbalovou informaci nebo údaje na obalu.“ (výzva podle zákona 40/1995 Sb., § 5d odst. 1 písm. c); detail přidává radu poradit se s lékařem nebo lékárníkem.
+- Léky na předpis (`isPrescription()`) se neimportují vůbec: jejich reklama pro veřejnost je zakázaná (§ 5a).
 
 ## Erotika 18+ (od 21. 12. 2026, Kenny)
 - Obchody s `adult: true` (eHub: Willi, DeepLove, Sexíček, EroticCity, Intimidea) → kategorie `erotika` (`hidden`). `DEALS` je nikdy neobsahuje, takže titulka, výpisy, hledání, hlídání, e-maily, kupóny i sitemapa je nevidí; jen `/kategorie/erotika/`, stránky těch obchodů a detaily akcí (`ADULT_DEALS`).
