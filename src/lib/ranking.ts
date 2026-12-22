@@ -37,6 +37,8 @@ const KIND_WEIGHT = { next_offer: 1, last_check: 0.8, shop_list: 0.6 } as const;
 export function dealScore(d: Deal): number {
   const s = saving(d);
   if (!s || !d.comparison) return 0;
+  // imported deals carry the import's score: the same saving, weighted by evidence, price history and demand
+  if (d.quality != null) return d.quality / 50;
   return (KIND_WEIGHT[d.comparison.kind] ?? 0.6) * ((s.ratio * 100 * Math.sqrt(s.difference / 100)) / 50);
 }
 

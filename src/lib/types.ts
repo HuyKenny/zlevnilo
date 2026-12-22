@@ -6,7 +6,7 @@ export type Origin = 'community' | 'import' | 'editorial';
  * What the price is compared against. Three different claims that must never be mixed up:
  * - shop_list:  a strike-through price the shop itself states in its feed (g:price vs g:sale_price)
  * - next_offer: the next cheapest comparable offer (same EAN, pack and condition) at another tracked shop
- * - last_check: the same shop's price at our previous check
+ * - last_check: the same shop's price at our previous check, or (with `days`) its typical price over our last N days
  */
 export interface Comparison {
   kind: 'shop_list' | 'next_offer' | 'last_check';
@@ -16,6 +16,8 @@ export interface Comparison {
   checkedAt: string; // ISO
   /** true = `price` is a total incl. the cheapest delivery, and the deal is compared by its own total too. */
   sameDelivery?: boolean;
+  /** last_check: `price` is the typical price over this many days of our checks; shop_list: our history confirms it. */
+  days?: number;
 }
 
 export interface Deal {
@@ -47,6 +49,10 @@ export interface Deal {
   code?: string | null;
   /** Mandatory notice shown with the deal ('medicine' = OTC medicinal product, see src/lib/notice.ts). */
   notice?: 'medicine';
+  /** Today's price is the lowest of the last N days of our daily checks of this shop. */
+  lowDays?: number;
+  /** Import ranking score (src/import/evaluate.ts scoreOf); feeds the front-page order before there are votes. */
+  quality?: number;
   codeTerms?: string | null;
   url: string;
   /** True = the outgoing link can earn us a commission → "*" and rel="sponsored". Never affects ranking. */

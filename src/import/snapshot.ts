@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import type { Snapshot } from './evaluate.ts';
+import type { SnapEntry } from './history.ts';
 
 /**
  * Last seen prices live in a gzip file (CI cache), never in D1: millions of rows would cost writes every run.
- * Format: one line per offer, "shop:offerId<TAB>price<TAB>shipping<TAB>seenAt" (shipping empty = unknown).
+ * Format: one line per offer, "shop:offerId<TAB>price<TAB>shipping<TAB>seenAt" (shipping empty = unknown), since
+ * 22. 12. 2026 optionally followed by the price history "<TAB>typ<TAB>days<TAB>lo1<TAB>lo2<TAB>blk" (history.ts).
  * Files from before 21. 12. 2026 are one JSON object and are still read.
  */
 export function readSnapshot(file: string): Snapshot {
@@ -16,8 +18,11 @@ export function readSnapshot(file: string): Snapshot {
   for (let a = 0, b = buf.indexOf(10); a < buf.length; a = b + 1, b = buf.indexOf(10, a)) {
     if (b < 0) b = buf.length;
     if (b === a) continue;
-    const [k, price, ship, seenAt] = buf.toString('utf8', a, b).split('\t');
-    if (k && price) snap[k] = { price: Number(price), shipping: ship ? Number(ship) : null, seenAt: seenAt ?? '' };
+    const [k, price, ship, seenAt, typ, days, lo1, lo2, blk] = buf.toString('utf8', a, b).split('\t');
+    if (!k || !price) continue;
+    const e: SnapEntry = { price: Number(price), shipping: ship ? Number(ship) : null, seenAt: seenAt ?? '' };
+    if (typ && days) e.h = { typ: Number(typ), days: Number(days), lo1: Number(lo1), lo2: Number(lo2) || 0, blk: Number(blk) };
+    snap[k] = e;
   }
   return snap;
 }
@@ -37,7 +42,8 @@ export async function writeSnapshot(file: string, snap: Snapshot) {
   let chunk = '';
   for (const k in snap) {
     const v = snap[k]!;
-    chunk += `${k.replace(/[\t\n]/g, ' ')}\t${v.price}\t${v.shipping ?? ''}\t${v.seenAt}\n`;
+    const h = v.h ? `\t${v.h.typ}\t${v.h.days}\t${v.h.lo1}\t${v.h.lo2}\t${v.h.blk}` : '';
+    chunk += `${k.replace(/[\t\n]/g, ' ')}\t${v.price}\t${v.shipping ?? ''}\t${v.seenAt}${h}\n`;
     if (chunk.length > 1 << 20) {
       if (!gz.write(chunk)) await new Promise((r) => gz.once('drain', r));
       chunk = '';

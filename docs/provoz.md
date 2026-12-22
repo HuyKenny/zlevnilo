@@ -196,3 +196,20 @@ Kenny: „když někdo vloží nabídku, tak to změní na náš affil odkaz neb
 - **Obchod mimo naše programy:** akce se přijme (dřív se odmítla), `shop` = holý host (`nejaky-obchod.cz`), odkaz je čistý bez cizího affilu. `/go/` pustí jen na host té akce a jen po schválení moderátorem.
 - **Odmítá se** odkaz, který po rozbalení pořád vede přes zkracovač, affil síť, srovnávač nebo jiný slevový web (Heureka, Zboží, Glami, Favi, Biano, kuponmat, mydealz…): „Vložte přímo odkaz na produkt v obchodě".
 - Kontrola duplicit (`/api/deals/duplicate`) dělá totéž rozbalení; limit 30 dotazů/h na IP, ať z něj není proxy.
+
+## Výběr nejlepších akcí: historie cen + skóre (od 22. 12. 2026, Kenny)
+Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nejlepší produkty, musíme být top."
+- **Historie cen** (`src/import/history.ts`) se ukládá do snapshotu v cache Actions, nikdy do D1. U každé nabídky je to typická cena (klouzavý průměr denních cen, okno asi 2 týdny), počet dní a nejnižší cena za ≥ 30 dní (dva 30denní bloky). Za den se započítá jen jednou, takže opakované běhy v jednom dni nic nezdvojí. Nabídka, která chvíli chybí, si historii drží 14 dní.
+- **Pravidla** (`evaluate`):
+  - pokles vůči **typické ceně**, jakmile je aspoň 7 dní historie (předtím vůči minulé kontrole). Včerejší zdražení a dnešní návrat tak nejsou akce;
+  - **přeškrtnutá cena** se od 14 dní historie bere jen tehdy, když je dnešní cena aspoň 10 % pod typickou. Trvalé „−40 %" vypadne;
+  - **„Nejnižší cena za N dní"** (≥ 14 dní) se zobrazí jako štítek a v DB je to `low_days`.
+- **Skóre** (`scoreOf`, v DB `quality`) = % slevy × √(ušetřené Kč, max. 8 000) × důvěra × nejnižší cena × poptávka × značka.
+  - Důvěra: srovnání s jinými obchody 1, vlastní historie 0,95, pokles za jeden den 0,7, ověřená přeškrtnutá cena 0,8, neověřená 0,5.
+  - Nejnižší cena za 30+ dní ×1,25 (za 14+ dní ×1,1); bylo levněji nedávno ×0,75.
+  - Poptávka: 1 + 0,12·log2(1 + počet obchodů s EAN).
+  - Značka v 10+ / 30+ obchodech ×1,1 / ×1,2.
+  - Provize do skóre nevstupuje.
+- **Pořadí:** jedno skóre místo tří pater podle druhu. Jedna kategorie zabere nejvýš čtvrtinu běhu (`capCandidates` s `groupOf`). Titulka (`dealScore`) bere `quality / 50`, dokud nejsou hlasy.
+- **Report běhu** vypisuje u každé akce skóre a jeho složky (`t… l… d… b…`) a stav historie („price history: X of Y offers…").
+- Historie začala 22. 12. 2026: ověřování přeškrtnutých cen naběhne asi 5. 1. 2027, „obvyklá cena" asi 29. 12.

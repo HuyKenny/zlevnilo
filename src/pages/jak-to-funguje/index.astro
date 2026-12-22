@@ -11,11 +11,12 @@ import SimplePage from '@/components/SimplePage.astro';
     <h2 id="ceny">Jak porovnáváme ceny</h2>
     <p>U každé akce píšeme, s čím ji srovnáváme. Používáme tři různé věci a nemícháme je:</p>
     <ul>
-      <li><b>Přeškrtnutá cena</b> – původní cenu uvádí sám obchod. Přebíráme ji, ale neověřujeme, jestli za ni zboží opravdu prodával.</li>
+      <li><b>Přeškrtnutá cena</b> – původní cenu uvádí sám obchod. Jakmile máme dva týdny vlastní historie cen, slevu bereme jen tehdy, když zboží bylo v posledních týdnech opravdu dražší. Trvalé „−40 %“ nepřidáváme.</li>
       <li><b>„Jinde X Kč“</b> – další nejlevnější nabídka stejného zboží (stejný EAN, balení a stav) v jiném sledovaném obchodě, v době poslední kontroly. Porovnáváme až od 3 obchodů a s dopravou, když ji obchod uvádí.</li>
-      <li><b>„Dříve X Kč“</b> – cena ve stejném obchodě při naší předchozí kontrole.</li>
+      <li><b>„Obvykle X Kč“</b> – průměrná cena stejného obchodu za posledních několik týdnů podle našich denních kontrol. Dokud historii nemáme, srovnáváme s předchozí kontrolou („Dříve X Kč“).</li>
     </ul>
-    <p>Import akci sám přidá, jen když je cena aspoň o 15 % pod další nabídkou nebo o 20 % pod předchozí kontrolou. Částky počítáme v haléřích a kupón nikdy neodečítáme dvakrát. Neznámou dopravu nikdy nevydáváme za dopravu zdarma.</p>
+    <p>Import akci sám přidá, jen když je cena aspoň o 15 % pod další nabídkou nebo o 20 % pod obvyklou cenou. Štítek <b>„Nejnižší cena za N dní“</b> znamená, že za tu dobu jsme u obchodu nižší cenu neviděli. Částky počítáme v haléřích a kupón nikdy neodečítáme dvakrát. Neznámou dopravu nikdy nevydáváme za dopravu zdarma.</p>
+    <p>Pořadí akcí z importu určuje velikost slevy v procentech i v korunách, jak silný je důkaz (srovnání s jinými obchody má větší váhu než přeškrtnutá cena), jestli jde o nejnižší cenu za poslední týdny a jak žádané zboží je (kolik obchodů ho prodává, známá značka). Výše provize do výběru ani pořadí nevstupuje.</p>
     <h2 id="teplota">Teplota a hlasování</h2>
     <p>Každý účet má u akce jeden hlas: horké (+) nebo studené (−). Hlas jde změnit i odebrat. Teplota je součet hlasů. Oblíbené řadíme podle teploty s ohledem na stáří akce, Nejžhavější podle teploty za 7 dní a Trendy podle hlasů za posledních 24 hodin.</p>
     <h2 id="data">Co o vás ukládáme</h2>

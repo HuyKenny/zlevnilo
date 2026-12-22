@@ -13,7 +13,8 @@ import { BRANDS, SHOPS, shopBySlug } from '../src/data/catalog.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
 import { normalizeUrl, shopForUrl } from '../src/lib/url.ts';
-import { ADULT_SHOPS, capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapKey, THRESHOLDS, variantKey, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { ADULT_SHOPS, brandKey, capCandidates, evaluate, isStaleListing, listShare, nextSnapshot, representatives, snapEntry, snapKey, THRESHOLDS, variantKey, type Candidate, type Snapshot } from '../src/import/evaluate.ts';
+import { dayOf } from '../src/import/history.ts';
 import { bestDescription } from '../src/import/describe.ts';
 import type { Coupon } from './fetch-coupons.ts';
 import { bestCode, pageKey, parseCouponRule, type CouponRule } from '../src/import/coupon-rules.ts';
@@ -74,13 +75,17 @@ function eachPrepared(file: string, fn: (o: Offer) => void) {
 // enough, a price below the last check). Every usable offer still lands in the snapshot and in the list-price share.
 const preparedFiles = feeds.filter((f) => f.type === 'prepared').map((f) => ({ shop: f.shop, file: path.resolve(ROOT, f.url) }));
 const eanShops = new Map<string, number>(); // ean → (number of shops) * 4096 + index of the last shop seen
+const brandShops = new Map<string, number>(); // brand key → the same; demand hint for the ranking
+const countShop = (m: Map<string, number>, k: string, i: number) => {
+  const v = m.get(k);
+  if (v === undefined) m.set(k, 4096 + i);
+  else if (v % 4096 !== i) m.set(k, (Math.floor(v / 4096) + 1) * 4096 + i);
+};
 preparedFiles.forEach(({ file }, i) => {
   if (!fs.existsSync(file)) return;
   eachPrepared(file, (o) => {
-    if (!o.ean) return;
-    const v = eanShops.get(o.ean);
-    if (v === undefined) eanShops.set(o.ean, 4096 + i);
-    else if (v % 4096 !== i) eanShops.set(o.ean, (Math.floor(v / 4096) + 1) * 4096 + i);
+    if (o.ean) countShop(eanShops, o.ean, i);
+    if (o.brand) countShop(brandShops, brandKey(o.brand), i);
   });
 });
 const preparedSnap: Snapshot = {};
@@ -108,7 +113,7 @@ for (const f of feeds) {
         if (shopForUrl(o.url)?.slug !== f.shop || isStaleListing(o)) return;
         usable++;
         if (o.listPrice !== null) withList++;
-        preparedSnap[snapKey(o)] = { price: effectivePrice(o), shipping: o.shipping, seenAt: nowIso };
+        preparedSnap[snapKey(o)] = snapEntry(o, nowIso, prev);
         if (mayQualify(o)) parsed.push(o);
       });
       preparedShare.set(f.shop, usable ? withList / usable : 0);
@@ -145,7 +150,10 @@ for (const c of coupons) {
   if (r) codeRules.set(r.shop, [...(codeRules.get(r.shop) ?? []), r]);
 }
 const ruleOf = (shop: string, code: string) => codeRules.get(shop)?.find((r) => r.code === code);
-const allCands = evaluate(offers, prev, undefined, ignoreList, share, (o) => bestCode(codeRules.get(o.shop) ?? [], o));
+// demand hints: shops per EAN and per brand over the whole range (prepared feeds), else over the parsed offers
+if (!preparedFiles.length) offers.forEach((o) => { if (o.ean) countShop(eanShops, o.ean, SHOPS.findIndex((x) => x.slug === o.shop)); if (o.brand) countShop(brandShops, brandKey(o.brand), SHOPS.findIndex((x) => x.slug === o.shop)); });
+const shopsOf = (m: Map<string, number>) => (k: string) => Math.floor((m.get(k) ?? 0) / 4096);
+const allCands = evaluate(offers, prev, undefined, ignoreList, share, (o) => bestCode(codeRules.get(o.shop) ?? [], o), { now: nowIso, eanShops: shopsOf(eanShops), brandShops: shopsOf(brandShops) });
 console.log(`coupon codes usable on products: ${[...codeRules.values()].flat().length} in ${codeRules.size} shops; candidates with a network code: ${allCands.filter((c) => c.offer.coupon && ruleOf(c.offer.shop, c.offer.coupon.code)).length}`);
 // deals already live: within a group of size/colour variants the live one stays (stable URL), the others expire
 const APPLY = flag('--apply-local') || flag('--apply-remote');
@@ -162,11 +170,34 @@ const CODE_LANE = Number(opt('--code-lane') ?? 12);
 // colour variants named only by a trailing word ("JBL Charge 6 Red" / "… White") count once in the code lane
 const model = (o: Offer) => `${o.shop}|${variantKey(o.title).split(' ').slice(0, -1).join(' ')}`;
 const ADULT_LANE = Number(opt('--adult-lane') ?? 24);
+// Specific rules first; otherwise the shop's default category. (?<!\p{L}) = word start that also works with Czech letters.
+const CAT_RULES: [RegExp, string][] = [
+  [/smartwatch|chytré hodinky|niceboy watch|video baby monitor|videochůvičk|gps hodink|multisport|outdoorové hodinky/iu, 'elektronika'],
+  [/(?<!\p{L})hodinky(?!\p{L})|chronograf|automatic\b|powermatic/iu, 'moda'],
+  [/odsávačka (mateřského )?mléka|breast pump|sonicare|zubní kartáček|ústní sprcha|zmile cosmetics/iu, 'krasa-zdravi'],
+  [/dětské boby|boby (twister|flash)/iu, 'sport'],
+  [/pro okrasné ryby|tetra pond|krmivo pro ryby/iu, 'zvirata'],
+  [/aromalampa/iu, 'dum-zahrada'],
+  [/termo ?láhev|s miskou, talířem/iu, 'kuchyne'],
+  [/elektrický hrnec/iu, 'domaci-spotrebice'],
+  [/geomag|stavebnicový model/iu, 'hracky'],
+  [/(?<!\p{L})lego(?!\p{L})/iu, 'lego'],
+  [/grafick[áé] kart|(?<!\p{L})(rtx|radeon|geforce)(?!\p{L})/iu, 'graficke-karty'],
+  [/(?<!\p{L})(ssd|nvme)(?!\p{L})/iu, 'disky-ssd'],
+  [/sluchátk/iu, 'sluchatka'],
+  [/společensk[áé] hr|deskov[áé] hr|(?<!\p{L})puzzle(?!\p{L})/iu, 'spolecenske-hry'],
+  [/vysavač|pračk|lednic|myčk[ay] nádobí|mikrovlnn|kávovar|varn[áé] konvic|(?<!\p{L})fén|žehličk|holicí strojek|zastřihovač|epilátor|tlakov[áý] čistič|vysokotlak/iu, 'domaci-spotrebice'],
+  [/kuchyň|kuchyn|nádobí|(?<!\p{L})hrn(ec|ce|ek)(?!\p{L})|pánev|pánve|příbor/iu, 'kuchyne'],
+  [/krmivo|granule|pro ps[ay]|pro kočk|chovatel/iu, 'zvirata'],
+  [/hračk/iu, 'hracky'],
+];
+const categoryFor = (o: Offer, f?: FeedConf) => ADULT_SHOPS.has(o.shop) ? 'erotika' : CAT_RULES.find(([re]) => re.test(`${o.category ?? ''} ${o.title}`))?.[1] ?? f?.defaultCategory ?? 'elektronika';
 function selectCands(all: Candidate[]): Candidate[] {
   // erotic shops (hidden 18+ category) never take front-page slots: own lane, same thresholds and per-shop limit
   const adult = capCandidates(all.filter((c) => ADULT_SHOPS.has(c.offer.shop)), PER_SHOP, ADULT_LANE, live);
   const good = all.filter((c) => !ADULT_SHOPS.has(c.offer.shop));
-  const capped = capCandidates(good, PER_SHOP, MAX, live);
+  // variety: one category never takes more than a quarter of the run
+  const capped = capCandidates(good, PER_SHOP, MAX, live, (o) => categoryFor(o, feeds.find((x) => x.shop === o.shop)), Math.ceil(MAX / 4));
   // Products that qualify only thanks to a shop's coupon code rank low (small items, the code's own percent), so they get
   // a small lane of their own on top of the cap: same thresholds, same per-shop limit.
   const perShopUsed = new Map<string, number>();
@@ -252,27 +283,6 @@ const bodyFor = (o: Offer) => {
 const photosFor = (o: Offer) => [...new Set([...(httpsImg(o.image) ? [o.image] : []), ...(o.ean ? eanImages.get(o.ean) ?? [] : [])])].slice(0, 4);
 
 // 3) map to deal rows
-// Specific rules first; otherwise the shop's default category. (?<!\p{L}) = word start that also works with Czech letters.
-const CAT_RULES: [RegExp, string][] = [
-  [/smartwatch|chytré hodinky|niceboy watch|video baby monitor|videochůvičk/iu, 'elektronika'],
-  [/odsávačka (mateřského )?mléka|breast pump|sonicare|zubní kartáček|ústní sprcha|zmile cosmetics/iu, 'krasa-zdravi'],
-  [/dětské boby|boby (twister|flash)/iu, 'sport'],
-  [/pro okrasné ryby|tetra pond|krmivo pro ryby/iu, 'zvirata'],
-  [/aromalampa/iu, 'dum-zahrada'],
-  [/termo ?láhev|s miskou, talířem/iu, 'kuchyne'],
-  [/elektrický hrnec/iu, 'domaci-spotrebice'],
-  [/geomag|stavebnicový model/iu, 'hracky'],
-  [/(?<!\p{L})lego(?!\p{L})/iu, 'lego'],
-  [/grafick[áé] kart|(?<!\p{L})(rtx|radeon|geforce)(?!\p{L})/iu, 'graficke-karty'],
-  [/(?<!\p{L})(ssd|nvme)(?!\p{L})/iu, 'disky-ssd'],
-  [/sluchátk/iu, 'sluchatka'],
-  [/společensk[áé] hr|deskov[áé] hr|(?<!\p{L})puzzle(?!\p{L})/iu, 'spolecenske-hry'],
-  [/vysavač|pračk|lednic|myčk[ay] nádobí|mikrovlnn|kávovar|varn[áé] konvic|(?<!\p{L})fén|žehličk|holicí strojek|zastřihovač|epilátor|tlakov[áý] čistič|vysokotlak/iu, 'domaci-spotrebice'],
-  [/kuchyň|kuchyn|nádobí|(?<!\p{L})hrn(ec|ce|ek)(?!\p{L})|pánev|pánve|příbor/iu, 'kuchyne'],
-  [/krmivo|granule|pro ps[ay]|pro kočk|chovatel/iu, 'zvirata'],
-  [/hračk/iu, 'hracky'],
-];
-const categoryFor = (o: Offer, f?: FeedConf) => ADULT_SHOPS.has(o.shop) ? 'erotika' : CAT_RULES.find(([re]) => re.test(`${o.category ?? ''} ${o.title}`))?.[1] ?? f?.defaultCategory ?? 'elektronika';
 const brandFor = (o: Offer) => BRANDS.find((b) => b.slug === slugify(o.brand ?? '') || new RegExp(`^${b.name}\\b`, 'i').test(o.title))?.slug ?? null;
 // feed titles sometimes end with an empty attribute ("…, velikost", "…, barva")
 const cleanTitle = (t: string) =>
@@ -327,17 +337,21 @@ const rows = cands.map((c) => {
     // a deal priced with a network code ends with the code (end of its last day, Prague time ≈ 21:59 UTC)
     expires_at: (() => { const r = o.coupon ? ruleOf(o.shop, o.coupon.code) : undefined; return r?.until ? `${r.until}T21:59:59.000Z` : null; })(),
     notice: isMedicine(o.category) ? 'medicine' : null,
+    quality: c.score,
+    low_days: c.lowDays ?? null,
+    comp_days: c.compDays ?? null,
     pct: c.pct,
+    why: c.why,
   };
 });
 
 // 4) SQL: idempotent upsert by source_key; a community deal with the same URL is left alone
 // created_at steps back one minute per rank, so the most trustworthy/biggest deal of a run is the newest at the top
 const sql = rows.map(
-  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, notice, created_at, checked_at, source_key, expires_at)
-SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, r.notice, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key, r.expires_at].map(q).join(', ')}
+  (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, notice, quality, low_days, comp_days, created_at, checked_at, source_key, expires_at)
+SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, r.notice, r.quality, r.low_days, r.comp_days, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key, r.expires_at].map(q).join(', ')}
 WHERE NOT EXISTS (SELECT 1 FROM deals WHERE url_norm = ${q(r.url_norm)} AND origin = 'community' AND status = 'active')
-ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code, notice = excluded.notice,
+ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code, notice = excluded.notice, quality = excluded.quality, low_days = excluded.low_days, comp_days = excluded.comp_days,
 summary = CASE WHEN deals.ean IS excluded.ean AND deals.summary <> ''
   AND deals.summary NOT LIKE 'Nové zboží%' AND deals.summary NOT LIKE 'Obchod při kontrole%'
   AND deals.summary NOT LIKE 'Dostupnost ověřte%' AND deals.code IS NULL AND excluded.code IS NULL
@@ -390,10 +404,12 @@ fs.writeFileSync(
 // (merged in place: copying millions of entries with object spread would need gigabytes)
 if (!SAMPLE) {
   const next = preparedSnap;
-  for (const [k, v] of Object.entries(nextSnapshot(offers.filter((o) => !preparedShare.has(o.shop)), nowIso))) next[k] = v;
-  for (const k in prev) if (!(k in next) && !okShops.has(k.slice(0, k.indexOf(':')))) next[k] = prev[k]!;
+  for (const [k, v] of Object.entries(nextSnapshot(offers.filter((o) => !preparedShare.has(o.shop)), nowIso, prev))) next[k] = v;
+  // offers missing today (out of stock for a few days, a shop that failed) keep their history for two weeks
+  const keepFrom = dayOf(nowIso) - 14;
+  for (const k in prev) if (!(k in next) && (!okShops.has(k.slice(0, k.indexOf(':'))) || dayOf(prev[k]!.seenAt) >= keepFrom)) next[k] = prev[k]!;
   await writeSnapshot(snapFile, next);
-} else await writeSnapshot(snapFile, nextSnapshot(offers, nowIso));
+} else await writeSnapshot(snapFile, nextSnapshot(offers, nowIso, prev));
 
 console.log(`feeds: ${report.map((r) => `${r.shop}=${r.error ? `ERROR ${r.error}` : r.offers}`).join(', ')}`);
 console.log(`offers: ${offers.length}, candidates: ${allCands.length} → imported ${rows.length} (max ${PER_SHOP}/shop, ${MAX} total)`);
@@ -401,7 +417,11 @@ console.log(`coupons: ${couponKeys.size} from the networks (${coupons.filter((c)
 const byKind = allCands.reduce<Record<string, number>>((a, c) => ((a[c.reason] = (a[c.reason] ?? 0) + 1), a), {});
 console.log(`by kind: ${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(', ')}`);
 console.log(`shops whose struck prices are ignored (>40 % "on sale" or set in catalog): ${[...share].filter(([k, v]) => v > 0.4 || ignoreList.has(k)).map(([k, v]) => `${k} ${Math.round(v * 100)} %`).join(', ') || '-'}`);
-for (const r of rows) console.log(`  ${r.comp_kind.padEnd(10)} −${String(r.pct).padStart(2)} %  ${kc(r.price).padStart(12)}  ${r.shop.padEnd(8)} ${r.title}`);
+const withHist = Object.values(prev).filter((e) => e.h).length;
+console.log(`price history: ${withHist} of ${Object.keys(prev).length} offers; by days ≥7: ${Object.values(prev).filter((e) => (e.h?.days ?? 0) >= 7).length}, ≥14: ${Object.values(prev).filter((e) => (e.h?.days ?? 0) >= 14).length}`);
+// score = percent × √(Kč saved) × trust × lowest-price × demand × brand (see scoreOf)
+for (const r of rows)
+  console.log(`  ${String(r.quality).padStart(5)} ${r.comp_kind.padEnd(10)} −${String(r.pct).padStart(2)} %  ${kc(r.price).padStart(12)}  t${r.why.trust} l${r.why.low} d${r.why.demand} b${r.why.brand}${r.low_days ? ` low${r.low_days}d` : ''}  ${r.shop.padEnd(8)} ${r.category.padEnd(16)} ${r.title.slice(0, 70)}`);
 
 // 5) apply to D1 (local, or production with --apply-remote) and evaluate price alerts
 if (APPLY) {

@@ -91,6 +91,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
               {pv.struck && <span class="ref" title={pv.refTitle}><span class="sr-only">původně </span><s>{pv.struck}</s></span>}
               {pv.refText && <span class="ref">{pv.refText}</span>}
               {pv.badge && live && <span class="badge">{pv.badge}</span>}
+              {pv.lowest && live && <span class="low-tag" title="Podle našich denních kontrol tohoto obchodu">{pv.lowest}</span>}
             </div>
             {pv.delivered && <p class="delivery-total"><b>Celkem s dopravou {pv.delivered}</b></p>}
             <p class="d-line">
@@ -134,7 +135,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
               {!shop && d.shop.includes('.') && <><dt>Obchod</dt><dd>{d.shop}</dd></>}
               {brand && <><dt>Značka</dt><dd><a href={`/znacka/${brand.slug}/`}>{brand.name}</a></dd></>}
               {cat && <><dt>Kategorie</dt><dd><a href={`/kategorie/${cat.slug}/`}>{cat.name}</a></dd></>}
-              <dt>Zdroj srovnání</dt><dd>{d.comparison ? ({ shop_list: 'původní cena uvedená obchodem', next_offer: `další nabídka stejného zboží (${d.comparison.shopsCompared ?? '?'} obchodů)`, last_check: 'cena stejného obchodu při minulé kontrole' } as const)[d.comparison.kind] : 'bez srovnání'}</dd>
+              <dt>Zdroj srovnání</dt><dd>{d.comparison ? ({ shop_list: 'původní cena uvedená obchodem', next_offer: `další nabídka stejného zboží (${d.comparison.shopsCompared ?? '?'} obchodů)`, last_check: d.comparison.days ? `průměrná cena stejného obchodu za posledních ${d.comparison.days} dní` : 'cena stejného obchodu při minulé kontrole' } as const)[d.comparison.kind] : 'bez srovnání'}{d.comparison?.kind === 'shop_list' && d.comparison.days ? ` (ověřeno naší historií cen za ${d.comparison.days} dní)` : ''}</dd>
               {d.ean && <><dt>EAN</dt><dd>{d.ean}</dd></>}
               {d.origin === 'import' ? <><dt>Zdroj</dt><dd>Automatický výběr z nabídky obchodu</dd></> : <><dt>Přidal(a)</dt><dd class="author"><Avatar name={d.author} size={20} />{d.author}</dd></>}
             </dl>

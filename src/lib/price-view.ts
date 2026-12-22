@@ -15,6 +15,8 @@ export interface PriceView {
   shipping: string | null;
   /** One sentence explaining the comparison and when it was checked. */
   note: string | null;
+  /** "Nejnižší cena za 30 dní": from our own daily checks of this shop, at least two weeks. */
+  lowest: string | null;
 }
 
 const SHOPS_FORMS = (n: number) => (n === 1 ? 'sledovaného obchodu' : 'sledovaných obchodů');
@@ -54,6 +56,12 @@ export function priceView(d: Deal, _now: Date): PriceView {
         break;
       }
       case 'last_check':
+        if (c.days) {
+          refText = `obvykle ${formatCzk(c.price)}`;
+          refTitle = `Průměrná cena stejného obchodu za posledních ${c.days} dní podle našich denních kontrol`;
+          note = `O\u00a0${diff} levnější, než je průměrná cena obchodu za posledních ${c.days}\u00a0dní, kontrola ${when}.`;
+          break;
+        }
         refText = `dříve ${formatCzk(c.price)}`;
         refTitle = `Cena stejného obchodu při minulé kontrole${c.sameDelivery ? ', včetně dopravy' : ''}`;
         note = `Pokles o\u00a0${diff}${c.sameDelivery ? ' včetně dopravy' : ' bez dopravy'} od poslední kontroly ${when}.`;
@@ -66,5 +74,6 @@ export function priceView(d: Deal, _now: Date): PriceView {
   else if (typeof d.shipping === 'number' && d.shipping > 0) shipping = formatCzk(d.shipping);
   // unknown shipping (null/undefined) is left out on the card – never shown as free
 
-  return { price, delivered, struck, refText, refTitle, badge, shipping, note };
+  const lowest = d.lowDays && d.lowDays >= 14 ? `Nejnižší cena za ${d.lowDays} dní` : null;
+  return { price, delivered, struck, refText, refTitle, badge, shipping, note, lowest };
 }

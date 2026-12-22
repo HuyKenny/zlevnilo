@@ -27,7 +27,7 @@ const out = {
     title: d.title,
     price: d.price,
     comparison: d.comp_kind
-      ? { kind: d.comp_kind, price: d.comp_price, shopsCompared: d.comp_shops ?? undefined, nextShop: d.comp_next_shop ?? undefined, checkedAt: d.checked_at ?? d.created_at, sameDelivery: !!d.comp_same_delivery }
+      ? { kind: d.comp_kind, price: d.comp_price, shopsCompared: d.comp_shops ?? undefined, nextShop: d.comp_next_shop ?? undefined, checkedAt: d.checked_at ?? d.created_at, sameDelivery: !!d.comp_same_delivery, days: d.comp_days ?? undefined }
       : null,
     shipping: d.shipping,
     shop: d.shop,
@@ -44,6 +44,8 @@ const out = {
     body: d.body ? d.body.split(/\n{2,}/) : [],
     code: d.code,
     notice: d.notice ?? undefined,
+    lowDays: d.low_days ?? undefined,
+    quality: d.quality ?? undefined,
     url: d.url,
     affiliate: !!d.affiliate,
     votesUp: d.votes_up,

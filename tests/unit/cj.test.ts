@@ -81,7 +81,7 @@ describe('representatives', () => {
   it('keeps one size per model and prefers the one already live', () => {
     const c = ['42', '43 1/3', '44 2/3'].map((v, i) => ({
       offer: { shop: 'a', offerId: `s${i}`, title: `adidas BARREDA DECODE, bílá, velikost ${v}` } as Offer,
-      total: 100000, reason: 'next_offer' as const, compPrice: 150000, pct: 33, sameDelivery: true, shopList: null,
+      total: 100000, reason: 'next_offer' as const, compPrice: 150000, pct: 33, sameDelivery: true, shopList: null, score: 1, why: { trust: 1, low: 1, demand: 1, brand: 1 },
     }));
     const live = new Set(['a:s2']);
     const r = representatives(c, live).filter((x) => x.offer.title.includes('BARREDA'));

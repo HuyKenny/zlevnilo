@@ -64,6 +64,7 @@ const beforeCode = d.kind === 'deal' && d.code ? d.summary.match(/bez kódu ([^)
           {pv.struck && <span class="ref" title={pv.refTitle}><span class="sr-only">původně </span><s>{pv.struck}</s></span>}
           {pv.refText && <span class="ref" title={pv.refTitle}>{pv.refText}</span>}
           {pv.badge && !dead && <span class="badge">{pv.badge}</span>}
+          {pv.lowest && !dead && <span class="low-tag" title="Podle našich denních kontrol tohoto obchodu">{pv.lowest}</span>}
           {beforeCode && !dead && <span class="code-tag" title={`Cena po zadání kódu ${d.code} v košíku, bez kódu ${beforeCode}`}><Icon name="tag" />s kódem</span>}
         </span>
       )}{pv.shipping && !(pv.delivered && d.comparison?.sameDelivery) && <span class="ship"><Icon name="truck" /><span class="sr-only">Doprava: </span>{pv.shipping}</span>}</span>
