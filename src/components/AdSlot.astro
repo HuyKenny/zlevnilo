@@ -1,43 +1,49 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
 import { categoryBySlug, shopBySlug } from '@/data/catalog';
-import { ALL_BANNERS, AD_VIEW_SAMPLE, type Banner } from '@/lib/ads';
+import { RUNNING, adRow } from '@/lib/ad-pool';
+import type { Banner } from '@/lib/ads';
 
 /**
- * Sidebar ad slot: one partner banner, marked "Reklama". The page chooses it by Thompson sampling over the
- * clicks/views each banner has had (src/client/ad.ts), so banners nobody clicks fade out and the ones people click
- * get shown more; new banners still get their turn. Context first: a shop's own banners on its pages, then the
- * banners of shops in the category, else all of them.
+ * Partner banner slot, marked "Reklama". The page picks one banner by expected earnings per view: a Thompson draw of
+ * its click rate × what a click on it is worth (src/client/ad.ts, src/lib/ad-pool.ts). Context first: a shop's own
+ * banners on its pages, then the banners of shops in the category; elsewhere the page loads the full pool (/ads.json,
+ * one cached file instead of ~20 kB inline on every page). With the visitor's consent the page also mixes in banners
+ * of the shops and categories they looked at (in-browser profile, src/client/ad-profile.ts).
+ *   inline: the in-list variant for phones and tablets (no tall skyscrapers); media: only fill it where this matches.
  */
-interface Props { shop?: string; category?: string }
-const { shop, category } = Astro.props;
-
-const statsFile = path.join(process.cwd(), 'src/data/generated/ad-stats.json');
-const stats: Record<string, [number, number]> = fs.existsSync(statsFile) ? JSON.parse(fs.readFileSync(statsFile, 'utf8')) : {};
+interface Props { shop?: string; category?: string; inline?: boolean; media?: string }
+const { shop, category, inline = false, media } = Astro.props;
 
 const ofShop = (b: Banner) => b.shop === shop;
 // shops carry a top-level default category; a subcategory page uses its parent
 const cats = new Set([category, category && categoryBySlug(category)?.parent].filter(Boolean));
 const ofCategory = (b: Banner) => cats.has(shopBySlug(b.shop)?.defaultCategory);
 // the shop's own banners even if there is one; a category needs a few to rotate, else everything
-let pool = ALL_BANNERS.filter(ofShop);
+let pool = RUNNING.filter(ofShop);
 if (!pool.length) {
-  pool = ALL_BANNERS.filter(ofCategory);
-  if (pool.length < 4) pool = ALL_BANNERS;
+  pool = RUNNING.filter(ofCategory);
+  if (pool.length < 4) pool = [];
 }
-// [id, width, height, clicks, views, shop name]: compact, the full pool is ~270 banners
-const data = pool.map((b) => {
-  const [c, v] = stats[b.id] ?? [0, 0];
-  return [b.id, b.w, b.h, c, v * AD_VIEW_SAMPLE, shopBySlug(b.shop)?.name ?? b.shop];
-});
-const json = JSON.stringify(data).replace(/</g, '\\u003c');
+const json = pool.length ? JSON.stringify(pool.map(adRow)).replace(/</g, '\\u003c') : '';
+// what this page tells about the visitor's interests (used only with their consent)
+const ctxShop = shop && shopBySlug(shop) ? shop : undefined;
+const ctxCat = category ? (categoryBySlug(category)?.parent ?? category) : ctxShop ? shopBySlug(ctxShop)?.defaultCategory : undefined;
 ---
-{data.length > 0 && (
-  <section class="side-box ad-slot" data-ad hidden aria-label="Reklama">
+{RUNNING.length > 0 && (
+  <section
+    class:list={['ad-slot', inline ? 'ad-inline' : 'side-box']}
+    data-ad
+    data-ad-src={json ? undefined : '/ads.json'}
+    data-ad-media={media}
+    data-ad-maxh={inline ? '300' : undefined}
+    data-ctx-shop={ctxShop}
+    data-ctx-cat={ctxCat}
+    hidden
+    aria-label="Reklama"
+  >
     <p class="ad-label">Reklama</p>
     <div class="ad-body" data-ad-body></div>
-    <script type="application/json" data-ad-pool set:html={json} />
+    {json && <script type="application/json" data-ad-pool set:html={json} />}
   </section>
 )}
 <script src="../client/ad.ts"></script>

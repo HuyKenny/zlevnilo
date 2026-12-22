@@ -40,6 +40,10 @@ const canonical = p.page === 1 ? p.base : `${p.base}${p.page}/`;
 const prev = p.page > 1 ? (p.page === 2 ? p.base : `${p.base}${p.page - 1}/`) : null;
 const next = p.page < p.pages ? `${p.base}${p.page + 1}/` : null;
 const title = p.page > 1 ? `${p.title} – strana ${p.page}` : p.title;
+// The sidebar is hidden below 1024 px, so phones and tablets get the partner banner inside the list instead,
+// after the 6th deal (after the last one on a short list); never on the 18+ listings.
+const DESKTOP = '(min-width: 1024px)', MOBILE = '(max-width: 1023.98px)';
+const inlineAdAt = p.adult || p.deals.length < 3 ? -1 : Math.min(5, p.deals.length - 1);
 const jsonLd = p.crumbs ? {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: p.crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: new URL(c.href, Astro.site).href } : {}) })),
@@ -72,7 +76,12 @@ const jsonLd = p.crumbs ? {
           <slot name="top" />
           {p.deals.length ? (
             <ol class="cards">
-              {p.deals.map((d, i) => <li><DealCard deal={d} eager={i < 2 && p.page === 1} /></li>)}
+              {p.deals.map((d, i) => (
+                <>
+                  <li><DealCard deal={d} eager={i < 2 && p.page === 1} /></li>
+                  {i === inlineAdAt && <li class="ad-li"><AdSlot inline media={MOBILE} shop={p.filterPreset?.obchod} category={p.filterPreset?.kategorie} /></li>}
+                </>
+              ))}
             </ol>
           ) : (
             <div class="panel empty"><p>{p.emptyText ?? 'Zatím tu nejsou žádné akce.'}</p><p style="margin-top:8px">{!guestMode && <><a href="/pridat/">Přidat akci</a> · </>}<a href="/vse/">Všechny akce</a></p></div>
@@ -82,7 +91,7 @@ const jsonLd = p.crumbs ? {
         <aside class="side" aria-label="Doplňkový obsah">
           <HotSidebar />
           {!p.adult && <NewsSidebar />}
-          {!p.adult && <AdSlot shop={p.filterPreset?.obchod} category={p.filterPreset?.kategorie} />}
+          {!p.adult && <AdSlot media={DESKTOP} shop={p.filterPreset?.obchod} category={p.filterPreset?.kategorie} />}
         </aside>
       </div>
     </div>

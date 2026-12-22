@@ -17,6 +17,10 @@ if [[ "${1:-}" == "--fetch" ]]; then
 fi
 # coupons and promotions change daily and take seconds: fetched on every non-quick run (EHUB_* + CJ_API_KEY)
 if [[ "${1:-}" != "--quick" ]]; then node scripts/fetch-coupons.ts || echo "fetch-coupons failed, previous coupons kept"; fi
+# what a click on each partner banner is worth (CJ EPC, eHub commission, our own banner sales): ~20 s; quick runs reuse
+# the cached copy
+if [[ "${1:-}" != "--quick" ]]; then node scripts/ad-value.ts || echo "ad-value failed, previous values kept"; fi
+if [[ -f data/snapshot/ad-value.json && ! -f src/data/generated/ad-value.json ]]; then mkdir -p src/data/generated && cp data/snapshot/ad-value.json src/data/generated/; fi
 if [[ "${1:-}" != "--quick" ]]; then node --max-old-space-size=4096 scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-160}" --show-codes --apply-remote; fi
 # alert e-mails queued by the import: sent by the site itself (provider key lives only in Pages secrets)
 if [[ "${1:-}" != "--quick" && -n "${CRON_SECRET:-}" ]]; then

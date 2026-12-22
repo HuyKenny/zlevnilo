@@ -3148,6 +3148,62 @@ p {
   height: auto;
   border-radius: 4px;
 }
+/* in-list banner on phones and tablets (components/ListingPage.astro): a card-like row, hidden where the sidebar shows */
+.ad-li {
+  list-style: none;
+}
+.ad-inline {
+  background: #fff;
+  border-radius: var(--radius);
+}
+@media (min-width: 1024px) {
+  .ad-li {
+    display: none;
+  }
+}
+/* the one ad personalisation question (components/AdConsent.astro), above the bottom bar on phones */
+.ad-consent {
+  position: fixed;
+  z-index: 60;
+  left: 16px;
+  bottom: 16px;
+  max-width: 420px;
+  padding: 16px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.18);
+  font-size: 14px;
+  line-height: 20px;
+}
+.ad-consent[hidden] {
+  display: none;
+}
+.adc-h {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.adc-state {
+  margin-top: 6px;
+  color: var(--c-text-2);
+}
+.adc-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.adc-btns .btn {
+  flex: 1;
+  justify-content: center;
+}
+@media (max-width: 1023.98px) {
+  .ad-consent {
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom) + 8px);
+  }
+}
 /* the banner stays in view while the list scrolls (the sidebar column runs the full height of the list) */
 @media (min-width: 1024px) {
   .layout > .side {

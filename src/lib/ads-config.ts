@@ -1,4 +1,4 @@
-// Constants of the sidebar ad slot shared by the build, the worker and the page script (no data imports here,
+// Constants of the partner banner slot shared by the build, the worker and the page script (no data imports here,
 // so the page script stays small).
 
 /** 1 in AD_VIEW_SAMPLE viewable impressions is sent to the server; the build multiplies the count back. */
@@ -9,3 +9,12 @@ export const AD_VIEW_SAMPLE = 4;
  * and one lucky click from making a banner look like a 50 % winner.
  */
 export const AD_PRIOR = 200;
+/**
+ * Clicks after which a banner's own earnings weigh as much as the network's Kč-per-click figure for its shop.
+ * Sales are rare (≈ 1 in 150 banner clicks), so the network figure leads until a banner has real history.
+ */
+export const AD_VALUE_K = 150;
+
+/** localStorage keys: the visitor's answer to the ad personalisation question, and the interest profile it allows. */
+export const AD_CONSENT_KEY = 'zl-ad-ok';
+export const AD_PROFILE_KEY = 'zl-ad-int';

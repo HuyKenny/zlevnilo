@@ -1,0 +1,17 @@
+---
+/**
+ * The one question before ads may follow the visitor's interests (src/client/ad-profile.ts). Asked once, on the second
+ * page of a visit (a same-site referrer: someone who leaves after one page is never bothered), only on pages with an ad
+ * slot. Both answers are equal buttons; "Ne" also deletes the profile. "Reklamy podle zájmů" in the footer reopens it.
+ */
+---
+<div class="ad-consent" data-ad-consent role="dialog" aria-labelledby="adc-h" aria-describedby="adc-p" hidden>
+  <p id="adc-h" class="adc-h">Reklamy podle toho, co vás zajímá?</p>
+  <p id="adc-p">Smíme si v tomto prohlížeči pamatovat, na které obchody a kategorie se díváte? Podle toho vybereme reklamu partnera, která vás spíš zaujme. Údaje zůstávají jen ve vašem prohlížeči, nikam je neposíláme. <a href="/jak-to-funguje/#reklamy">Víc o reklamách</a></p>
+  <p class="adc-state" data-adc-state hidden></p>
+  <div class="adc-btns">
+    <button type="button" class="btn btn-outline" data-adc="y">Ano, povolit</button>
+    <button type="button" class="btn btn-outline" data-adc="n">Ne, děkuji</button>
+  </div>
+</div>
+<script src="../client/ad-consent.ts"></script>

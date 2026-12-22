@@ -3,6 +3,7 @@ import '@fontsource-variable/dm-sans/wght.css';
 import '@/styles/global.css';
 import Icon from '@/components/Icon.astro';
 import ShopLogo from '@/components/ShopLogo.astro';
+import AdConsent from '@/components/AdConsent.astro';
 import { guestMode } from '@/lib/features';
 import { availableCategories, hasFree, hasDiscussion, hasCoupons, couponShops } from '@/lib/navigation';
 import { listingTabs, sortMeta } from '@/lib/listing';
@@ -150,6 +151,7 @@ const topCats = availableCategories.filter(c => !c.parent);
           <ul>
             <li><a href="/jak-to-funguje/">Jak vybíráme a vyděláváme</a></li>
             <li><a href="/jak-to-funguje/#ceny">Jak porovnáváme ceny</a></li>
+            <li><a href="/jak-to-funguje/#reklamy" data-ad-settings>Reklamy podle zájmů</a></li>
           </ul>
         </div>
       </div>
@@ -183,6 +185,7 @@ const topCats = availableCategories.filter(c => !c.parent);
         <a href="/jak-to-funguje/"><Icon name="info" />Jak to funguje</a>
       </nav>
     </dialog>
+    {!adult && <AdConsent />}
     <script src="../client/app.ts"></script>
   </body>
 </html>

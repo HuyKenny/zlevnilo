@@ -8,7 +8,7 @@ import Avatar from './Avatar.astro';
 import { dealPath, imageSrc, BUILD_NOW } from '@/lib/deals';
 import { priceView } from '@/lib/price-view';
 import { typo, formatDateTime, formatDate } from '@/lib/format';
-import { shopBySlug } from '@/data/catalog';
+import { categoryBySlug, shopBySlug } from '@/data/catalog';
 import { shopLogo } from '@/lib/shop-logo';
 import { isLive } from '@/lib/ranking';
 
@@ -18,6 +18,8 @@ const H = headingLevel;
 const href = dealPath(d);
 const pv = priceView(d, BUILD_NOW);
 const shop = shopBySlug(d.shop);
+// for the ad slot's in-browser interest profile (src/client/ad.ts), read only with the visitor's consent
+const topCat = d.category ? (categoryBySlug(d.category)?.parent ?? d.category) : undefined;
 const hasLogo = !!shop && !!shopLogo(shop.slug, 56, 18); // no coloured initial in the small card line
 const live = isLive(d, BUILD_NOW);
 const dead = !live;
@@ -31,7 +33,7 @@ const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
 // a product priced with a shop's coupon code: the import writes the price without the code into the summary
 const beforeCode = d.kind === 'deal' && d.code ? d.summary.match(/bez kódu ([^)]+)\)/)?.[1] ?? null : null;
 ---
-<article class:list={['card', { 'is-dead': dead }]} data-deal={d.id} data-temp={d.temperature}>
+<article class:list={['card', { 'is-dead': dead }]} data-deal={d.id} data-temp={d.temperature} data-shop={shop?.slug} data-cat={topCat}>
   <a class="card-img" href={href} tabindex="-1" aria-hidden="true">
     <span class="frame">
       {img200 ? (
