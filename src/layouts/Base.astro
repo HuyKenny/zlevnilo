@@ -2,6 +2,7 @@
 import '@fontsource-variable/dm-sans/wght.css';
 import '@/styles/global.css';
 import Icon from '@/components/Icon.astro';
+import ShopLogo from '@/components/ShopLogo.astro';
 import { guestMode } from '@/lib/features';
 import { availableCategories, hasFree, hasDiscussion, hasCoupons, couponShops } from '@/lib/navigation';
 import { listingTabs, sortMeta } from '@/lib/listing';
@@ -104,7 +105,7 @@ const topCats = availableCategories.filter(c => !c.parent);
             <button type="button" class:list={['tag', { on: active === 'kupony' }]} aria-expanded="false" aria-controls="dd-kup"><Icon name="ticket" />Kupóny<Icon name="chevron-down" class="chev" /></button>
             <div class="dd-panel" id="dd-kup">
               <a href="/kupony/"><Icon name="ticket" /><b>Všechny kupóny</b></a>
-              {couponShops.map((s) => <a href={`/kupony/${s.slug}/`}><Icon name="store" />{s.name}</a>)}
+              {couponShops.map((s) => <a class="dd-shop" href={`/kupony/${s.slug}/`}><ShopLogo shop={s} w={64} h={24} />{s.name}</a>)}
             </div>
           </div>)}
           {hasFree && (<a class="tag" href="/zdarma/" aria-current={active === 'zdarma' ? 'page' : undefined}><Icon name="gift" />Zdarma</a>)}

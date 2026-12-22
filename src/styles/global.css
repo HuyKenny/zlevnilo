@@ -3159,3 +3159,45 @@ p {
     top: calc(var(--hdr-sticky, 102px) + 16px); /* .hdr: nav + category bar */
   }
 }
+
+/* shop logos outside the coupon pages: header menu, deal cards, shop listing heading, deal facts */
+.dd-panel a.dd-shop .shop-logo {
+  flex: none;
+  width: 64px;
+  justify-content: center;
+}
+.meta .shop a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+.card-logo {
+  flex: none;
+  width: auto;
+  max-width: 56px;
+  place-items: center start;
+}
+.hero-shop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.hero-shop .shop-head-logo {
+  flex: none;
+}
+.dd-shoplink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 767.98px) {
+  .hero-shop {
+    gap: 12px;
+  }
+  .hero-shop .shop-head-logo {
+    --lw: 96px !important;
+    --lh: 36px !important;
+    padding: 6px;
+  }
+}

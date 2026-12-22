@@ -9,7 +9,8 @@ import Pager from './Pager.astro';
 import Icon from './Icon.astro';
 import FilterDialog from './FilterDialog.astro';
 import Crumbs from './Crumbs.astro';
-import type { Deal } from '@/lib/types';
+import ShopLogo from './ShopLogo.astro';
+import type { Deal, Shop } from '@/lib/types';
 import type { SortKey } from '@/lib/ranking';
 import { listingTabs } from '@/lib/listing';
 
@@ -32,6 +33,7 @@ interface Props {
   noindex?: boolean;
   emptyText?: string;
   adult?: boolean;
+  logoShop?: Shop; // shop pages: the logo beside the heading
 }
 const p = Astro.props;
 const canonical = p.page === 1 ? p.base : `${p.base}${p.page}/`;
@@ -47,7 +49,7 @@ const jsonLd = p.crumbs ? {
   {p.crumbs && <Crumbs items={p.crumbs} />}
   <section class="hero">
     <div class="page hero-in">
-      <h1>{p.h1}</h1>
+      {p.logoShop ? <div class="hero-shop"><ShopLogo shop={p.logoShop} w={140} h={52} class="shop-head-logo" lazy={false} /><h1>{p.h1}</h1></div> : <h1>{p.h1}</h1>}
       <p class="lead">{p.sort && guestMode ? 'Porovnej ceny v českých obchodech a ulož si zajímavé akce na později.' : p.lead}</p>
       <div class="tabs-row">
         {p.sort ? (

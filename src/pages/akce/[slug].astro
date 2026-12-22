@@ -1,5 +1,6 @@
 ---
 import AdSlot from '@/components/AdSlot.astro';
+import ShopLogo from '@/components/ShopLogo.astro';
 import { guestMode } from '@/lib/features';
 import Base from '@/layouts/Base.astro';
 import Crumbs from '@/components/Crumbs.astro';
@@ -126,7 +127,7 @@ const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v 
               {(d.body ?? []).map((p) => <p>{typo(p)}</p>)}
             </div>
             <dl class="facts">
-              {shop && <><dt>Obchod</dt><dd><a href={`/obchod/${shop.slug}/`}>{shop.name}</a></dd></>}
+              {shop && <><dt>Obchod</dt><dd><a class="dd-shoplink" href={`/obchod/${shop.slug}/`}><ShopLogo shop={shop} w={72} h={24} />{shop.name}</a></dd></>}
               {brand && <><dt>Značka</dt><dd><a href={`/znacka/${brand.slug}/`}>{brand.name}</a></dd></>}
               {cat && <><dt>Kategorie</dt><dd><a href={`/kategorie/${cat.slug}/`}>{cat.name}</a></dd></>}
               <dt>Zdroj srovnání</dt><dd>{d.comparison ? ({ shop_list: 'původní cena uvedená obchodem', next_offer: `další nabídka stejného zboží (${d.comparison.shopsCompared ?? '?'} obchodů)`, last_check: 'cena stejného obchodu při minulé kontrole' } as const)[d.comparison.kind] : 'bez srovnání'}</dd>
