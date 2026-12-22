@@ -87,7 +87,7 @@ const NO_BRAND = new Set(['', 'ostatni', 'neuvedeno', 'nezname', 'no brand', 'no
  *             a struck price our history confirms 0.8, a struck price we cannot check 0.5
  *   low       lowest price in 30+ days ×1.25 (14+ days ×1.1); it was cheaper within the last weeks ×0.75
  *   demand    sold by many shops = a product people want: 1 + 0.12·log2(1 + shops)
- *   brand     a brand sold in 10+ shops ×1.1, in 30+ shops ×1.2 (no brand in the feed: the title's first word, if it is one)
+ *   brand     a brand sold in 5+ shops ×1.1, in 15+ shops ×1.2 (many feeds leave the brand out, so the counts run low) (no brand in the feed: the title's first word, if it is one)
  * Commission plays no part.
  */
 export function scoreOf(c: Omit<Candidate, 'score' | 'why'>, wasCheaper: boolean, d: Demand): Pick<Candidate, 'score' | 'why'> {
@@ -100,7 +100,7 @@ export function scoreOf(c: Omit<Candidate, 'score' | 'why'>, wasCheaper: boolean
   let bk = brandKey(c.offer.brand);
   if (NO_BRAND.has(bk)) bk = brandKey(c.offer.title.split(/\s+/)[0]);
   const b = !NO_BRAND.has(bk) && bk.length > 1 && d.brandShops ? d.brandShops(bk) : 0;
-  const brand = b >= 30 ? 1.2 : b >= 10 ? 1.1 : 1;
+  const brand = b >= 15 ? 1.2 : b >= 5 ? 1.1 : 1;
   const why = { trust, low, demand: Math.round(demand * 100) / 100, brand };
   return { score: Math.round(Math.min(c.pct, 70) * Math.sqrt(saved) * trust * low * demand * brand), why };
 }

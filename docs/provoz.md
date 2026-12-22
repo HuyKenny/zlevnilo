@@ -208,7 +208,7 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
   - Důvěra: srovnání s jinými obchody 1, vlastní historie 0,95, pokles za jeden den 0,7, ověřená přeškrtnutá cena 0,8, neověřená 0,5.
   - Nejnižší cena za 30+ dní ×1,25 (za 14+ dní ×1,1); bylo levněji nedávno ×0,75.
   - Poptávka: 1 + 0,12·log2(1 + počet obchodů s EAN).
-  - Značka v 10+ / 30+ obchodech ×1,1 / ×1,2.
+  - Značka v 5+ / 15+ obchodech ×1,1 / ×1,2.
   - Provize do skóre nevstupuje.
 - **Pořadí:** jedno skóre místo tří pater podle druhu. Jedna kategorie zabere nejvýš čtvrtinu běhu (`capCandidates` s `groupOf`). Titulka (`dealScore`) bere `quality / 50`, dokud nejsou hlasy.
 - **Report běhu** vypisuje u každé akce skóre a jeho složky (`t… l… d… b…`) a stav historie („price history: X of Y offers…").

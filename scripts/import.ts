@@ -174,6 +174,7 @@ const ADULT_LANE = Number(opt('--adult-lane') ?? 24);
 const CAT_RULES: [RegExp, string][] = [
   [/smartwatch|chytré hodinky|niceboy watch|video baby monitor|videochůvičk|gps hodink|multisport|outdoorové hodinky/iu, 'elektronika'],
   [/(?<!\p{L})hodinky(?!\p{L})|chronograf|automatic\b|powermatic/iu, 'moda'],
+  [/parfém|toaletní voda|kolínsk[áé]|eau de (parfum|toilette)|tělové mléko|sprchový gel|pleťov[ýá] krém/iu, 'krasa-zdravi'],
   [/odsávačka (mateřského )?mléka|breast pump|sonicare|zubní kartáček|ústní sprcha|zmile cosmetics/iu, 'krasa-zdravi'],
   [/dětské boby|boby (twister|flash)/iu, 'sport'],
   [/pro okrasné ryby|tetra pond|krmivo pro ryby/iu, 'zvirata'],
