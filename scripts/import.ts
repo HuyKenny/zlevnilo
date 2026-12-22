@@ -290,6 +290,7 @@ const cleanTitle = (t: string) =>
   t
     .replace(/&(amp|quot|apos|lt|gt);/g, (_, e: string) => ({ amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' })[e]!) // double-escaped feeds
     .replace(/,\s*(velikost|barva|varianta)\s*$/i, '')
+    .replace(/\s*Barva \(Varianta\):.*$/i, '') // "… (zi546a) Barva (Varianta): tay-55748-uniw"
     .replace(/\s+/g, ' ')
     .trim();
 const kc = (h: number) => `${(h / 100).toLocaleString('cs-CZ').replace(/\s/g, '\u00a0')}\u00a0Kč`;
