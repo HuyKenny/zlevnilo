@@ -45,7 +45,10 @@ export function dealScore(d: Deal): number {
 }
 
 export function popularScore(d: Deal, now: Date): number {
-  const ageH = Math.max(0, (now.getTime() - new Date(d.createdAt).getTime()) / 3_600_000);
+  let ageH = Math.max(0, (now.getTime() - new Date(d.createdAt).getTime()) / 3_600_000);
+  // an imported deal the latest run confirmed again (price still this low) ages three times slower: this morning's
+  // −50 % must not sink below every smaller deal found in the afternoon
+  if (d.origin === 'import' && d.checkedAt && now.getTime() - new Date(d.checkedAt).getTime() < 30 * 3_600_000) ageH /= 3;
   const votes = d.votesUp + d.votesDown;
   const pick = votes < MIN_VOTES && d.editorsPick ? 50 : 0;
   // decay per day, not per hour: imports land in batches hours apart, and an hour-scale decay let whatever came last
