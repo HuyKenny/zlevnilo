@@ -262,3 +262,17 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
 - **Cena se 4 desetinnými místy** (feedy originalnipneu, kvalitex: „1867,1533“) se dřív četla jako 18 milionů Kč
   (`parseMoney`), opraveno 23. 12.; jediná živá akce s takovou cenou (id 1495) ručně ukončena. Stará historie
   cen těchto obchodů má nafouknuté hodnoty, pojistka `maxPlausiblePct` z nich falešnou slevu neudělá, vyprší samy.
+- **Druhé kolo (23. 12.):**
+  - `/vyprodej/` (`src/lib/sale.ts`): živé akce se slevou ≥ 30 % (stejný strop 95 % jako statistiky), od největší.
+    Jedna adresa celý rok, mění se jen název podle sezóny: 20. 12.–31. 1. „Povánoční výprodeje <rok Vánoc>“,
+    únor „Zimní“, 15. 6.–31. 8. „Letní“, jinak „Výprodeje“. Pod 10 akcí noindex a mimo menu i sitemapu.
+  - Úvod: `HomeHub.astro` pod výpisem, odkazy na kategorie, „Akce <obchod>“ a „<obchod> slevový kód“ s počty
+    (jen indexovatelné stránky). Úvod je nejsilnější stránka, odkazy z něj nesou nejvíc.
+  - Detail akce: „Další akce“ s odkazy na kategorii, nadřazenou kategorii, značku, obchod a kódy obchodu (jen
+    indexovatelné, s počtem).
+  - `/kupony/<obchod>/`: titulek „X slevový kód až −N % a kupóny (měsíc)“, když se vejde do 60 znaků a N ≥ 10;
+    otázky „Jaký je teď nejlepší slevový kód X?“ (nejvyšší % mezi skutečnými kódy, jinak nejlepší akce) a
+    „Kolik kódů teď platí?“ z živých dat.
+  - Dokud nikdo nehlasuje (`priceMode`), řadí se záložky podle ceny: titulky a H1 `/nejzhavejsi/` a `/trendy/`
+    to říkají, `/trendy/` (řazení podle %) je pak noindex, protože je to stejný seznam jako `/vyprodej/`.
+  - `facetDeals` má cache v rámci buildu (detail akce se ptá na počty pro odkazy).

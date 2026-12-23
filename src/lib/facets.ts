@@ -15,7 +15,18 @@ const inCat = (d: Deal, slug: string) => d.category === slug || CATEGORIES.find(
 /** The 18+ category and erotic shops' pages: their own deal list, age check, never indexed. */
 export const facetAdult = (type: FacetType, slug = '') => (type === 'kategorie' && slug === ADULT_CATEGORY) || (type === 'obchod' && isAdultShop(slug));
 
+// every page asks for the same few facets (menu, sidebar, links), and the deal data never changes during a build
+const facetCache = new Map<string, Deal[]>();
 export function facetDeals(type: FacetType, slug = ''): Deal[] {
+  const key = `${type}/${slug}`;
+  const hit = facetCache.get(key);
+  if (hit) return hit;
+  const out = computeFacetDeals(type, slug);
+  facetCache.set(key, out);
+  return out;
+}
+
+function computeFacetDeals(type: FacetType, slug: string): Deal[] {
   const match: Record<FacetType, (d: Deal) => boolean> = {
     kategorie: (d) => inCat(d, slug) && !isNetworkCoupon(d),
     obchod: (d) => d.shop === slug && !isNetworkCoupon(d), // network codes have their own page /kupony/<shop>/

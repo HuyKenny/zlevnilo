@@ -6,6 +6,8 @@ import { isLive } from './ranking';
 import type { Deal } from './types';
 import { clipWords } from './format';
 import { priceView } from './price-view';
+import { saleDeals, saleIndexable } from './sale';
+import { priceMode } from './listing';
 
 const clippedCount = new Map<string, number>();
 const dealTitleParts = (d: Deal) => {
@@ -45,6 +47,7 @@ export function sitemapEntries(): { path: string; lastmod?: string }[] {
   byPath.set('/kupony/', newest(liveCoupons()));
   for (const s of couponShops) byPath.set(`/kupony/${s.shop.slug}/`, newest(liveCoupons(s.shop.slug)));
   byPath.set('/zdarma/', newest(facetDeals('zdarma')));
+  byPath.set('/vyprodej/', newest(saleDeals));
   for (const d of DEALS) byPath.set(dealPath(d), d.createdAt);
   return sitemapPaths().map((path) => {
     const t = byPath.get(path);
@@ -55,12 +58,13 @@ export function sitemapEntries(): { path: string; lastmod?: string }[] {
 /** Every URL that is indexable (canonical, no noindex). The sitemap lists exactly these. */
 export function sitemapPaths(): string[] {
   if (USING_SAMPLE) return []; // local sample data is never offered to search engines
-  const out = ['/', '/nejzhavejsi/', '/trendy/', '/vse/', '/jak-to-funguje/', '/komunita/', '/hlidani/'];
+  const out = ['/', '/nejzhavejsi/', ...(priceMode ? [] : ['/trendy/']), '/vse/', '/jak-to-funguje/', '/komunita/', '/hlidani/'];
   if (hasDiscussion) out.push('/diskuze/');
   for (const t of ['kategorie', 'obchod', 'znacka'] as const) for (const s of facetSlugs[t]) if (facetIndexable(t, s)) out.push(`/${t}/${s}/`);
   if (liveCoupons().length >= 2) out.push('/kupony/');
   for (const s of couponShops) if (couponShopIndexable(s.shop.slug)) out.push(`/kupony/${s.shop.slug}/`);
   if (facetIndexable('zdarma')) out.push('/zdarma/');
+  if (saleIndexable) out.push('/vyprodej/');
   for (const d of DEALS) if (dealIndexable(d)) out.push(dealPath(d));
   return out;
 }

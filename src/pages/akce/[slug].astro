@@ -11,6 +11,8 @@ import DealCard from '@/components/DealCard.astro';
 import Comments from '@/client/Comments.tsx';
 import { ALL_DEALS, ADULT_DEALS, FEED, COMMENTS, dealPath, imageSrc, BUILD_NOW, USING_SAMPLE, isAdult } from '@/lib/deals';
 import { dealIndexable, dealTitle } from '@/lib/seo';
+import { facetDeals, facetIndexable } from '@/lib/facets';
+import { couponShopIndexable, liveCoupons } from '@/lib/coupons';
 import { priceView } from '@/lib/price-view';
 import { typo, formatDateTime, formatCzk, clipWords } from '@/lib/format';
 import { isLive } from '@/lib/ranking';
@@ -38,6 +40,15 @@ const related = (adult ? ADULT_DEALS : FEED).filter((x) => x.id !== d.id && isLi
   .sort((a, b) => b.s - a.s || b.x.temperature - a.x.temperature)
   .slice(0, live ? 3 : 5)
   .map((r) => r.x);
+// links to the pages that rank for "<category> v akci", "akce <shop>", "<shop> slevový kód": indexable ones only
+const liveIn = (t: 'kategorie' | 'obchod' | 'znacka', slug: string) => facetDeals(t, slug).filter((x) => isLive(x, BUILD_NOW)).length;
+const more = adult ? [] : [
+  ...(cat && facetIndexable('kategorie', cat.slug) ? [{ href: `/kategorie/${cat.slug}/`, text: `${cat.name} v akci`, n: liveIn('kategorie', cat.slug) }] : []),
+  ...(parent && facetIndexable('kategorie', parent.slug) ? [{ href: `/kategorie/${parent.slug}/`, text: `${parent.name} v akci`, n: liveIn('kategorie', parent.slug) }] : []),
+  ...(brand && facetIndexable('znacka', brand.slug) ? [{ href: `/znacka/${brand.slug}/`, text: `${brand.name} v akci`, n: liveIn('znacka', brand.slug) }] : []),
+  ...(shop && facetIndexable('obchod', shop.slug) ? [{ href: `/obchod/${shop.slug}/`, text: `Akce ${shop.name}`, n: liveIn('obchod', shop.slug) }] : []),
+  ...(shop && couponShopIndexable(shop.slug) ? [{ href: `/kupony/${shop.slug}/`, text: `${shop.name} slevové kódy`, n: liveCoupons(shop.slug).length }] : []),
+];
 const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
 const crumbs = [
   { name: 'Domů', href: '/' },
@@ -142,6 +153,12 @@ const description = clipWords(`${d.title}${pv.price ? ` za ${pv.price}` : ''}${s
               {d.ean && <><dt>EAN</dt><dd>{d.ean}</dd></>}
               {d.origin === 'import' ? <><dt>Zdroj</dt><dd>Automatický výběr z nabídky obchodu</dd></> : <><dt>Přidal(a)</dt><dd class="author"><Avatar name={d.author} size={20} />{d.author}</dd></>}
             </dl>
+            {more.length > 0 && (
+              <nav class="more-links" aria-label="Další akce">
+                <b>Další akce:</b>
+                <ul>{more.map((m) => <li><a href={m.href}>{m.text}</a> <small>({m.n})</small></li>)}</ul>
+              </nav>
+            )}
           </section>
 
           <section class="panel" id="komentare" aria-labelledby="kom-h">

@@ -7,7 +7,7 @@ import CouponCard from '@/components/CouponCard.astro';
 import CouponDialog from '@/components/CouponDialog.astro';
 import DealCard from '@/components/DealCard.astro';
 import ShopLogo from '@/components/ShopLogo.astro';
-import { couponBadge, couponShopIndexable, couponShops, couponText, endedCoupons, liveCoupons, monthYear, relatedCouponShops } from '@/lib/coupons';
+import { couponBadge, couponShopIndexable, couponShops, couponTerms, couponText, endDay, endedCoupons, liveCoupons, monthYear, relatedCouponShops } from '@/lib/coupons';
 import { BUILD_NOW, FEED, USING_SAMPLE } from '@/lib/deals';
 import { isLive, sortDeals } from '@/lib/ranking';
 import { formatDate } from '@/lib/format';
@@ -16,7 +16,7 @@ export function getStaticPaths() {
   return couponShops.map((s) => ({ params: { shop: s.shop.slug } }));
 }
 const slug = Astro.params.shop!;
-const { shop } = couponShops.find((s) => s.shop.slug === slug)!;
+const { shop, best } = couponShops.find((s) => s.shop.slug === slug)!;
 const live = liveCoupons(slug);
 const ended = endedCoupons(slug);
 const codes = live.filter((d) => d.code).length;
@@ -27,13 +27,26 @@ const freeShipping = live.find((d) => couponBadge(d) === 'Doprava zdarma');
 const checked = live.map((d) => d.checkedAt ?? d.createdAt).sort().at(-1);
 const month = monthYear();
 const plural = (n: number) => (n === 1 ? 'platná nabídka' : n < 5 ? 'platné nabídky' : 'platných nabídek');
-const title = `${shop.name} slevový kód a kupóny – ${month}`;
+// "až −30 %" in the title when it fits: the number is what people compare between coupon sites in the results
+const bestPct = best?.startsWith('až −') && Number(best.match(/\d+/)?.[0]) >= 10 ? best : null;
+const withPct = bestPct ? `${shop.name} slevový kód ${bestPct} a kupóny (${month})` : null;
+const title = withPct && withPct.length <= 60 ? withPct : `${shop.name} slevový kód a kupóny – ${month}`;
 const description = live.length
-  ? `${live.length} ${plural(live.length)} ${shop.name}${codes ? `, z toho ${codes} se slevovým kódem` : ''}. Podmínky a platnost u každého kódu, seznam obnovujeme každou noc.`
+  ? `${live.length} ${plural(live.length)} ${shop.name}${codes ? `, z toho ${codes} se slevovým kódem` : ''}${bestPct ? `, sleva ${bestPct}` : ''}. Podmínky a platnost u každého kódu, seznam obnovujeme každou noc.`
   : `Slevové kódy ${shop.name}: teď žádný platný, ukazujeme nedávno skončené. Nastavte si hlídání nových kódů.`;
 const crumbs = [{ name: 'Zlevnilo', href: '/' }, { name: 'Kupóny', href: '/kupony/' }, { name: shop.name }];
+// the strongest offer: the biggest percentage, a real code before a plain promotion
+const pctOf = (d: (typeof live)[number]) => Number(couponBadge(d).match(/−(\d+) %/)?.[1] ?? 0);
+const byPct = (list: typeof live) => [...list].sort((a, b) => pctOf(b) - pctOf(a))[0];
+const bestCode = byPct(live.filter((d) => d.code && pctOf(d) > 0));
+const top = bestCode ?? byPct(live);
+const topTerms = top ? couponTerms(top) : null;
+const topEnd = top ? endDay(top) : null;
+const soonest = live.map(endDay).filter((x): x is string => !!x).sort()[0];
 const faq = [
-  { q: `Jak použít slevový kód v ${shop.name}?`, a: `Klikněte na „Zobrazit kód“. Kód se zkopíruje a obchod ${shop.domain} se otevře v nové záložce. V košíku najděte pole pro slevový nebo dárkový kód, vložte kód a potvrďte. Sleva se ukáže v souhrnu objednávky ještě před zaplacením.` },
+  ...(top && pctOf(top) > 0 ? [{ q: `Jaký je teď nejlepší slevový kód ${shop.name}?`, a: `${top.code ? 'Kód' : 'Nabídka'} „${couponText(top)}“${topEnd ? ` platí do ${formatDate(topEnd)}` : ''}.${topTerms ? ` Podmínky: ${topTerms.replace(/\.?$/, '.')}` : ''}${top.code ? '' : ' Kód není potřeba, sleva se uplatní přímo v obchodě.'}` }] : []),
+  ...(live.length ? [{ q: `Kolik slevových kódů ${shop.name} teď platí?`, a: `${live.length} ${plural(live.length)}${codes === live.length ? ', všechny se slevovým kódem' : codes ? `, z toho ${codes} se slevovým kódem a ${live.length - codes} bez kódu (sleva se uplatní přímo v obchodě)` : ', všechny bez kódu, sleva se uplatní přímo v obchodě'}.${soonest ? ` Nejdřív končí nabídka platná do ${formatDate(soonest)}.` : ''}` }] : []),
+  { q: `Jak použít slevový kód v obchodě ${shop.name}?`, a: `Klikněte na „Zobrazit kód“. Kód se zkopíruje a obchod ${shop.domain} se otevře v nové záložce. V košíku najděte pole pro slevový nebo dárkový kód, vložte kód a potvrďte. Sleva se ukáže v souhrnu objednávky ještě před zaplacením.` },
   { q: 'Proč mi kód nefunguje?', a: 'Nejčastěji kvůli podmínkám: minimální hodnota objednávky, jen vybraná kategorie, zboží už ve slevě nebo jen první nákup. Zkontrolujte i datum platnosti a překlepy. Když kód nefunguje ani tak, nahlaste to u kódu a prověříme ho.' },
   ...(freeShipping ? [{ q: `Má ${shop.name} dopravu zdarma?`, a: `Teď platí nabídka „${couponText(freeShipping)}“. Podmínky najdete u nabídky výše.` }] : []),
   { q: 'Odkud kódy máte a jak často je kontrolujete?', a: `Kódy a akce bereme z partnerských programů obchodu a od komunity. Seznam obnovujeme každou noc: když obchod nabídku ukončí, zmizí z platných a přesune se mezi skončené.${checked ? ` Naposledy ověřeno ${formatDate(checked)}.` : ''}` },

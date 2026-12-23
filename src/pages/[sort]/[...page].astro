@@ -1,6 +1,6 @@
 ---
 import ListingPage from '@/components/ListingPage.astro';
-import { sortedListing, sortMeta, paginate, pageParams } from '@/lib/listing';
+import { sortedListing, sortMeta, paginate, pageParams, priceMode } from '@/lib/listing';
 import type { SortKey } from '@/lib/ranking';
 export function getStaticPaths() {
   const keys: SortKey[] = ['nejzhavejsi', 'trendy', 'vse'];
@@ -12,13 +12,26 @@ export function getStaticPaths() {
 const sort = Astro.params.sort as SortKey;
 const { items, page, pages } = paginate(sortedListing(sort), Number(Astro.params.page ?? 1));
 const m = sortMeta(sort);
-const h1: Record<string, string> = { nejzhavejsi: 'Nejžhavější akce týdne', trendy: 'Akce v trendu za 24 hodin', vse: 'Všechny akce a slevy' };
-const titles: Record<string, string> = { nejzhavejsi: 'Nejžhavější akce a slevy týdne', trendy: 'Akce v trendu: nejvíc hlasů za 24 hodin', vse: 'Všechny akce a slevy od nejnovějších' };
-const desc: Record<string, string> = {
-  nejzhavejsi: 'Akce s nejvyšší teplotou za posledních 7 dní. Teplota je součet hlasů komunity.',
-  trendy: 'Akce, které za posledních 24 hodin získaly nejvíc hlasů.',
-  vse: 'Všechny akce od nejnovějších, včetně kupónů a věcí zdarma.',
-};
+// Until the community votes, the tabs sort by price (see listing.ts), so the wording follows what the list shows.
+const h1: Record<string, string> = priceMode
+  ? { nejzhavejsi: 'Největší úspora v korunách', trendy: 'Největší slevy v procentech', vse: 'Všechny akce a slevy' }
+  : { nejzhavejsi: 'Nejžhavější akce týdne', trendy: 'Akce v trendu za 24 hodin', vse: 'Všechny akce a slevy' };
+const titles: Record<string, string> = priceMode
+  ? { nejzhavejsi: 'Akce s největší úsporou v korunách', trendy: 'Největší slevy v procentech', vse: 'Všechny akce a slevy od nejnovějších' }
+  : { nejzhavejsi: 'Nejžhavější akce a slevy týdne', trendy: 'Akce v trendu: nejvíc hlasů za 24 hodin', vse: 'Všechny akce a slevy od nejnovějších' };
+const desc: Record<string, string> = priceMode
+  ? {
+      nejzhavejsi: 'Akce seřazené podle úspory v korunách proti ceně v jiném obchodě nebo naší historii cen.',
+      trendy: 'Akce seřazené podle slevy v procentech.',
+      vse: 'Všechny akce od nejnovějších, včetně kupónů a věcí zdarma.',
+    }
+  : {
+      nejzhavejsi: 'Akce s nejvyšší teplotou za posledních 7 dní. Teplota je součet hlasů komunity.',
+      trendy: 'Akce, které za posledních 24 hodin získaly nejvíc hlasů.',
+      vse: 'Všechny akce od nejnovějších, včetně kupónů a věcí zdarma.',
+    };
+// the percentage sort is the same list as /vyprodej/, which is the page made for search: this one stays out of the index
+const noindex = priceMode && sort === 'trendy';
 ---
 <ListingPage title={titles[sort] ?? m.title} description={desc[sort] ?? m.lead} h1={h1[sort] ?? m.title} lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
-  deals={items} page={page} pages={pages} base={m.path} listTitle={m.title} listLead={m.lead} sort={sort} active={sort === 'vse' ? 'akce' : null} />
+  deals={items} page={page} pages={pages} base={m.path} listTitle={m.title} listLead={m.lead} sort={sort} active={sort === 'vse' ? 'akce' : null} noindex={noindex} />

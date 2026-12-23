@@ -1,0 +1,58 @@
+---
+// Under the home list: the way into the category, shop and coupon pages, with live counts. The home page is the
+// strongest page of the site, so these links carry the most weight; only indexable pages are linked.
+import { CATEGORIES, SHOPS } from '@/data/catalog';
+import { facetDeals, facetIndexable } from '@/lib/facets';
+import { couponShops, liveCoupons, MIN_COUPONS_FOR_INDEX } from '@/lib/coupons';
+import { saleDeals, saleIndexable, saleSeason, SALE_MIN_PCT } from '@/lib/sale';
+import { BUILD_NOW, FEED } from '@/lib/deals';
+import { isLive } from '@/lib/ranking';
+import { plural } from '@/lib/format';
+
+const liveN = (t: 'kategorie' | 'obchod', slug: string) => facetDeals(t, slug).filter((d) => isLive(d, BUILD_NOW)).length;
+const cats = CATEGORIES.filter((c) => !c.parent && !c.hidden && facetIndexable('kategorie', c.slug))
+  .map((c) => ({ href: `/kategorie/${c.slug}/`, name: c.name, n: liveN('kategorie', c.slug) }))
+  .sort((a, b) => b.n - a.n).slice(0, 12);
+const shops = SHOPS.filter((s) => facetIndexable('obchod', s.slug))
+  .map((s) => ({ href: `/obchod/${s.slug}/`, name: s.name, n: liveN('obchod', s.slug) }))
+  .sort((a, b) => b.n - a.n).slice(0, 12);
+const codes = couponShops.filter((s) => s.live >= MIN_COUPONS_FOR_INDEX)
+  .sort((a, b) => b.codes - a.codes || b.live - a.live).slice(0, 12)
+  .map((s) => ({ href: `/kupony/${s.shop.slug}/`, name: s.shop.name, n: s.live }));
+const live = FEED.filter((d) => d.kind !== 'coupon' && isLive(d, BUILD_NOW));
+const shopCount = new Set(live.map((d) => d.shop)).size;
+const couponCount = liveCoupons().length;
+---
+{live.length > 0 && (
+  <section class="panel facet-about home-hub" aria-labelledby="hub-h">
+    <h2 id="hub-h">Akce podle kategorií, obchodů a slevových kódů</h2>
+    <div class="prose">
+      <p>
+        Teď máme <b>{live.length} {plural(live.length, ['platnou akci', 'platné akce', 'platných akcí'])}</b> z {shopCount} {plural(shopCount, ['obchodu', 'obchodů', 'obchodů'])}.{couponCount > 0 && <> K tomu {couponCount} {plural(couponCount, ['slevový kód nebo kupón', 'slevové kódy a kupóny', 'slevových kódů a kupónů'])} do e-shopů.</>}{' '}
+        U každé akce uvádíme, s čím cenu srovnáváme, a nabídky obchodů stahujeme několikrát denně.
+        {saleIndexable && <> Zboží zlevněné o {SALE_MIN_PCT} % a víc najdete pohromadě v sekci <a href="/vyprodej/">{saleSeason().name.toLowerCase()}</a> ({saleDeals.length}).</>}
+      </p>
+    </div>
+    <div class="hub-cols">
+      {cats.length > 0 && (
+        <div>
+          <h3>Kategorie</h3>
+          <ul>{cats.map((c) => <li><a href={c.href}>{c.name}</a> <small>{c.n}</small></li>)}</ul>
+        </div>
+      )}
+      {shops.length > 0 && (
+        <div>
+          <h3>Akce v obchodech</h3>
+          <ul>{shops.map((s) => <li><a href={s.href}>Akce {s.name}</a> <small>{s.n}</small></li>)}</ul>
+        </div>
+      )}
+      {codes.length > 0 && (
+        <div>
+          <h3>Slevové kódy</h3>
+          <ul>{codes.map((s) => <li><a href={s.href}>{s.name} slevový kód</a> <small>{s.n}</small></li>)}</ul>
+          <p><a href="/kupony/">Všechny slevové kódy</a></p>
+        </div>
+      )}
+    </div>
+  </section>
+)}

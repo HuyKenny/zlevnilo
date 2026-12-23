@@ -10,6 +10,9 @@ import { listingTabs, sortMeta } from '@/lib/listing';
 import { USING_SAMPLE, ADULT_DEALS, BUILD_NOW } from '@/lib/deals';
 import { isLive } from '@/lib/ranking';
 import { facetIndexable } from '@/lib/facets';
+import { saleIndexable, saleSeason } from '@/lib/sale';
+// short menu label: "Povánoční výprodeje 2026" → "Výprodeje"
+const saleLabel = 'Výprodeje';
 const hasAdult = ADULT_DEALS.some((d) => isLive(d, BUILD_NOW));
 
 interface Props {
@@ -20,7 +23,7 @@ interface Props {
   noindex?: boolean;
   ogImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  active?: 'kategorie' | 'kupony' | 'zdarma' | 'akce' | 'diskuze' | 'komunita' | null;
+  active?: 'kategorie' | 'kupony' | 'zdarma' | 'vyprodej' | 'akce' | 'diskuze' | 'komunita' | null;
   prev?: string | null;
   next?: string | null;
   /** Erotic goods: age check first (photos blurred until confirmed), never indexed. */
@@ -128,6 +131,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
               {couponShops.map((s) => <a class="dd-shop" href={`/kupony/${s.slug}/`}><ShopLogo shop={s} w={64} h={24} />{s.name}</a>)}
             </div>
           </div>)}
+          {saleIndexable && (<a class="tag" href="/vyprodej/" aria-current={active === 'vyprodej' ? 'page' : undefined}><Icon name="percent" />{saleLabel}</a>)}
           {hasFree && (<a class="tag" href="/zdarma/" aria-current={active === 'zdarma' ? 'page' : undefined}><Icon name="gift" />Zdarma</a>)}
           <a class="tag" href="/vse/" aria-current={active === 'akce' ? 'page' : undefined}><Icon name="tag" />Akce</a>
           {hasDiscussion && (<a class="tag" href="/diskuze/" aria-current={active === 'diskuze' ? 'page' : undefined}><Icon name="messages-square" />Diskuze</a>)}
@@ -151,6 +155,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
           <ul>
             <li><a href="/nejzhavejsi/">{sortMeta('nejzhavejsi').label}</a></li>
             {hasCoupons && (<li><a href="/kupony/">Kupóny</a></li>)}
+            {saleIndexable && (<li><a href="/vyprodej/">{saleSeason().name}</a></li>)}
             {hasFree && (<li><a href="/zdarma/">Zdarma</a></li>)}
             <li><a href="/vse/">Všechny akce</a></li>
             {hasAdult && (<li><a href="/kategorie/erotika/" rel="nofollow">Pro dospělé (18+)</a></li>)}
@@ -197,6 +202,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
         {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
         <h2>Další</h2>
         {hasCoupons && (<a href="/kupony/"><Icon name="ticket" />Kupóny</a>)}
+        {saleIndexable && (<a href="/vyprodej/"><Icon name="percent" />{saleLabel}</a>)}
         {hasFree && (<a href="/zdarma/"><Icon name="gift" />Zdarma</a>)}
         {hasDiscussion && (<a href="/diskuze/"><Icon name="messages-square" />Diskuze</a>)}
         <a href="/komunita/"><Icon name="users" />Komunita</a>

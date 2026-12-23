@@ -1,5 +1,6 @@
 ---
 import ListingPage from '@/components/ListingPage.astro';
+import HomeHub from '@/components/HomeHub.astro';
 import { sortedListing, sortMeta, paginate } from '@/lib/listing';
 const all = sortedListing('oblibene');
 const { items, page, pages } = paginate(all, 1);
@@ -7,4 +8,6 @@ const m = sortMeta('oblibene');
 ---
 <ListingPage title="Akce a slevy dne, slevové kódy | Zlevnilo.cz" description="Nejlepší akce a slevy z českých e-shopů na jednom místě. Ceny porovnáváme s dalšími obchody, slevové kódy ověřujeme a komunita hlasuje, co se vyplatí."
   h1="Akce a slevy dne" lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
-  deals={items} page={page} pages={pages} base="/" listTitle={m.title} listLead={m.lead} sort="oblibene" />
+  deals={items} page={page} pages={pages} base="/" listTitle={m.title} listLead={m.lead} sort="oblibene">
+  <HomeHub slot="bottom" />
+</ListingPage>

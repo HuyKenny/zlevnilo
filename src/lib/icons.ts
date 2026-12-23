@@ -23,6 +23,7 @@ export const ICONS: Record<string, string> = {
   'x': '<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
   'arrow-right': '<path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/>',
   'clock': '<circle cx="12" cy="12" r="10"/> <path d="M12 6v6l4 2"/>',
+  'percent': '<line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
   'flame': '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
   'image-off': '<line x1="2" x2="22" y1="2" y2="22"/> <path d="M10.41 10.41a2 2 0 1 1-2.83-2.83"/> <line x1="13.5" x2="6" y1="13.5" y2="21"/> <line x1="18" x2="21" y1="12" y2="15"/> <path d="M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59"/> <path d="M21 15V5a2 2 0 0 0-2-2H9"/>',
   'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
