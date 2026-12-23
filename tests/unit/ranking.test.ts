@@ -31,6 +31,15 @@ describe('ranking', () => {
     // community votes still win once they come
     expect(sortDeals([lego, { ...small, temperature: 200, votesUp: 50 }], 'oblibene', NOW)[0]!.id).toBe(small.id);
   });
+  it('front page mixes shops and categories, the best deal still leads', () => {
+    const tyre = (t: number) => deal({ temperature: t, votesUp: 20, shop: 'pneu', category: 'auto' });
+    const tyres = [tyre(100), tyre(96), tyre(92), tyre(88)];
+    const other = deal({ temperature: 60, votesUp: 20, shop: 'alza', category: 'lego' });
+    const order = sortDeals([...tyres, other], 'oblibene', NOW).map((d) => d.id);
+    expect(order[0]).toBe(tyres[0]!.id);
+    expect(order[1]).toBe(other.id); // 60 beats the second tyre's 96 × 0.5 × 0.75
+    expect(order.slice(2)).toEqual(tyres.slice(1).map((d) => d.id));
+  });
   it('affiliate status never changes order', () => {
     const a = deal({ temperature: 50, votesUp: 20, affiliate: true });
     const b = deal({ ...a, id: a.id + 1000, affiliate: false });

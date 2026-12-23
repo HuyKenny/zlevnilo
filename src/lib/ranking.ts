@@ -65,11 +65,12 @@ export function sortDeals(deals: Deal[], key: SortKey, now: Date = new Date(), p
   const list = [...deals];
   switch (key) {
     case 'oblibene':
-      return list
-        .filter((d) => isLive(d, now))
-        .map((d) => ({ d, s: popularScore(d, now) }))
-        .sort((a, b) => b.s - a.s || tieBreak(a.d, b.d))
-        .map((x) => x.d);
+      return diversify(
+        list
+          .filter((d) => isLive(d, now))
+          .map((d) => ({ d, s: popularScore(d, now) }))
+          .sort((a, b) => b.s - a.s || tieBreak(a.d, b.d)),
+      );
     case 'nejzhavejsi': {
       const from = now.getTime() - periodDays * 86_400_000;
       return list
@@ -82,6 +83,36 @@ export function sortDeals(deals: Deal[], key: SortKey, now: Date = new Date(), p
     default:
       return list.sort(tieBreak);
   }
+}
+
+/**
+ * Front-page mix: each further deal from a shop already placed counts ×SHOP_REPEAT, from a category ×CAT_REPEAT, so one
+ * shop's or one category's batch (23. 12. 2026: 6 tyres from one shop, 10 of 20 tyres) cannot fill the page; the best
+ * deal still leads. Greedy over the top DIVERSE_TOP positions, the rest keeps the score order.
+ */
+const SHOP_REPEAT = 0.5;
+const CAT_REPEAT = 0.75;
+const DIVERSE_TOP = 120;
+export function diversify(ranked: { d: Deal; s: number }[]): Deal[] {
+  const pool = ranked.slice(0, DIVERSE_TOP * 2);
+  const out: Deal[] = [];
+  const byShop = new Map<string, number>();
+  const byCat = new Map<string, number>();
+  while (pool.length && out.length < DIVERSE_TOP) {
+    let best = 0, bestS = -Infinity;
+    for (let i = 0; i < pool.length; i++) {
+      const { d, s } = pool[i]!;
+      const adj = s * SHOP_REPEAT ** (byShop.get(d.shop) ?? 0) * CAT_REPEAT ** (byCat.get(d.category) ?? 0);
+      if (adj > bestS) { bestS = adj; best = i; }
+    }
+    const { d } = pool.splice(best, 1)[0]!;
+    out.push(d);
+    byShop.set(d.shop, (byShop.get(d.shop) ?? 0) + 1);
+    byCat.set(d.category, (byCat.get(d.category) ?? 0) + 1);
+  }
+  const placed = new Set(out);
+  for (const x of ranked) if (!placed.has(x.d)) out.push(x.d);
+  return out;
 }
 
 /** Temperature from votes: each hot vote +1 °, cold −1 °, scaled like the reference (votes are weighted ×4 initially). */
