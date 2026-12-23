@@ -21,6 +21,11 @@ const brands = type === 'znacka' ? [] : st.brands.filter((b) => facetIndexable('
 const subcats = (type === 'kategorie'
   ? CATEGORIES.filter((c) => c.parent === slug && facetIndexable('kategorie', c.slug)).map((c) => ({ slug: c.slug, name: c.name }))
   : st.cats.filter((c) => facetIndexable('kategorie', c.slug))).slice(0, 5);
+// a subcategory points to its siblings and back to the parent (otherwise its only way up is the breadcrumb)
+const self = type === 'kategorie' ? CATEGORIES.find((c) => c.slug === slug) : undefined;
+const parentCat = self?.parent ? CATEGORIES.find((c) => c.slug === self.parent) : undefined;
+const siblings = parentCat ? CATEGORIES.filter((c) => c.parent === parentCat.slug && c.slug !== slug && facetIndexable('kategorie', c.slug)).slice(0, 5) : [];
+const lc = (n: string) => (/^\p{Lu}\p{Lu}/u.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1)); // "LEGO stavebnice" stays
 const top = st.top;
 const guide = type === 'kategorie' ? CATEGORY_GUIDES[slug] : undefined;
 const topPv = top ? priceView(top, BUILD_NOW) : null;
@@ -44,6 +49,7 @@ const list = (items: { slug: string; name: string }[], base: string) => items.ma
         </p>
       )}
       {subcats.length > 0 && <p>{type === 'kategorie' ? 'Podkategorie' : 'Nejvíc akcí je v kategoriích'}: {list(subcats, 'kategorie').map((c) => <>{c.sep}<a href={c.href}>{c.name}</a></>)}.</p>}
+      {parentCat && facetIndexable('kategorie', parentCat.slug) && <p>Další slevy najdete v kategorii <a href={`/kategorie/${parentCat.slug}/`}>{parentCat.name}</a>{siblings.length > 0 && <>, příbuzné jsou {list(siblings, 'kategorie').map((c) => <>{c.sep}<a href={c.href}>{lc(c.name)} v akci</a></>)}</>}.</p>}
       {coupons && <p>Slevové kódy do {name} máme zvlášť na stránce <a href={`/kupony/${slug}/`}>slevové kódy {name}</a>.</p>}
     </div>
     {guide && (

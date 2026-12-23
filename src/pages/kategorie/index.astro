@@ -1,0 +1,40 @@
+---
+// Hub of every indexable category with its subcategories and live counts, plus the strongest brands: two clicks from the
+// home page to any category, three to any deal (23. 12. 2026, internal linking round).
+import SimplePage from '@/components/SimplePage.astro';
+import { CATEGORIES } from '@/data/catalog';
+import { facetDeals, facetIndexable, facetStats } from '@/lib/facets';
+import { ALL_BRANDS } from '@/lib/brands';
+import { BUILD_NOW } from '@/lib/deals';
+import { isLive } from '@/lib/ranking';
+import { plural } from '@/lib/format';
+
+const AKCE: [string, string, string] = ['akce', 'akce', 'akcí'];
+const liveIn = (t: 'kategorie' | 'znacka', s: string) => facetDeals(t, s).filter((d) => isLive(d, BUILD_NOW)).length;
+const tops = CATEGORIES.filter((c) => !c.parent && !c.hidden && facetIndexable('kategorie', c.slug)).map((c) => ({
+  ...c, n: liveIn('kategorie', c.slug), maxPct: facetStats('kategorie', c.slug).maxPct,
+  subs: CATEGORIES.filter((s) => s.parent === c.slug && facetIndexable('kategorie', s.slug)).map((s) => ({ ...s, n: liveIn('kategorie', s.slug) })),
+}));
+const brands = ALL_BRANDS.filter((b) => facetIndexable('znacka', b.slug)).map((b) => ({ ...b, n: liveIn('znacka', b.slug) }))
+  .sort((a, b) => b.n - a.n).slice(0, 24);
+const total = tops.reduce((a, c) => a + c.n, 0);
+---
+<SimplePage title="Kategorie slev: všechny akce podle druhu zboží" description={`Přehled všech kategorií slev na Zlevnilo.cz: ${total} ${plural(total, AKCE)} s porovnanou cenou, od elektroniky po potraviny.`}
+  h1="Kategorie slev" lead="Všechny akce rozdělené podle druhu zboží. U každé kategorie vidíte, kolik platných akcí teď má." canonical="/kategorie/"
+  crumbs={[{ name: 'Zlevnilo', href: '/' }, { name: 'Kategorie' }]} active="kategorie" wide>
+  <div class="hub-grid">
+    {tops.map((c) => (
+      <section class="panel hub-cat">
+        <h2><a href={`/kategorie/${c.slug}/`}>{c.name} v akci</a> <small>{c.n} {plural(c.n, AKCE)}{c.maxPct !== null && c.maxPct >= 5 && <> · až −{c.maxPct} %</>}</small></h2>
+        {c.subs.length > 0 && <ul>{c.subs.map((s) => <li><a href={`/kategorie/${s.slug}/`}>{s.name}</a> <small>({s.n})</small></li>)}</ul>}
+      </section>
+    ))}
+  </div>
+  {brands.length > 0 && (
+    <section class="panel">
+      <h2>Značky s nejvíc akcemi</h2>
+      <ul class="hub-brands">{brands.map((b) => <li><a href={`/znacka/${b.slug}/`}>{b.name}</a> <small>({b.n})</small></li>)}</ul>
+      <p><a href="/znacky/">Všechny značky v akci od A do Z</a></p>
+    </section>
+  )}
+</SimplePage>

@@ -121,6 +121,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
           <div class="dd" data-dd>
             <button type="button" class:list={['tag', { on: active === 'kategorie' }]} aria-expanded="false" aria-controls="dd-kat"><Icon name="layout-grid" />Kategorie<Icon name="chevron-down" class="chev" /></button>
             <div class="dd-panel" id="dd-kat">
+              <a href="/kategorie/"><Icon name="layout-grid" /><b>Všechny kategorie a značky</b></a>
               {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
             </div>
           </div>
@@ -199,6 +200,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
         <h2>Výpis</h2>
         {listingTabs.map(tab => <a href={tab.path}>{tab.label}</a>)}
         <h2>Kategorie</h2>
+        <a href="/kategorie/"><Icon name="layout-grid" />Všechny kategorie</a>
         {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
         <h2>Další</h2>
         {hasCoupons && (<a href="/kupony/"><Icon name="ticket" />Kupóny</a>)}

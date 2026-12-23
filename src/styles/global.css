@@ -3407,3 +3407,11 @@ p {
 .shop-about dl.kv dd {
   font-weight: 600;
 }
+
+/* /kategorie/ and /znacky/ hubs (23. 12. 2026) */
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.hub-cat h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.hub-cat h2 small, .hub-brands small, .hub-cat li small { color: var(--c-text-2); font-weight: 400; }
+.hub-cat ul { margin: 0; padding-left: 1.1em; }
+.hub-brands { columns: 4 180px; margin: 0; padding: 0; list-style: none; }
+.hub-brands li { break-inside: avoid; padding: 2px 0; }

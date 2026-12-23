@@ -60,6 +60,8 @@ export function sitemapPaths(): string[] {
   if (USING_SAMPLE) return []; // local sample data is never offered to search engines
   const out = ['/', '/nejzhavejsi/', ...(priceMode ? [] : ['/trendy/']), '/vse/', '/jak-to-funguje/', '/komunita/', '/hlidani/'];
   if (hasDiscussion) out.push('/diskuze/');
+  out.push('/kategorie/');
+  if (facetSlugs.znacka.filter((s) => facetIndexable('znacka', s)).length >= 5) out.push('/znacky/');
   for (const t of ['kategorie', 'obchod', 'znacka'] as const) for (const s of facetSlugs[t]) if (facetIndexable(t, s)) out.push(`/${t}/${s}/`);
   if (liveCoupons().length >= 2) out.push('/kupony/');
   for (const s of couponShops) if (couponShopIndexable(s.shop.slug)) out.push(`/kupony/${s.shop.slug}/`);

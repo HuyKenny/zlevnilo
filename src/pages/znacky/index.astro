@@ -1,0 +1,30 @@
+---
+// Brands A–Z: every brand page that is indexable (MIN_LIVE_FOR_BRAND live deals), grouped by first letter.
+import SimplePage from '@/components/SimplePage.astro';
+import { facetDeals, facetIndexable } from '@/lib/facets';
+import { ALL_BRANDS } from '@/lib/brands';
+import { BUILD_NOW } from '@/lib/deals';
+import { isLive } from '@/lib/ranking';
+import { fold } from '@/lib/format';
+
+const brands = ALL_BRANDS.filter((b) => facetIndexable('znacka', b.slug))
+  .map((b) => ({ ...b, n: facetDeals('znacka', b.slug).filter((d) => isLive(d, BUILD_NOW)).length }));
+const groups = new Map<string, typeof brands>();
+for (const b of brands) {
+  const k = /^[a-z]/.test(fold(b.name)) ? fold(b.name)[0]!.toUpperCase() : '0–9';
+  groups.set(k, [...(groups.get(k) ?? []), b]);
+}
+const letters = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'cs'));
+const noindex = brands.length < 5;
+---
+<SimplePage title="Značky v akci od A do Z" description={`Slevy podle značky: ${brands.length} značek s platnými akcemi z českých e-shopů, ceny porovnané s dalšími obchody.`}
+  h1="Značky v akci" lead="Značky, na jejichž zboží teď máme aspoň tři platné akce. Číslo v závorce je počet akcí." canonical="/znacky/" noindex={noindex}
+  crumbs={[{ name: 'Zlevnilo', href: '/' }, { name: 'Kategorie', href: '/kategorie/' }, { name: 'Značky' }]} wide>
+  <nav class="az" aria-label="Písmena">{letters.map((l) => <a href={`#z-${l}`}>{l}</a>)}</nav>
+  {letters.map((l) => (
+    <section class="panel" id={`z-${l}`}>
+      <h2>{l}</h2>
+      <ul class="hub-brands">{groups.get(l)!.map((b) => <li><a href={`/znacka/${b.slug}/`}>{b.name}</a> <small>({b.n})</small></li>)}</ul>
+    </section>
+  ))}
+</SimplePage>

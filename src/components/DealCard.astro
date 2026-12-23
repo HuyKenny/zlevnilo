@@ -11,6 +11,8 @@ import { typo, formatDateTime, formatDate } from '@/lib/format';
 import { categoryBySlug, shopBySlug } from '@/data/catalog';
 import { shopLogo } from '@/lib/shop-logo';
 import { isLive } from '@/lib/ranking';
+import { facetIndexable } from '@/lib/facets';
+import { couponShopIndexable } from '@/lib/coupons';
 
 interface Props { deal: Deal; eager?: boolean; headingLevel?: 'h2' | 'h3' }
 const { deal: d, eager = false, headingLevel = 'h3' } = Astro.props;
@@ -22,6 +24,12 @@ const shop = shopBySlug(d.shop);
 const topCat = d.category ? (categoryBySlug(d.category)?.parent ?? d.category) : undefined;
 const hasLogo = !!shop && !!shopLogo(shop.slug, 56, 18); // no coloured initial in the small card line
 const live = isLive(d, BUILD_NOW);
+// the shop line links only an indexable page (23. 12.: 2 419 links went to noindex shop pages): a code card its coupon page,
+// otherwise the shop's deals, else the coupon page; with neither the name stays plain text
+const shopHref = !shop ? null
+  : d.kind === 'coupon' && couponShopIndexable(shop.slug) ? `/kupony/${shop.slug}/`
+  : facetIndexable('obchod', shop.slug) ? `/obchod/${shop.slug}/`
+  : couponShopIndexable(shop.slug) ? `/kupony/${shop.slug}/` : null;
 const dead = !live;
 const img200 = imageSrc(d.image, 200);
 const img400 = imageSrc(d.image, 400);
@@ -71,7 +79,7 @@ const beforeCode = d.kind === 'deal' && d.code ? d.summary.match(/bez kódu ([^)
         </span>
       )}{pv.shipping && !(pv.delivered && d.comparison?.sameDelivery) && <span class="ship"><Icon name="truck" /><span class="sr-only">Doprava: </span>{pv.shipping}</span>}</span>
       <span class="meta">
-        {shop && <span class="shop">v <a href={`/obchod/${shop.slug}/`}>{hasLogo && <ShopLogo shop={shop} w={56} h={18} class="card-logo" />}<b>{shop.name}</b></a></span>}
+        {shop && <span class="shop">v {shopHref ? <a href={shopHref}>{hasLogo && <ShopLogo shop={shop} w={56} h={18} class="card-logo" />}<b>{shop.name}</b></a> : <>{hasLogo && <ShopLogo shop={shop} w={56} h={18} class="card-logo" />}<b>{shop.name}</b></>}</span>}
         {!shop && d.shop.includes('.') && <span class="shop">v <b>{d.shop}</b></span>}
         {d.origin !== 'import' && <span class="author"><Avatar name={d.author} /><span class="sr-only">Přidal(a) </span>{d.author}</span>}
       </span>
