@@ -43,6 +43,8 @@ function computeFacetDeals(type: FacetType, slug: string): Deal[] {
 
 export function facetIndexable(type: FacetType, slug = ''): boolean {
   if (USING_SAMPLE || facetAdult(type, slug)) return false;
+  // a brand that is also one of our shops (own label: Sparkys toys at sparkys.cz) would only duplicate /obchod/<slug>/
+  if (type === 'znacka' && SHOPS.some((s) => s.slug === slug)) return false;
   // brand pages from feed brands: one or two products of a brand make a thin page, three is the bar
   return facetDeals(type, slug).filter((d) => isLive(d, BUILD_NOW)).length >= (type === 'znacka' ? MIN_LIVE_FOR_BRAND : MIN_LIVE_FOR_INDEX);
 }
