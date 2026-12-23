@@ -70,6 +70,14 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
   Hlasování, komentáře a hlídání proto zatím nejdou (čeká na odesílatele pošty).
 - Obnova dat: `scripts/deploy-prod.sh` (import → D1 → export → build → deploy), `--fetch` stáhne i CJ (~45 min), `--quick` = jen rebuild.
   Každou noc ve 23:05 SEČ to dělá GitHub Actions (`.github/workflows/refresh.yml`, veřejné repo = minuty zdarma); ruční běh Actions → refresh → `quick` (jen rebuild) / `import` / `full`.
+  GitHub plánované běhy zpožďuje (23. 12. start až 2:58 SEČ místo 23:05).
+- **Paměť importu (23. 12. 2026):** noční běh spadl na „JavaScript heap out of memory“ (pevná halda 4 GB; ~5 mil. položek
+  z feedů po přidání AffiliatePortu a Dognetu + historie cen u každé nabídky). Halda se teď počítá z RAM stroje minus 2,5 GB
+  (runner 16 GB → ~13,5 GB), log ukazuje `import heap:` a `memory after parsing / at the end`. Když se to zase přiblíží
+  stropu: nabídky ve snapshotu ukládat kompaktně (pole čísel místo objektů), ne zvyšovat dál.
+  Pád nepřepíše snapshot ani D1, web jen zůstane u akcí z minulého běhu; oprava = `import` (vezme feedy z cache noci).
+- **Feedy s 403:** část obchodů (hlavně Shoptet na vlastní doméně) občas odmítne runner GitHubu; 23. 12. to bylo 166 feedů,
+  z jiné IP fungovaly. `fetch-feeds.ts` je na konci zkusí znovu po jednom s pauzou; při neúspěchu zůstává předchozí soubor.
 
 ## eHub obchody (od 21. 12. 2026)
 323 obchodů z eHubu (`src/data/shops-ehub.json`: název, doména, a_bid kampaně – vše veřejné). Feedy (Google Merchant nebo Heureka)
