@@ -151,8 +151,8 @@ const description = clipWords(`${d.title}${pv.price ? ` za ${pv.price}` : ''}${s
             <dl class="facts">
               {shop && <><dt>Obchod</dt><dd><a class="dd-shoplink" href={`/obchod/${shop.slug}/`}><ShopLogo shop={shop} w={72} h={24} />{shop.name}</a></dd></>}
               {!shop && d.shop.includes('.') && <><dt>Obchod</dt><dd>{d.shop}</dd></>}
-              {brand && <><dt>Značka</dt><dd><a href={`/znacka/${brand.slug}/`}>{brand.name}</a></dd></>}
-              {cat && <><dt>Kategorie</dt><dd><a href={`/kategorie/${cat.slug}/`}>{cat.name}</a></dd></>}
+              {brand && <><dt>Značka</dt><dd>{facetIndexable('znacka', brand.slug) ? <a href={`/znacka/${brand.slug}/`}>{brand.name}</a> : brand.name}</dd></>}
+              {cat && <><dt>Kategorie</dt><dd>{facetIndexable('kategorie', cat.slug) ? <a href={`/kategorie/${cat.slug}/`}>{cat.name}</a> : parent && facetIndexable('kategorie', parent.slug) ? <a href={`/kategorie/${parent.slug}/`}>{cat.name}</a> : cat.name}</dd></>}
               <dt>Zdroj srovnání</dt><dd>{d.comparison ? ({ shop_list: 'původní cena uvedená obchodem', next_offer: `další nabídka stejného zboží (${d.comparison.shopsCompared ?? '?'} obchodů)`, last_check: d.comparison.days ? `průměrná cena stejného obchodu za posledních ${d.comparison.days} dní` : 'cena stejného obchodu při minulé kontrole' } as const)[d.comparison.kind] : 'bez srovnání'}{d.comparison?.kind === 'shop_list' && d.comparison.days ? ` (ověřeno naší historií cen za ${d.comparison.days} dní)` : ''}</dd>
               {d.ean && <><dt>EAN</dt><dd>{d.ean}</dd></>}
               {d.origin === 'import' ? <><dt>Zdroj</dt><dd>Automatický výběr z nabídky obchodu</dd></> : <><dt>Přidal(a)</dt><dd class="author"><Avatar name={d.author} size={20} />{d.author}</dd></>}
