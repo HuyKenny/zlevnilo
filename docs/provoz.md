@@ -285,4 +285,6 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
   - `/kupony/<obchod>/`: „Slevy v X v kostce“ (počty, nejvyšší a typická sleva, konec platnosti, složení
     nabídek, kategorie zboží, práva spotřebitele).
   - **Past: pojmenované entity ve feedech** (`&aacute;`, `&scaron;`): parser je dřív měnil na mezeru („Zlat
-    edice“). Opraveno v `parse.ts` (`decodeNamed`), 34 rozbitých popisů v D1 vyprázdněno, import je doplní.
+    edice“). Opraveno v `parse.ts` (`decodeNamed`), rozbité popisy v D1 vyprázdněné (`body = ''`). Feedy CJ se
+    stahují jen v plném nočním běhu, do té doby mají v cache starý rozbitý text: `looksMangled` (describe.ts) ho nikdy
+    nevybere, popis se doplní až z čerstvého stažení.
