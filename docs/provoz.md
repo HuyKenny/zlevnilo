@@ -180,6 +180,13 @@ po expiraci / II. jakosti / rozbalené a erotické zboží podle názvu. Za běh
 | Vyhledávače (GSC, sitemap) | **nenasazeno** – ukázkový build je celý `noindex`, `robots.txt` zakazuje vše |
 
 ## Bezpečnost (shrnutí)
+- **Veřejné repo, audit 23. 12. 2026 (Kenny: „ať nic neleakne“):** celá historie gitu, všech 88 běhů Actions (veřejné logy)
+  a 691 stránek živého webu prověřeny proti skutečným hodnotám z `credentials/` (490 hodnot vč. tokenů ve feedech): 0 nálezů.
+  Tokeny z URL feedů a přihlašovací token Dognetu se v Actions maskují (`scripts/mask.ts`, `::add-mask::`). Repo: secret
+  scanning + push protection, soukromé hlášení zranitelností, Dependabot alerty i opravy, Actions jen akce od GitHubu,
+  výchozí práva workflow jen čtení, `main` bez force-push. Cloudflare token pro Actions má jen D1 Write + Pages Write.
+  Lokálně `.git/hooks/pre-push` (není v repu) blokuje větev `local-history` a pouští `~/ai/bin/repo-leak-check.py --range`
+  (hodnoty klíčů z `credentials/`); totéž ručně: `--history origin/main`, `--logs HuyKenny/zlevnilo`. Web posílá HSTS.
 - Všechny dotazy do D1 parametrizované (`?1`), vstupy přes zod s českými hláškami, tělo požadavku max. 16 kB.
 - CSRF: zápisové API přijímá jen `application/json` a kontroluje `Origin`.
 - Relace: náhodné id, v DB jen SHA-256, cookie `HttpOnly; SameSite=Lax; Secure` (na https).

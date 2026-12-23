@@ -7,6 +7,7 @@
 // Keys come from the environment only and are never printed; a network that fails keeps its previous entries.
 import fs from 'node:fs';
 import path from 'node:path';
+import { mask } from './mask.ts';
 import { XMLParser } from 'fast-xml-parser';
 import { CJ_PID, DG_CHANNEL_ID, SHOPS } from '../src/data/catalog.ts';
 import type { Shop } from '../src/lib/types.ts';
@@ -163,6 +164,7 @@ async function dg(): Promise<Coupon[]> {
   const login = await post('/auth/login', { email, password });
   const token = login.token ?? login.access_token ?? login.data?.token;
   if (!token) throw new Error('login without token');
+  mask(token);
   const ours = new Map(SHOPS.filter((s) => s.dg).map((s) => [s.dg!.c, s]));
   const out: Coupon[] = [];
   for (let page = 1; page <= 30; page++) {

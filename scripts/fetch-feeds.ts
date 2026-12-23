@@ -18,6 +18,7 @@ import { THRESHOLDS } from '../src/import/evaluate.ts';
 import { effectivePrice, googleItem, heurekaItem, type Item, type Offer } from '../src/import/parse.ts';
 import { apLink, cleanProductUrl, dgLink, directLink, ehubLink, isPublicHost, unwrapTracked } from '../src/lib/url.ts';
 import type { Shop } from '../src/lib/types.ts';
+import { maskUrlSecrets } from './mask.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'data/feeds/ehub');
@@ -201,6 +202,7 @@ async function main() {
   // the secret is stored gzipped (GitHub caps a secret at 48 KB; 22. 12. 2026 the plain list passed 40 KB)
   if (raw.startsWith('gz:')) raw = zlib.gunzipSync(Buffer.from(raw.slice(3), 'base64')).toString('utf8');
   const feeds = JSON.parse(raw.startsWith('[') ? raw : fs.readFileSync(raw, 'utf8')) as { shop?: string; url: string }[];
+  for (const f of feeds) maskUrlSecrets(f.url);
   const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
   const jobs = feeds
     .filter((f) => f.shop && (!only.length || only.includes(f.shop)))
