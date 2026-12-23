@@ -12,6 +12,11 @@ describe('parseMoney → haléře, no floats', () => {
     ['0 CZK', 0],
     ['0.1', 10],
     ['  149,9 ', 14990],
+    // four decimals (originalnipneu, kvalitex feeds): a decimal point, not 18 million Kč
+    ['1867,1533', 186715],
+    ['2919.8525 CZK', 291985],
+    ['10242,7570', 1024276],
+    ['1.299', 129900],
   ])('%s', (raw, want) => expect(parseMoney(raw)).toBe(want));
   it.each([['12.99 EUR'], ['abc'], [''], [null], ['-5'], ['1e9']])('rejects %s', (raw) => expect(parseMoney(raw)).toBeNull());
   it('0.1 + 0.2 style sums stay exact', () => expect(parseMoney('0,10')! + parseMoney('0,20')!).toBe(30));

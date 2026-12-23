@@ -1,6 +1,7 @@
 ---
 import ListingPage from '@/components/ListingPage.astro';
-import { facetDeals, facetIndexable, facetMeta, facetSlugs } from '@/lib/facets';
+import FacetAbout from '@/components/FacetAbout.astro';
+import { facetAdult, facetDeals, facetIndexable, facetMeta, facetSlugs } from '@/lib/facets';
 import { paginate, pageParams } from '@/lib/listing';
 export function getStaticPaths() {
   return facetSlugs.znacka.flatMap((slug) => [
@@ -15,4 +16,6 @@ const { items, page, pages } = paginate(facetDeals('znacka', slug), Number(Astro
 <ListingPage title={m.title} description={m.description} h1={m.h1} lead={m.lead} deals={items} page={page} pages={pages}
   base={`/znacka/${slug}/`} listTitle={`Akce: ${m.name}`} listLead="Platné akce od nejnovějších, skončené na konci." crumbs={m.crumbs}
   active={null} filterPreset={{ znacka: slug }}
-  noindex={!facetIndexable('znacka', slug)} emptyText={`V ${m.name} teď nemáme žádnou akci. Nastavte si hlídání a dáme vědět.`} />
+  noindex={!facetIndexable('znacka', slug)} emptyText={`V ${m.name} teď nemáme žádnou akci. Nastavte si hlídání a dáme vědět.`}>
+  {!facetAdult('znacka', slug) && <FacetAbout slot="bottom" type="znacka" slug={slug} name={m.name} />}
+</ListingPage>

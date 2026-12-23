@@ -1,6 +1,7 @@
 import { CATEGORIES, SHOPS, BRANDS } from '@/data/catalog';
 import { BUILD_NOW, DEALS, DISCUSSIONS } from './deals';
 import { isLive } from './ranking';
+import { MIN_COUPONS_FOR_INDEX } from './coupons';
 
 const active = DEALS.filter(d => isLive(d, BUILD_NOW));
 const categories = new Set(active.map(d => d.category));
@@ -14,7 +15,7 @@ export const availableCategories = CATEGORIES.filter(c => categories.has(c.slug)
 export const availableShops = SHOPS.filter(s => shops.has(s.slug));
 export const availableBrands = BRANDS.filter(b => brands.has(b.slug));
 /** Menu: the six shops with the most live coupons. */
-export const couponShops = SHOPS.filter(s => coupons.has(s.slug)).sort((a, b) => couponCount.get(b.slug)! - couponCount.get(a.slug)!).slice(0, 6);
+export const couponShops = SHOPS.filter(s => (couponCount.get(s.slug) ?? 0) >= MIN_COUPONS_FOR_INDEX).sort((a, b) => couponCount.get(b.slug)! - couponCount.get(a.slug)!).slice(0, 6);
 export const hasCoupons = coupons.size > 0;
 export const hasFree = active.some(d => d.kind === 'freebie' || d.price === 0);
 export const hasDiscussion = DISCUSSIONS.length > 0;

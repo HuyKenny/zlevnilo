@@ -1,0 +1,61 @@
+---
+// Text under a category, shop or brand list: facts computed from the live deals (counts, discounts, shops, brands),
+// so every page says something of its own instead of one template sentence. Page 1 only.
+import { facetStats, facetIndexable, type FacetType } from '@/lib/facets';
+import { CATEGORIES } from '@/data/catalog';
+import { dealPath } from '@/lib/deals';
+import { formatCzk, plural } from '@/lib/format';
+import { priceView } from '@/lib/price-view';
+import { BUILD_NOW } from '@/lib/deals';
+import { couponShopIndexable } from '@/lib/coupons';
+
+interface Props { type: Exclude<FacetType, 'kupony' | 'zdarma'>; slug: string; name: string }
+const { type, slug, name } = Astro.props;
+const st = facetStats(type, slug);
+const AKCE: [string, string, string] = ['platná akce', 'platné akce', 'platných akcí'];
+const OBCH: [string, string, string] = ['obchodu', 'obchodů', 'obchodů'];
+const where = type === 'kategorie' ? `V kategorii ${name}` : type === 'obchod' ? `V ${name}` : `Na zboží značky ${name}`;
+const shops = type === 'obchod' ? [] : st.shops.filter((s) => facetIndexable('obchod', s.slug)).slice(0, 4);
+const brands = type === 'znacka' ? [] : st.brands.filter((b) => facetIndexable('znacka', b.slug)).slice(0, 4);
+const subcats = (type === 'kategorie'
+  ? CATEGORIES.filter((c) => c.parent === slug && facetIndexable('kategorie', c.slug)).map((c) => ({ slug: c.slug, name: c.name }))
+  : st.cats.filter((c) => facetIndexable('kategorie', c.slug))).slice(0, 5);
+const top = st.top;
+const topPv = top ? priceView(top, BUILD_NOW) : null;
+const coupons = type === 'obchod' && couponShopIndexable(slug);
+const list = (items: { slug: string; name: string }[], base: string) => items.map((x, i) => ({ ...x, href: `/${base}/${x.slug}/`, sep: i === 0 ? '' : i === items.length - 1 ? ' a ' : ', ' }));
+---
+{st.live > 0 && (
+  <section class="panel facet-about" aria-labelledby="fa-h">
+    <h2 id="fa-h">{type === 'obchod' ? `Akce ${name} v kostce` : `${name} v akci: přehled`}</h2>
+    <div class="prose">
+      <p>
+        {where} teď máme <b>{st.live} {plural(st.live, AKCE)}</b>{type !== 'obchod' && st.shops.length > 1 && <> z {st.shops.length} {plural(st.shops.length, OBCH)}</>}.
+        {st.maxPct !== null && st.maxPct >= 5 && <> Největší sleva je <b>−{st.maxPct} %</b>{st.medianPct !== null && st.medianPct !== st.maxPct && <>, polovina akcí je zlevněná aspoň o {st.medianPct} %</>}.</>}
+        {st.minPrice !== null && <> Nejlevnější nabídka stojí {formatCzk(st.minPrice)}.</>}
+        {st.freeShipping > 0 && <> {st.freeShipping === st.live ? 'Všechny akce mají' : `${st.freeShipping} ${plural(st.freeShipping, ['akce má', 'akce mají', 'akcí má'])}`} dopravu zdarma.</>}
+      </p>
+      {(shops.length > 0 || brands.length > 0) && (
+        <p>
+          {shops.length > 0 && <>Nejvíc akcí mají obchody {list(shops, 'obchod').map((s) => <>{s.sep}<a href={s.href}>{s.name}</a></>)}. </>}
+          {brands.length > 0 && <>Ze značek se nejčastěji objevují {list(brands, 'znacka').map((b) => <>{b.sep}<a href={b.href}>{b.name}</a></>)}.</>}
+        </p>
+      )}
+      {subcats.length > 0 && <p>{type === 'kategorie' ? 'Podkategorie' : 'Nejvíc akcí je v kategoriích'}: {list(subcats, 'kategorie').map((c) => <>{c.sep}<a href={c.href}>{c.name}</a></>)}.</p>}
+      {coupons && <p>Slevové kódy do {name} máme zvlášť na stránce <a href={`/kupony/${slug}/`}>slevové kódy {name}</a>.</p>}
+    </div>
+    <h3>Časté otázky</h3>
+    <dl class="faq">
+      {top && topPv?.price && topPv.badge && (
+        <>
+          <dt>Která akce {type === 'kategorie' ? `v kategorii ${name}` : type === 'obchod' ? `v ${name}` : `na ${name}`} má teď největší slevu?</dt>
+          <dd><a href={dealPath(top)}>{top.title}</a> za {topPv.price} ({topPv.badge}){type !== 'obchod' && top.shop ? ` v obchodě ${st.shops.find((s) => s.slug === top.shop)?.name ?? top.shop}` : ''}. {topPv.note}</dd>
+        </>
+      )}
+      <dt>Jsou slevy skutečné?</dt>
+      <dd>U každé akce píšeme, s čím cenu srovnáváme: s původní cenou, kterou uvádí obchod, s nejbližší nabídkou stejného zboží v jiném obchodě, nebo s cenou z našich předchozích kontrol. Slevu z vymyšlené původní ceny poznáte podle toho, že ji jiné obchody neprodávají dráž. <a href="/jak-to-funguje/#ceny">Jak porovnáváme ceny</a></dd>
+      <dt>Jak často se akce mění?</dt>
+      <dd>Nabídky obchodů stahujeme několikrát denně. Skončené nebo vyprodané akce přesouváme na konec seznamu a nové přidáváme hned po kontrole ceny. Chcete-li vědět o nové slevě {type === 'kategorie' ? `v kategorii ${name}` : `na ${name}`} hned, <a href={`/hlidani/?q=${encodeURIComponent(name)}`}>nastavte si hlídání</a>.</dd>
+    </dl>
+  </section>
+)}

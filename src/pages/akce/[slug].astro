@@ -10,9 +10,9 @@ import Avatar from '@/components/Avatar.astro';
 import DealCard from '@/components/DealCard.astro';
 import Comments from '@/client/Comments.tsx';
 import { ALL_DEALS, ADULT_DEALS, FEED, COMMENTS, dealPath, imageSrc, BUILD_NOW, USING_SAMPLE, isAdult } from '@/lib/deals';
-import { dealIndexable } from '@/lib/seo';
+import { dealIndexable, dealTitle } from '@/lib/seo';
 import { priceView } from '@/lib/price-view';
-import { typo, formatDateTime, formatCzk } from '@/lib/format';
+import { typo, formatDateTime, formatCzk, clipWords } from '@/lib/format';
 import { isLive } from '@/lib/ranking';
 import { NOTICES, MEDICINE_ADVICE } from '@/lib/notice';
 import { shopBySlug, categoryBySlug, brandBySlug } from '@/data/catalog';
@@ -54,14 +54,17 @@ const ld: Record<string, unknown>[] = [
 if (d.price !== null && d.price > 0 && d.kind !== 'coupon' && !USING_SAMPLE) {
   ld.push({
     '@context': 'https://schema.org', '@type': 'Product', name: d.title, ...(img ? { image: new URL(img, site).href } : {}), ...(brand ? { brand: { '@type': 'Brand', name: brand.name } } : {}),
-    offers: { '@type': 'Offer', price: (d.price / 100).toFixed(2), priceCurrency: 'CZK', availability: live ? 'https://schema.org/InStock' : d.status === 'soldout' ? 'https://schema.org/SoldOut' : 'https://schema.org/Discontinued', url: new URL(dealPath(d), site).href, ...(shop ? { seller: { '@type': 'Organization', name: shop.name } } : {}) },
+    description: clipWords(d.summary, 300), ...(d.ean && /^\d{8,14}$/.test(d.ean) ? { gtin: d.ean } : {}), ...(cat ? { category: cat.name } : {}),
+    offers: { '@type': 'Offer', price: (d.price / 100).toFixed(2), priceCurrency: 'CZK', itemCondition: 'https://schema.org/NewCondition', availability: live ? 'https://schema.org/InStock' : d.status === 'soldout' ? 'https://schema.org/SoldOut' : 'https://schema.org/Discontinued', url: new URL(dealPath(d), site).href, ...(live && d.expiresAt ? { priceValidUntil: d.expiresAt.slice(0, 10) } : {}), ...(d.shipping === 0 ? { shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'CZK' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'CZ' } } } : {}), ...(shop ? { seller: { '@type': 'Organization', name: shop.name } } : {}) },
   });
 }
 // Expired deals stay indexable only when they carry lasting value (enough votes and comments); otherwise noindex.
 const noindex = !dealIndexable(d);
-const description = `${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v ${shop.name}` : ''}. ${pv.note ?? d.summary}`.slice(0, 158);
+// Title: product name, price and discount (what people compare in results), cut at a word so the price always shows.
+const title = dealTitle(d);
+const description = clipWords(`${d.title}${pv.price ? ` za ${pv.price}` : ''}${shop ? ` v ${shop.name}` : ''}. ${pv.note ?? d.summary}`, 158);
 ---
-<Base title={d.title} description={description} canonical={adult ? null : dealPath(d)} noindex={noindex || adult} adult={adult} jsonLd={ld} ogImage={img ?? undefined}>
+<Base title={title} description={description} canonical={adult ? null : dealPath(d)} noindex={noindex || adult} adult={adult} jsonLd={ld} ogImage={img ?? undefined}>
   <Crumbs items={crumbs} />
   <div class="detail-wrap">
     <div class="page">

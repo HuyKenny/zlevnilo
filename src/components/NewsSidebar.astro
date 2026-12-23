@@ -3,7 +3,7 @@ import ShopLogo from './ShopLogo.astro';
 import Icon from './Icon.astro';
 import { shopBySlug } from '@/data/catalog';
 import { BUILD_NOW, DISCUSSIONS } from '@/lib/deals';
-import { couponBadge, couponText, daysLeft, liveCoupons } from '@/lib/coupons';
+import { couponBadge, couponShopIndexable, couponText, daysLeft, liveCoupons } from '@/lib/coupons';
 import { relativeTime, typo } from '@/lib/format';
 import type { Shop } from '@/lib/types';
 
@@ -15,7 +15,8 @@ import type { Shop } from '@/lib/types';
 interface Item { key: string; href: string; shop: Shop | null; tag: string; text: string; at: string; hot?: boolean }
 const N = 6;
 
-const live = liveCoupons().filter((d) => shopBySlug(d.shop) && !shopBySlug(d.shop)!.adult);
+// only shops whose coupon page is indexable: the box is on every page, so its links should lead to pages search engines keep
+const live = liveCoupons().filter((d) => shopBySlug(d.shop) && !shopBySlug(d.shop)!.adult && couponShopIndexable(d.shop));
 const pct = (d: (typeof live)[number]) => Number(couponBadge(d).match(/(\d+) %/)?.[1] ?? 0);
 const ending: Item[] = live
   .filter((d) => d.code && daysLeft(d) !== null && daysLeft(d)! <= 1)

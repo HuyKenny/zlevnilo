@@ -9,6 +9,7 @@ import { availableCategories, hasFree, hasDiscussion, hasCoupons, couponShops } 
 import { listingTabs, sortMeta } from '@/lib/listing';
 import { USING_SAMPLE, ADULT_DEALS, BUILD_NOW } from '@/lib/deals';
 import { isLive } from '@/lib/ranking';
+import { facetIndexable } from '@/lib/facets';
 const hasAdult = ADULT_DEALS.some((d) => isLive(d, BUILD_NOW));
 
 interface Props {
@@ -30,8 +31,15 @@ const site = Astro.site!;
 // local sample data is never indexable, whatever the page says
 const noindex = noindexProp || USING_SAMPLE || adult;
 const canonicalUrl = canonical ? new URL(canonical, site).href : null;
-const fullTitle = title.includes('Zlevnilo') ? title : `${title} | Zlevnilo.cz`;
-const topCats = availableCategories.filter(c => !c.parent);
+// the brand suffix only when the whole title still fits a search result (~60 characters); keywords first
+const fullTitle = title.includes('Zlevnilo') || title.length + 15 > 60 ? title : `${title} | Zlevnilo.cz`;
+// home page: site name and logo for search results
+const siteLd = canonical === '/' && !noindex ? [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Zlevnilo.cz', alternateName: 'Zlevnilo', url: site.href, inLanguage: 'cs' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Zlevnilo.cz', url: site.href, logo: new URL('/brand/apple-touch-icon.png', site).href },
+] : [];
+const allLd = [...siteLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kategorie', c.slug));
 ---
 <!doctype html>
 <html lang="cs" class={adult ? 'adult-locked' : undefined}>
@@ -70,7 +78,7 @@ const topCats = availableCategories.filter(c => !c.parent);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {allLd.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(allLd.length === 1 ? allLd[0] : allLd)} />}
   </head>
   <body data-guest={guestMode ? "true" : undefined}>
     {adult && (

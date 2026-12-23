@@ -95,3 +95,12 @@ export function typo(s: string): string {
     .replace(/(\d) (?=(Kč|kg|g|ml|l|cm|mm|m|TB|GB|MB|W|%|ks|dílků|dílky|let|min|h)(?![\p{L}\d]))/gu, `$1${NBSP}`)
     .replace(/(\d) (?=%)/g, `$1${NBSP}`);
 }
+
+/** Cut to at most `max` characters at a word boundary (no half words in titles and meta descriptions). */
+export function clipWords(s: string, max: number): string {
+  const t = s.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max + 1);
+  const at = cut.lastIndexOf(' ');
+  return (at > max * 0.6 ? cut.slice(0, at) : t.slice(0, max)).replace(/[\s,;:–-]+$/, '');
+}

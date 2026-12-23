@@ -10,12 +10,16 @@ export function parseMoney(raw: unknown): number | null {
   if (cur && !/^(czk|kč)$/i.test(cur)) return null;
   s = s.replace(/(czk|kč)$/i, '').trim().replace(/\s+/g, '');
   if (!/^\d[\d.,]*$/.test(s)) return null;
-  // the last separator followed by exactly 1–2 digits is the decimal point; any other separator groups thousands
-  const m = s.match(/^(.*?)[.,](\d{1,2})$/);
+  // the last separator followed by 1–2 digits, or by 4 and more (some feeds send "1867,1533"), is the decimal point;
+  // followed by exactly 3 digits it groups thousands ("1.299"); every other separator groups thousands
+  const m = s.match(/^(.*?)[.,](\d{1,2}|\d{4,})$/);
   const whole = (m ? m[1]! : s).replace(/[.,]/g, '');
-  const frac = m ? m[2]!.padEnd(2, '0') : '00';
   if (!/^\d+$/.test(whole) || whole.length > 9) return null;
-  return Number(whole) * 100 + Number(frac);
+  if (!m) return Number(whole) * 100;
+  const d = m[2]!;
+  // round half up to haléře: "1867,1533" → 1867,15; "9,995" never gets here (3 digits = thousands)
+  const frac = d.length <= 2 ? Number(d.padEnd(2, '0')) : Math.round(Number(d.slice(0, 3)) / 10);
+  return Number(whole) * 100 + frac;
 }
 
 /** GTIN/EAN normalisation with checksum: returns a 13-digit EAN (or 14 for GTIN-14), or null. */

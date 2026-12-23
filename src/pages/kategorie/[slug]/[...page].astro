@@ -1,5 +1,6 @@
 ---
 import ListingPage from '@/components/ListingPage.astro';
+import FacetAbout from '@/components/FacetAbout.astro';
 import { facetAdult, facetDeals, facetIndexable, facetMeta, facetSlugs } from '@/lib/facets';
 import { paginate, pageParams } from '@/lib/listing';
 export function getStaticPaths() {
@@ -15,4 +16,6 @@ const { items, page, pages } = paginate(facetDeals('kategorie', slug), Number(As
 <ListingPage title={m.title} description={m.description} h1={m.h1} lead={m.lead} deals={items} page={page} pages={pages}
   base={`/kategorie/${slug}/`} listTitle={`Akce: ${m.name}`} listLead="Platné akce od nejnovějších, skončené na konci." crumbs={m.crumbs}
   active={'kategorie'} filterPreset={{ kategorie: slug }}
-  noindex={!facetIndexable('kategorie', slug)} adult={facetAdult('kategorie', slug)} emptyText="V této kategorii teď žádné akce nejsou." />
+  noindex={!facetIndexable('kategorie', slug)} adult={facetAdult('kategorie', slug)} emptyText="V této kategorii teď žádné akce nejsou.">
+  {!facetAdult('kategorie', slug) && <FacetAbout slot="bottom" type="kategorie" slug={slug} name={m.name} />}
+</ListingPage>

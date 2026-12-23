@@ -40,4 +40,8 @@ node scripts/d1-fingerprint.mjs > public/build-state.txt || rm -f public/build-s
 node scripts/images.mjs
 ZL_ENV=production npx astro build
 node scripts/pages-bundle.mjs
+# the sitemap that is live now: after the deploy, IndexNow gets only what is new or changed
+prev_sitemap=$(mktemp); curl -fsS -m 30 https://zlevnilo.cz/sitemap.xml -o "$prev_sitemap" || : > "$prev_sitemap"
 npx wrangler pages deploy dist --project-name zlevnilo --branch main --commit-dirty=true
+node scripts/indexnow.mjs "$prev_sitemap" || echo "indexnow failed (not needed for the deploy)"
+rm -f "$prev_sitemap"

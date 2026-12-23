@@ -3297,3 +3297,27 @@ p {
 
 /* lowest price of the last N days (import price history) */
 .low-tag { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: var(--radius-sm); background: #fff4e0; color: #8a4b00; font-size: 13px; font-weight: 600; line-height: 20px; white-space: nowrap }
+.facet-about {
+  margin-top: var(--gap);
+}
+.facet-about .prose {
+  margin-top: 12px;
+  color: var(--c-text-2);
+}
+.facet-about h3 {
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.facet-about dl.faq dt {
+  margin-top: 12px;
+  font-weight: 700;
+}
+.facet-about dl.faq dd {
+  margin-top: 4px;
+  color: var(--c-text-2);
+  line-height: 24px;
+}
+.facet-about a {
+  color: var(--c-green-ink);
+}

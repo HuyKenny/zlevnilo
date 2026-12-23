@@ -1,6 +1,8 @@
 import { BRANDS, CATEGORIES, SHOPS } from '@/data/catalog';
 import { ADULT_CATEGORY, ADULT_DEALS, BUILD_NOW, DEALS, USING_SAMPLE, isAdultShop, isNetworkCoupon } from './deals';
-import { isLive, sortDeals } from './ranking';
+import { isLive, saving, sortDeals } from './ranking';
+import { monthYear } from './coupons';
+import { formatCzk, percentOff, plural } from './format';
 import type { Deal } from './types';
 
 export type FacetType = 'kategorie' | 'obchod' | 'znacka' | 'kupony' | 'zdarma';
@@ -33,41 +35,100 @@ export function facetIndexable(type: FacetType, slug = ''): boolean {
 
 export interface FacetMeta { name: string; title: string; h1: string; lead: string; description: string; crumbs: { name: string; href?: string }[] }
 
+type Count = { slug: string; name: string; n: number };
+export interface FacetStats {
+  live: number;
+  /** Biggest and median discount among live deals with a comparison (same rounding as the card badge). */
+  maxPct: number | null;
+  medianPct: number | null;
+  minPrice: number | null;
+  freeShipping: number;
+  shops: Count[];
+  brands: Count[];
+  cats: Count[];
+  /** Live deal with the biggest percentage discount. */
+  top: Deal | null;
+}
+
+const topCounts = (items: (Count | undefined)[]) => {
+  const m = new Map<string, Count>();
+  for (const it of items) if (it) m.set(it.slug, { ...it, n: (m.get(it.slug)?.n ?? 0) + 1 });
+  return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'cs'));
+};
+
+/** Facts about a facet's live deals: they feed the title, the description and the text under the list. */
+export function facetStats(type: FacetType, slug = ''): FacetStats {
+  const live = facetDeals(type, slug).filter((d) => isLive(d, BUILD_NOW));
+  const pcts: { d: Deal; pct: number }[] = [];
+  for (const d of live) {
+    const v = saving(d);
+    const pct = v && d.comparison ? percentOff(v.amount, d.comparison.price) : null;
+    if (pct !== null && pct >= 1 && pct <= 95) pcts.push({ d, pct });
+  }
+  pcts.sort((a, b) => b.pct - a.pct);
+  const prices = live.map((d) => d.price).filter((p): p is number => p !== null && p > 0);
+  return {
+    live: live.length,
+    maxPct: pcts[0]?.pct ?? null,
+    medianPct: pcts.length ? pcts[Math.floor(pcts.length / 2)]!.pct : null,
+    minPrice: prices.length ? Math.min(...prices) : null,
+    freeShipping: live.filter((d) => d.shipping === 0).length,
+    shops: topCounts(live.map((d) => { const s = SHOPS.find((x) => x.slug === d.shop); return s && { slug: s.slug, name: s.name, n: 1 }; })),
+    brands: topCounts(live.map((d) => { const b = d.brand ? BRANDS.find((x) => x.slug === d.brand) : undefined; return b && { slug: b.slug, name: b.name, n: 1 }; })),
+    cats: topCounts(live.map((d) => { const c = CATEGORIES.find((x) => x.slug === d.category); return c && { slug: c.slug, name: c.name, n: 1 }; })),
+    top: pcts[0]?.d ?? null,
+  };
+}
+
+const AKCE: [string, string, string] = ['akce', 'akce', 'akcí'];
+const upTo = (st: FacetStats) => (st.maxPct !== null && st.maxPct >= 5 ? `slevy až −${st.maxPct} %` : 'aktuální slevy');
+
 export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
+  const month = monthYear();
   if (type === 'kategorie') {
     const c = CATEGORIES.find((x) => x.slug === slug);
     if (!c) return null;
     const parent = c.parent ? CATEGORIES.find((x) => x.slug === c.parent) : undefined;
+    const st = facetStats(type, slug);
     return {
       name: c.name,
-      title: `${c.name}: akce a slevy`,
+      title: `${c.name} v akci – ${upTo(st)} (${month})`,
       h1: `${c.name} v akci`,
       lead: `Slevy v kategorii ${c.name.toLowerCase()}, od komunity a ze sledovaných obchodů. Ceny porovnáváme se stejným zbožím v dalších obchodech.`,
-      description: `Aktuální akce a slevy v kategorii ${c.name}. Ceny ověřené proti dalším obchodům, hlasování komunity.`,
+      description: st.live
+        ? `${st.live} ${plural(st.live, AKCE)} v kategorii ${c.name} z ${st.shops.length} obchodů${st.maxPct && st.maxPct >= 5 ? `, slevy až −${st.maxPct} %` : ''}. Ceny ověřené proti dalším obchodům, nové akce několikrát denně.`
+        : `Akce a slevy v kategorii ${c.name}. Ceny ověřené proti dalším obchodům, hlasování komunity.`,
       crumbs: [{ name: 'Zlevnilo', href: '/' }, ...(parent ? [{ name: parent.name, href: `/kategorie/${parent.slug}/` }] : []), { name: c.name }],
     };
   }
   if (type === 'obchod') {
     const s = SHOPS.find((x) => x.slug === slug);
     if (!s) return null;
+    const st = facetStats(type, slug);
+    // "slevový kód" belongs to /kupony/<shop>/: this page targets the shop's sales, so the two never compete
     return {
       name: s.name,
-      title: `${s.name}: akce a slevové kódy`,
-      h1: `Akce a kupóny ${s.name}`,
-      lead: `Slevy a slevové kódy z ${s.domain}. U každé akce uvádíme, s čím ji srovnáváme a kdy jsme cenu naposledy ověřili.`,
-      description: `Aktuální akce a slevové kódy ${s.name}. Ceny porovnané s dalšími obchody, hlasování komunity.`,
+      title: `${s.name} akce a výprodej – ${upTo(st)}`,
+      h1: `Akce ${s.name}`,
+      lead: `Zlevněné zboží z ${s.domain}. U každé akce uvádíme, s čím ji srovnáváme a kdy jsme cenu naposledy ověřili.`,
+      description: st.live
+        ? `${st.live} ${plural(st.live, AKCE)} v ${s.name}${st.maxPct && st.maxPct >= 5 ? ` se slevou až −${st.maxPct} %` : ''}${st.minPrice ? `, od ${formatCzk(st.minPrice)}` : ''}. Ceny porovnané s dalšími obchody, kontrolujeme několikrát denně.`
+        : `Akce a výprodeje ${s.name}. Ceny porovnané s dalšími obchody, hlasování komunity.`,
       crumbs: [{ name: 'Zlevnilo', href: '/' }, { name: 'Obchody' }, { name: s.name }],
     };
   }
   if (type === 'znacka') {
     const b = BRANDS.find((x) => x.slug === slug);
     if (!b) return null;
+    const st = facetStats(type, slug);
     return {
       name: b.name,
-      title: `${b.name} v akci: slevy a nejnižší ceny`,
+      title: `${b.name} v akci – ${upTo(st)} (${month})`,
       h1: `${b.name} v akci`,
       lead: `Akce na zboží značky ${b.name} napříč sledovanými obchody, seřazené od nejnovějších.`,
-      description: `Slevy na ${b.name}: aktuální akce z českých e-shopů s porovnáním cen.`,
+      description: st.live
+        ? `${st.live} ${plural(st.live, AKCE)} na ${b.name} z ${st.shops.length} českých e-shopů${st.maxPct && st.maxPct >= 5 ? `, slevy až −${st.maxPct} %` : ''}. Ceny porovnané s dalšími obchody.`
+        : `Slevy na ${b.name}: akce z českých e-shopů s porovnáním cen.`,
       crumbs: [{ name: 'Zlevnilo', href: '/' }, { name: 'Značky' }, { name: b.name }],
     };
   }
@@ -83,7 +144,7 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
   }
   return {
     name: 'Zdarma',
-    title: 'Věci zdarma a vzorky',
+    title: `Věci zdarma, hry a vzorky (${month})`,
     h1: 'Zdarma',
     lead: 'Hry, vzorky a služby, které teď nestojí nic. Jen nabídky bez skrytého předplatného.',
     description: 'Hry zdarma, vzorky a služby bez poplatku. Ověřené komunitou.',

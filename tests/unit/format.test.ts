@@ -26,3 +26,14 @@ describe('cs-CZ formatting', () => {
     expect(slugify('LEGO Technic McLaren P1 42172, 3 893 dílků')).toBe('lego-technic-mclaren-p1-42172-3-893-dilku');
   });
 });
+
+describe('clipWords', () => {
+  it('keeps short text and cuts long text at a word boundary', async () => {
+    const { clipWords } = await import('@/lib/format');
+    expect(clipWords('Krátký název', 60)).toBe('Krátký název');
+    const out = clipWords('PALSAR7 Photon LED Mask Pink Cloud ošetřující LED maska na obličej a krk', 40);
+    expect(out.length).toBeLessThanOrEqual(40);
+    expect(out).toBe('PALSAR7 Photon LED Mask Pink Cloud');
+    expect(clipWords('Slevy, akce, výprodeje, kódy', 13)).toBe('Slevy, akce');
+  });
+});

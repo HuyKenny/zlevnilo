@@ -239,3 +239,26 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
 - **Pořadí:** jedno skóre místo tří pater podle druhu. Jedna kategorie zabere nejvýš čtvrtinu běhu (`capCandidates` s `groupOf`). Titulka (`dealScore`) bere `quality / 50`, dokud nejsou hlasy.
 - **Report běhu** vypisuje u každé akce skóre a jeho složky (`t… l… d… b…`) a stav historie („price history: X of Y offers…").
 - Historie začala 22. 12. 2026: ověřování přeškrtnutých cen naběhne asi 5. 1. 2027, „obvyklá cena" asi 29. 12.
+
+## SEO (23. 12. 2026)
+- **Search Console:** doména `sc-domain:zlevnilo.cz` i `https://zlevnilo.cz/` ověřené přes DNS TXT servisním účtem
+  (`~/ai/scripts/zlevnilo/gsc-setup.py`, idempotentní), sitemapa odeslaná do obou.
+- **IndexNow** (Bing, Seznam, Yandex): klíč je soubor `public/<32 hex>.txt` (veřejný z principu, není to tajemství).
+  `scripts/deploy-prod.sh` před nasazením stáhne živou sitemapu a po nasazení `scripts/indexnow.mjs` pošle jen nové
+  URL nebo URL se změněným lastmod.
+- **Sitemapa má lastmod** = kdy přibyla akce nebo kód (detail: vznik akce; výpis: nejnovější živá akce), ne čas
+  poslední kontroly ceny. Lastmod, který se mění při každém běhu, vyhledávače přestanou brát vážně.
+- **Titulky:** detail akce „název + za cena (−X %)“, název zkrácený na celé slovo do 60 znaků (`dealTitle`, při
+  shodě po zkrácení plný název). Přípona „| Zlevnilo.cz“ jen když se celý titulek vejde do 60 znaků.
+  Kategorie/značky „X v akci – slevy až −N % (měsíc rok)“, obchody „X akce a výprodej – slevy až −N %“.
+  **„Slevový kód“ patří jen `/kupony/<obchod>/`**, `/obchod/<obchod>/` cílí na akce a výprodej, ať si nekonkurují.
+- **Text pod výpisem** (`FacetAbout.astro`, jen strana 1): počty, největší a mediánová sleva, nejlevnější
+  nabídka, top obchody, značky a podkategorie s odkazy, otázky. Vše spočítané z živých akcí, žádný šablonový text.
+- **Odkazy z každé stránky jen na indexovatelné stránky:** menu kategorií (`facetIndexable`), kupóny v menu,
+  v „Aktuálně“ a v souvisejících obchodech jen obchody s ≥ 2 kódy (`MIN_COUPONS_FOR_INDEX`).
+- **Schema:** úvod WebSite + Organization; detail Product s `gtin` (EAN), `description`, `category`,
+  `itemCondition`, `priceValidUntil` (když akce končí), doprava zdarma jako `shippingDetails`. Bez hodnocení
+  (teplota je hlas o akci, ne recenze produktu).
+- **Cena se 4 desetinnými místy** (feedy originalnipneu, kvalitex: „1867,1533“) se dřív četla jako 18 milionů Kč
+  (`parseMoney`), opraveno 23. 12.; jediná živá akce s takovou cenou (id 1495) ručně ukončena. Stará historie
+  cen těchto obchodů má nafouknuté hodnoty, pojistka `maxPlausiblePct` z nich falešnou slevu neudělá, vyprší samy.

@@ -87,6 +87,7 @@ const jsonLd = p.crumbs ? {
             <div class="panel empty"><p>{p.emptyText ?? 'Zatím tu nejsou žádné akce.'}</p><p style="margin-top:8px">{!guestMode && <><a href="/pridat/">Přidat akci</a> · </>}<a href="/vse/">Všechny akce</a></p></div>
           )}
           <Pager page={p.page} pages={p.pages} base={p.base} />
+          {p.page === 1 && <slot name="bottom" />}
         </div>
         <aside class="side" aria-label="Doplňkový obsah">
           <HotSidebar />

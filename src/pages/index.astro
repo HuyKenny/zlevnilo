@@ -5,6 +5,6 @@ const all = sortedListing('oblibene');
 const { items, page, pages } = paginate(all, 1);
 const m = sortMeta('oblibene');
 ---
-<ListingPage title="Zlevnilo.cz – akce a slevy, které hlídá komunita" description="Akce z českých e-shopů, které hodnotí komunita. Ceny porovnáváme se stejným zbožím v dalších obchodech a u každé akce píšeme, s čím ji srovnáváme."
-  h1="Co dnes zlevnilo?" lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
+<ListingPage title="Akce a slevy dne, slevové kódy | Zlevnilo.cz" description="Nejlepší akce a slevy z českých e-shopů na jednom místě. Ceny porovnáváme s dalšími obchody, slevové kódy ověřujeme a komunita hlasuje, co se vyplatí."
+  h1="Akce a slevy dne" lead="Porovnej ceny, hlasuj o slevách a nech si pohlídat, co chceš koupit."
   deals={items} page={page} pages={pages} base="/" listTitle={m.title} listLead={m.lead} sort="oblibene" />

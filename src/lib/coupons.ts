@@ -104,7 +104,7 @@ export const monthYear = () => `${MONTHS[BUILD_NOW.getMonth()]} ${BUILD_NOW.getF
 export function relatedCouponShops(slug: string, n = 8): CouponShop[] {
   const me = shopBySlug(slug);
   return couponShops
-    .filter((s) => s.shop.slug !== slug && s.live > 0)
+    .filter((s) => s.shop.slug !== slug && s.live >= MIN_COUPONS_FOR_INDEX) // only pages search engines may index
     .sort((a, b) => Number(b.shop.defaultCategory === me?.defaultCategory) - Number(a.shop.defaultCategory === me?.defaultCategory) || b.codes - a.codes || b.live - a.live)
     .slice(0, n);
 }
