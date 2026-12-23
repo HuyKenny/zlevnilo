@@ -3,6 +3,7 @@
 #   scripts/deploy-prod.sh            import CJ feeds already in data/feeds/cj/ → D1 → export → build → deploy
 #   scripts/deploy-prod.sh --fetch    download CJ (~35 min, sequential; CJ_API_KEY + CJ_CID) and, at the same time,
 #                                     the eHub XML feeds (FEEDS_JSON = inline JSON or a file; the URLs carry tokens)
+#   scripts/deploy-prod.sh --feeds    daytime: the shops' feeds without CJ (~20 min) + coupons + import + deploy
 #   scripts/deploy-prod.sh --quick    no import: rebuild from the current production data (CSS/JS/text fixes)
 # Needs CLOUDFLARE_API_TOKEN (or CLOUDFLARE_EMAIL + CLOUDFLARE_API_KEY) and CLOUDFLARE_ACCOUNT_ID in the environment.
 # Runs nightly in GitHub Actions (.github/workflows/refresh.yml); manual runs: Actions → refresh → mode.
@@ -15,6 +16,9 @@ if [[ "${1:-}" == "--fetch" ]]; then
   node scripts/fetch-cj.ts || echo "fetch-cj failed, previous CJ files kept"
   wait $feeds || echo "fetch-feeds failed, previous feed files kept"
 fi
+# daytime refresh: the shops' own feeds (eHub, AffiliatePort, Dognet, Alza; ~20 min) without CJ, which other projects
+# use during the day and which refuses parallel requests; CJ prices come from the nightly --fetch run
+if [[ "${1:-}" == "--feeds" ]]; then node scripts/fetch-feeds.ts || echo "fetch-feeds failed, previous feed files kept"; fi
 # coupons and promotions change daily and take seconds: fetched on every non-quick run (EHUB_* + CJ_API_KEY)
 if [[ "${1:-}" != "--quick" ]]; then node scripts/fetch-coupons.ts || echo "fetch-coupons failed, previous coupons kept"; fi
 # what a click on each partner banner is worth (CJ EPC, eHub commission, our own banner sales): ~20 s; quick runs reuse
@@ -31,6 +35,8 @@ if [[ "${1:-}" != "--quick" && -n "${CRON_SECRET:-}" ]]; then
   echo
 fi
 node scripts/export-deals.mjs --remote
+# what this build shows from D1: the hourly check compares it with the live copy (scripts/d1-fingerprint.mjs)
+node scripts/d1-fingerprint.mjs > public/build-state.txt || rm -f public/build-state.txt
 node scripts/images.mjs
 ZL_ENV=production npx astro build
 node scripts/pages-bundle.mjs

@@ -1,15 +1,20 @@
 name: refresh
-# Nightly: download the CJ shops and the eHub XML feeds, evaluate deals, write ≤ 160 deals to production D1, rebuild and deploy to Cloudflare Pages.
-# Manual "quick": no CJ, no import — rebuild from the current production data (CSS/JS/text fixes, a few minutes).
+# Automatic refresh of zlevnilo.cz, all in GitHub Actions (public repo = free minutes):
+#   full     nightly: CJ shops + the shops' own XML feeds + coupons → evaluate deals → production D1 → build → deploy
+#   feeds    4× a day: the shops' feeds without CJ (CJ is used by other projects during the day) + coupons + import
+#   changes  hourly: rebuild only when production D1 differs from the live build (community deals, votes, comments)
+# Manual: "quick" = rebuild from the current production data (CSS/JS/text fixes, a few minutes); "import" = cached feeds.
 on:
   schedule:
-    - cron: "5 22 * * *" # 23:05 CET; no other CJ consumer runs 21:00–23:45 UTC (CJ refuses parallel requests)
+    - cron: "5 22 * * *" # full, 23:05 CET; no other CJ consumer runs 21:00–23:45 UTC (CJ refuses parallel requests)
+    - cron: "17 5,10,14,18 * * *" # feeds, 6:17 / 11:17 / 15:17 / 19:17 CET
+    - cron: "41 * * * *" # changes, hourly
   workflow_dispatch:
     inputs:
       mode:
-        description: "full = CJ + eHub feeds + import + deploy, import = cached feeds + import + deploy, quick = rebuild only"
+        description: "full = CJ + shop feeds + import, feeds = shop feeds without CJ + import, import = cached feeds + import, quick = rebuild only, changes = rebuild only if D1 changed"
         type: choice
-        options: [full, import, quick]
+        options: [full, feeds, import, quick, changes]
         default: quick
 permissions:
   contents: read
@@ -21,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
-      MODE: ${{ github.event.inputs.mode || 'full' }}
+      MODE: ${{ github.event.inputs.mode || (github.event.schedule == '17 5,10,14,18 * * *' && 'feeds') || (github.event.schedule == '41 * * * *' && 'changes') || 'full' }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CJ_API_KEY: ${{ secrets.CJ_API_KEY }}
@@ -41,8 +46,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: bash scripts/verify-secrets-tree.sh
+      # hourly run: stop here unless production D1 differs from what the live site was built from (scripts/d1-fingerprint.mjs)
+      - name: changed since the live build?
+        id: gate
+        run: |
+          if [ "$MODE" != "changes" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          now=$(node scripts/d1-fingerprint.mjs)
+          live=$(curl -fsS -m 30 "https://zlevnilo.cz/build-state.txt?t=$(date +%s)" || true)
+          if [ -n "$now" ] && [ "$now" = "$live" ]; then
+            echo "no change since the live build"; echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "production data changed: rebuilding"; echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
       # feeds (fallback when a shop fails), price snapshot ("since the last check" rule) and resized photos survive between runs
       - uses: actions/cache/restore@v4
+        if: steps.gate.outputs.go == '1'
         with:
           path: |
             data/feeds/cj
@@ -52,14 +70,16 @@ jobs:
           key: zlevnilo-data-${{ github.run_id }}
           restore-keys: zlevnilo-data-
       - name: refresh and deploy
+        if: steps.gate.outputs.go == '1'
         run: |
           case "$MODE" in
             full) scripts/deploy-prod.sh --fetch ;;
+            feeds) scripts/deploy-prod.sh --feeds ;;
             import) scripts/deploy-prod.sh ;;
-            quick) scripts/deploy-prod.sh --quick ;;
+            quick|changes) scripts/deploy-prod.sh --quick ;;
           esac
       - uses: actions/cache/save@v4
-        if: always() && env.MODE != 'quick'
+        if: always() && steps.gate.outputs.go == '1' && env.MODE != 'quick' && env.MODE != 'changes'
         with:
           path: |
             data/feeds/cj
@@ -68,7 +88,7 @@ jobs:
             public/img/p
           key: zlevnilo-data-${{ github.run_id }}
       - name: summary
-        if: always() && env.MODE != 'quick'
+        if: always() && steps.gate.outputs.go == '1' && env.MODE != 'quick' && env.MODE != 'changes'
         run: |
           [ -f data/snapshot/coupons.json ] && node -e "const r=require('./data/snapshot/coupons.json');console.log('coupons',r.coupons.length,JSON.stringify(r.status))" || true
           [ -f data/feeds/ehub/fetch-report.json ] && node -e "const r=require('./data/feeds/ehub/fetch-report.json');const v=Object.entries(r);console.log('ehub shops',v.length,'offers',v.reduce((a,[,x])=>a+(x.kept??x.offers??0),0),'failing',v.filter(([,x])=>x.lastError).map(([k,x])=>k+': '+x.lastError).join(' | '))" || true

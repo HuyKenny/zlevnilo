@@ -13,3 +13,4 @@ data/import/
 src/data/generated/
 data/feeds/
 public/img/p/
+public/build-state.txt
