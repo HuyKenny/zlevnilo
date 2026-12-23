@@ -165,7 +165,7 @@ const d1Name = d1Target[0] === '--remote' ? 'zlevnilo-prod' : 'zlevnilo';
 const d1json = (cmd: string) =>
   JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', d1Name, ...d1Target, '--json', '--command', cmd], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString())[0].results;
 const liveRows = APPLY
-  ? (d1json(`SELECT source_key, image, image_more, (body IS NOT NULL AND body <> '') AS has_body FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { source_key: string; image: string | null; image_more: string | null; has_body: number }[])
+  ? (d1json(`SELECT source_key, image, image_more, category, (body IS NOT NULL AND body <> '') AS has_body FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { source_key: string; image: string | null; image_more: string | null; category: string | null; has_body: number }[])
   : [];
 const live = new Set(liveRows.map((d) => d.source_key));
 const goodAll = representatives(allCands, live);
@@ -356,7 +356,7 @@ const sql = rows.map(
   (r, i) => `INSERT INTO deals (slug, kind, origin, moderation, title, price, comp_kind, comp_price, comp_shops, comp_next_shop, comp_same_delivery, shipping, shop, brand, category, ean, url, url_norm, go_url, affiliate, code, summary, body, image, image_more, notice, quality, low_days, comp_days, created_at, checked_at, source_key, expires_at)
 SELECT ${[r.slug, r.code && !r.price ? 'coupon' : 'deal', 'import', 'approved', r.title, r.price, r.comp_kind, r.comp_price, r.comp_shops, r.comp_next_shop, r.same_delivery ? 1 : 0, r.shipping, r.shop, r.brand, r.category, r.ean, r.url, r.url_norm, r.go_url, r.affiliate, r.code, r.summary, r.body, r.image, r.image_more, r.notice, r.quality, r.low_days, r.comp_days, new Date(now.getTime() - i * 60_000).toISOString(), nowIso, r.source_key, r.expires_at].map(q).join(', ')}
 WHERE NOT EXISTS (SELECT 1 FROM deals WHERE url_norm = ${q(r.url_norm)} AND origin = 'community' AND status = 'active')
-ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code, notice = excluded.notice, quality = excluded.quality, low_days = excluded.low_days, comp_days = excluded.comp_days,
+ON CONFLICT(source_key) WHERE source_key IS NOT NULL DO UPDATE SET price = excluded.price, category = excluded.category, comp_kind = excluded.comp_kind, comp_price = excluded.comp_price, comp_shops = excluded.comp_shops, comp_next_shop = excluded.comp_next_shop, comp_same_delivery = excluded.comp_same_delivery, shipping = excluded.shipping, go_url = excluded.go_url, body = COALESCE(NULLIF(deals.body, ''), excluded.body), image = COALESCE(excluded.image, deals.image), image_more = COALESCE(excluded.image_more, deals.image_more), code = excluded.code, notice = excluded.notice, quality = excluded.quality, low_days = excluded.low_days, comp_days = excluded.comp_days,
 summary = CASE WHEN deals.ean IS excluded.ean AND deals.summary <> ''
   AND deals.summary NOT LIKE 'Nové zboží%' AND deals.summary NOT LIKE 'Obchod při kontrole%'
   AND deals.summary NOT LIKE 'Dostupnost ověřte%' AND deals.code IS NULL AND excluded.code IS NULL
@@ -392,6 +392,9 @@ for (const c of goodCands) {
   const key = snapKey(c.offer);
   const d = liveBySource.get(key);
   if (!d || inRows.has(key)) continue;
+  // a category rule fixed later (perfume at a spirits shop filed under food, 22. 12. 2026) also moves live deals
+  const cat = categoryFor(c.offer, feeds.find((x) => x.shop === c.offer.shop));
+  if (d.category && d.category !== cat) sql.push(`UPDATE deals SET category = ${q(cat)} WHERE source_key = ${q(key)} AND origin = 'import';`);
   const ph = photosFor(c.offer);
   if (ph.length && !(d.image && d.image_more) && !(d.image && ph.length < 2))
     sql.push(`UPDATE deals SET image = COALESCE(image, ${q(ph[0])}), image_more = ${q(ph.length > 1 ? JSON.stringify(ph.slice(1)) : null)} WHERE source_key = ${q(key)} AND origin = 'import';`);
