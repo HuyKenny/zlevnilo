@@ -26,10 +26,17 @@ export function descriptionScore(text: string): number {
   return score;
 }
 
+/**
+ * Czech text that lost its á í é ý ú š: those letters came as named entities the old cleaner dropped ("Zlat edice",
+ * 22. 12. 2026). Cached feed files keep such text until the next fetch, so it is never chosen as a description.
+ */
+export const looksMangled = (text: string) =>
+  text.length >= 80 && !/[áíéýúšÁÍÉÝÚŠ]/.test(text) && (text.match(/[čřěžČŘĚŽ]/g) ?? []).length >= 2;
+
 export function bestDescription(options: { shop: string; text: string | null | undefined }[]): { shop: string; text: string } | null {
   let best: { shop: string; text: string; score: number } | null = null;
   for (const o of options) {
-    if (!o.text) continue;
+    if (!o.text || looksMangled(o.text)) continue;
     const text = stripShopTalk(o.text);
     const score = descriptionScore(text);
     if (score > 0 && (!best || score > best.score)) best = { shop: o.shop, text, score };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestDescription, descriptionScore, stripShopTalk } from '../../src/import/describe';
+import { bestDescription, descriptionScore, looksMangled, stripShopTalk } from '../../src/import/describe';
 import { cleanDescription, decodeNamed } from '../../src/import/parse';
 
 const real =
@@ -29,6 +29,13 @@ describe('feed description → plain text', () => {
 });
 
 describe('best description among partners', () => {
+  it('skips Czech text that lost its accented letters', () => {
+    const broken = 'Zlat edice je připravena na m předn m Kouzeln kem Pavlem Kož kem pro kluky i holky, kteř propadli kouzlu čarov n .';
+    expect(looksMangled(broken)).toBe(true);
+    expect(looksMangled(real)).toBe(false);
+    expect(looksMangled('Wireless headphones with active noise cancelling and a long battery life for travel and work.')).toBe(false);
+    expect(bestDescription([{ shop: 'a', text: broken }, { shop: 'b', text: real }])?.shop).toBe('b');
+  });
   it('strips shop advertising and prefers the informative text', () => {
     expect(stripShopTalk(`${real} Doprava zdarma od 1 500 Kč. Skladem v naší prodejně.`)).toBe(real);
     const best = bestDescription([
