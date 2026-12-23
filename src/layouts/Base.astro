@@ -39,7 +39,7 @@ const fullTitle = title.includes('Zlevnilo') || title.length + 15 > 60 ? title :
 // home page: site name and logo for search results
 const siteLd = canonical === '/' && !noindex ? [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Zlevnilo.cz', alternateName: 'Zlevnilo', url: site.href, inLanguage: 'cs' },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Zlevnilo.cz', url: site.href, logo: new URL('/brand/apple-touch-icon.png', site).href },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Zlevnilo.cz', url: site.href, logo: new URL('/brand/apple-touch-icon.png', site).href, sameAs: ['https://github.com/HuyKenny/zlevnilo'], founder: { '@type': 'Person', '@id': 'https://huy.cz/#kenny', name: 'Ha Duy Huy', alternateName: 'Kenny', url: 'https://huy.cz/' } },
 ] : [];
 const allLd = [...siteLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kategorie', c.slug));
