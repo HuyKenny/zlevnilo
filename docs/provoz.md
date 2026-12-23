@@ -71,6 +71,13 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
 - Obnova dat: `scripts/deploy-prod.sh` (import → D1 → export → build → deploy), `--fetch` stáhne i CJ (~45 min), `--quick` = jen rebuild.
   Každou noc ve 23:05 SEČ to dělá GitHub Actions (`.github/workflows/refresh.yml`, veřejné repo = minuty zdarma); ruční běh Actions → refresh → `quick` (jen rebuild) / `import` / `full`.
   GitHub plánované běhy zpožďuje (23. 12. start až 2:58 SEČ místo 23:05).
+- **Automatická obnova (od 23. 12. 2026, Kenny: „ať se to aktualizuje samo, běží v cloudu, nejlépe na GitHubu“):**
+  `refresh.yml` má tři plány: **full** ve 23:05 (CJ + feedy obchodů + kupóny + import), **feeds** v 6:17, 11:17, 15:17 a 19:17
+  (feedy obchodů bez CJ, ~30 min; CJ přes den používají jiné projekty a souběžné dotazy odmítá; CJ ceny jen z noci),
+  **changes** každou hodinu v :41: `scripts/d1-fingerprint.mjs` spočítá otisk toho, co build z D1 ukazuje (schválené akce,
+  stav, hlasy, komentáře, poslední kontrola importu), porovná ho s živým `/build-state.txt` a rychlý rebuild pustí jen při
+  rozdílu (komunitní akce, hlasy a komentáře jsou tak na webu do hodiny). Náklady: veřejné repo = minuty zdarma; D1 ~2,5 tis.
+  zápisů na import → ~12 tis./den, čtení ~150 tis./den (Free: 100 tis. zápisů a 5 mil. čtení denně).
 - **Paměť importu (23. 12. 2026):** noční běh spadl na „JavaScript heap out of memory“ (pevná halda 4 GB; ~5 mil. položek
   z feedů po přidání AffiliatePortu a Dognetu + historie cen u každé nabídky). Halda se teď počítá z RAM stroje minus 2,5 GB
   (runner 16 GB → ~13,5 GB), log ukazuje `import heap:` a `memory after parsing / at the end`. Když se to zase přiblíží
