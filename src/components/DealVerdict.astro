@@ -1,0 +1,63 @@
+---
+// "Je to výhodná cena?": the facts behind the deal in sentences, all from the data the page already has (price,
+// comparison, our price history, delivery, the category's other live deals). Feed descriptions are the shop's text,
+// copied on many sites; this paragraph is what only this page says.
+import { BUILD_NOW } from '@/lib/deals';
+import { facetDeals, facetIndexable } from '@/lib/facets';
+import { isLive, saving } from '@/lib/ranking';
+import { formatCzk, formatDate, formatDateTime, percentOff, plural } from '@/lib/format';
+import { categoryBySlug, shopBySlug } from '@/data/catalog';
+import { CATEGORY_GUIDES } from '@/data/category-guides';
+import type { Deal } from '@/lib/types';
+
+interface Props { deal: Deal }
+const { deal: d } = Astro.props;
+const live = isLive(d, BUILD_NOW);
+const shop = shopBySlug(d.shop);
+const cat = categoryBySlug(d.category);
+const c = d.comparison;
+const v = saving(d);
+const pct = v && c ? percentOff(v.amount, c.price) : null;
+const diff = v && c ? formatCzk(c.price - v.amount, { zeroAsFree: false }) : null;
+const nextShop = c?.nextShop ? shopBySlug(c.nextShop)?.name ?? null : null;
+
+// rank of this discount among the category's live deals
+const pctOf = (x: Deal) => { const s = saving(x); return s && x.comparison ? percentOff(s.amount, x.comparison.price) : null; };
+const peers = cat ? facetDeals('kategorie', cat.slug).filter((x) => isLive(x, BUILD_NOW)).map(pctOf).filter((p): p is number => p !== null && p >= 1 && p <= 95) : [];
+const rank = pct !== null && pct >= 1 ? peers.filter((p) => p > pct).length + 1 : null;
+const sorted = [...peers].sort((a, b) => a - b);
+const median = sorted.length ? sorted[Math.floor(sorted.length / 2)]! : null;
+const guide = cat ? CATEGORY_GUIDES[cat.slug] ?? (cat.parent ? CATEGORY_GUIDES[cat.parent] : undefined) : undefined;
+const guideCat = cat && CATEGORY_GUIDES[cat.slug] ? cat : cat?.parent ? categoryBySlug(cat.parent) : null;
+const zPrep = (n: number) => (/^[47]\d?$/.test(String(n)) ? 'ze' : 'z'); // "ze 4", "ze 7", "z 12"
+const shopName = shop?.name ?? (d.shop.includes('.') ? d.shop : null);
+---
+{d.price !== null && d.price > 0 && d.kind !== 'coupon' && (
+  <section class="panel verdict" aria-labelledby="ver-h">
+    <h2 id="ver-h">{live ? 'Je to výhodná cena?' : 'Za kolik se prodávalo'}</h2>
+    <div class="prose">
+      <p>
+        {live ? <>Teď stojí</> : <>Při poslední kontrole {d.checkedAt ? formatDate(d.checkedAt) : ''} stálo</>} zboží{shopName && <> v obchodě {shopName}</>} <b>{formatCzk(d.price)}</b>{d.shipping === 0 ? ', doprava je zdarma.' : typeof d.shipping === 'number' && d.shipping > 0 ? <>, s nejlevnější dopravou ({formatCzk(d.shipping)}) celkem {formatCzk(d.price + d.shipping)}.</> : '. Cenu dopravy obchod ve svém feedu neuvádí, ověřte ji v košíku.'}
+        {c && diff && pct !== null && (
+          c.kind === 'next_offer' ? <> Další nejlevnější nabídka stejného zboží{nextShop && <> je v obchodě {nextShop}</>} za {formatCzk(c.price)}{c.sameDelivery ? ' včetně dopravy' : ''}, rozdíl je {diff} ({pct} %).{(c.shopsCompared ?? 0) > 1 && <> Porovnali jsme {c.shopsCompared} {plural(c.shopsCompared!, ['obchod', 'obchody', 'obchodů'])}, které zboží se stejným EAN prodávají.</>}</>
+          : c.kind === 'last_check' ? (c.days ? <> Průměrná cena v tomto obchodě za posledních {c.days} dní byla {formatCzk(c.price)}, teď je o {diff} ({pct} %) nižší.</> : <> Při předchozí kontrole stálo {formatCzk(c.price)}, cena tedy klesla o {diff} ({pct} %).</>)
+          : <> Obchod uvádí původní cenu {formatCzk(c.price)}, sleva je {diff} ({pct} %).{c.days ? <> Že zboží opravdu stálo víc, potvrzuje naše historie cen za {c.days} dní.</> : <> Jak dlouho zboží za původní cenu stálo, zatím ověřit neumíme, proto má sleva z ceníku u nás menší váhu než srovnání s jinými obchody.</>}</>
+        )}
+        {d.lowDays && d.lowDays >= 14 && <> Podle našich denních kontrol jde o nejnižší cenu za posledních {d.lowDays} dní.</>}
+      </p>
+      {live && cat && rank !== null && peers.length >= 3 && median !== null && rank <= Math.ceil(peers.length / 2) && (
+        <p>
+          V kategorii {facetIndexable('kategorie', cat.slug) ? <a href={`/kategorie/${cat.slug}/`}>{cat.name}</a> : cat.name} je to {rank === 1 ? <b>největší sleva</b> : <>{rank}. největší sleva</>} {zPrep(peers.length)} {peers.length} akcí se srovnatelnou cenou; polovina z nich je zlevněná aspoň o {median} %.
+        </p>
+      )}
+      {live && (
+        <p>
+          {d.expiresAt ? <>Akce platí do {formatDateTime(d.expiresAt)}.</> : <>Obchod konec akce neuvádí, cena se může změnit kdykoli.</>}
+          {d.checkedAt && <> Naposledy jsme ji ověřili {formatDateTime(d.checkedAt)}, nabídky obchodů kontrolujeme několikrát denně.</>}
+          {' '}Chcete-li počkat na nižší cenu, <a href={`/hlidani/?q=${encodeURIComponent(d.title.split(/\s+/).slice(0, 4).join(' '))}`}>nastavte si hlídání</a>.
+        </p>
+      )}
+      {guide && guideCat && facetIndexable('kategorie', guideCat.slug) && <p>Na co si dát pozor při nákupu: <a href={`/kategorie/${guideCat.slug}/#rady`}>jak nakupovat {guide.acc} ve slevě</a>.</p>}
+    </div>
+  </section>
+)}

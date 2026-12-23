@@ -10,7 +10,9 @@ import ShopLogo from '@/components/ShopLogo.astro';
 import { couponBadge, couponShopIndexable, couponShops, couponTerms, couponText, endDay, endedCoupons, liveCoupons, monthYear, relatedCouponShops } from '@/lib/coupons';
 import { BUILD_NOW, FEED, USING_SAMPLE } from '@/lib/deals';
 import { isLive, sortDeals } from '@/lib/ranking';
-import { formatDate } from '@/lib/format';
+import { formatDate, plural as pl } from '@/lib/format';
+import { CATEGORIES } from '@/data/catalog';
+import { facetIndexable } from '@/lib/facets';
 
 export function getStaticPaths() {
   return couponShops.map((s) => ({ params: { shop: s.shop.slug } }));
@@ -59,6 +61,24 @@ const jsonLd = indexable
   : undefined;
 const FIRST = 30; // long lists (a wine shop has 200 promotions) open the rest on request
 const watch = `/hlidani/?q=${encodeURIComponent(shop.name)}`;
+// "v kostce": what kinds of offers the shop runs and what it sells, from the live coupons and deals
+const kinds = { pct: 0, czk: 0, ship: 0, other: 0 };
+for (const d of live) { const b = couponBadge(d); if (/%/.test(b)) kinds.pct++; else if (/^−.*Kč$/.test(b)) kinds.czk++; else if (b === 'Doprava zdarma') kinds.ship++; else kinds.other++; }
+const pcts = live.map(pctOf).filter((p) => p > 0).sort((a, b) => a - b);
+const medianPct = pcts.length ? pcts[Math.floor(pcts.length / 2)]! : null;
+const newest = live.map((d) => d.createdAt).sort().at(-1);
+const catNames = (() => {
+  const n = new Map<string, number>();
+  for (const d of deals) { const c = CATEGORIES.find((x) => x.slug === d.category); const top = c?.parent ?? c?.slug; if (top) n.set(top, (n.get(top) ?? 0) + 1); }
+  return [...n].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([slug]) => CATEGORIES.find((x) => x.slug === slug)!).filter(Boolean);
+})();
+const kindText = [
+  kinds.pct && `${kinds.pct} ${pl(kinds.pct, ['procentní sleva', 'procentní slevy', 'procentních slev'])}`,
+  kinds.czk && `${kinds.czk} ${pl(kinds.czk, ['sleva v korunách', 'slevy v korunách', 'slev v korunách'])}`,
+  kinds.ship && `${kinds.ship}× doprava zdarma`,
+  kinds.other && `${kinds.other} ${pl(kinds.other, ['jiná akce', 'jiné akce', 'jiných akcí'])} (dárky, výprodeje, balíčky)`,
+].filter(Boolean) as string[];
+const andList = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} a ${xs.at(-1)}` : xs[0] ?? '');
 ---
 <Base title={title} description={description} canonical={indexable ? `/kupony/${slug}/` : null} noindex={!indexable} active="kupony" jsonLd={jsonLd}>
   <Crumbs items={crumbs} />
@@ -103,6 +123,32 @@ const watch = `/hlidani/?q=${encodeURIComponent(shop.name)}`;
           <section aria-labelledby="h-ended" class="sec">
             <h2 id="h-ended" class="sec-h">Nedávno skončené</h2>
             <ol class="coupons">{ended.map((d) => <li><CouponCard deal={d} /></li>)}</ol>
+          </section>
+        )}
+
+        {live.length > 0 && (
+          <section aria-labelledby="h-about" class="panel sec shop-about">
+            <h2 id="h-about">Slevy v {shop.name} v kostce</h2>
+            <dl class="kv">
+              <dt>Platné nabídky</dt><dd>{live.length}{codes > 0 && `, z toho ${codes} s kódem`}</dd>
+              {best && <><dt>Nejvyšší sleva</dt><dd>{best}</dd></>}
+              {medianPct !== null && pcts.length >= 3 && <><dt>Typická sleva</dt><dd>{medianPct} %</dd></>}
+              {freeShipping && <><dt>Doprava zdarma</dt><dd>ano, s podmínkami u nabídky</dd></>}
+              {soonest && <><dt>Nejbližší konec platnosti</dt><dd>{formatDate(soonest)}</dd></>}
+              {newest && <><dt>Nejnovější nabídka přidána</dt><dd>{formatDate(newest)}</dd></>}
+              {deals.length > 0 && <><dt>Zlevněné zboží</dt><dd><a href={`/obchod/${slug}/`}>{deals.length} {pl(deals.length, ['akce', 'akce', 'akcí'])}</a></dd></>}
+            </dl>
+            <div class="prose">
+              <p>
+                {kindText.length > 0 && <>Složení platných nabídek: {andList(kindText)}. </>}
+                {catNames.length > 0 && <>Ze zlevněného zboží sledujeme v {shop.name} nejvíc akcí {catNames.length === 1 ? 'v kategorii' : 'v kategoriích'} {catNames.map((c, i) => <>{i === 0 ? '' : i === catNames.length - 1 ? ' a ' : ', '}{facetIndexable('kategorie', c.slug) ? <a href={`/kategorie/${c.slug}/`}>{c.name}</a> : c.name}</>)}. </>}
+                {ended.length > 0 && <>Nedávno skončené nabídky necháváme níže, ať je vidět, jaké slevy obchod dává opakovaně.</>}
+              </p>
+              <p>
+                Slevový kód se zadává v košíku před zaplacením a většinou ho nejde kombinovat s jinou slevou ani použít na už odeslanou objednávku.
+                Při nákupu na internetu můžete jako spotřebitel od smlouvy odstoupit bez udání důvodu do 14 dnů od převzetí zboží; když zboží vrátíte, obchod vrací zaplacenou cenu po slevě.
+              </p>
+            </div>
           </section>
         )}
 

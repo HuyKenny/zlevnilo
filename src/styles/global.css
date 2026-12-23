@@ -3361,3 +3361,49 @@ p {
 .more-links small {
   color: var(--c-text-2);
 }
+.facet-about ul.guide {
+  margin-top: 8px;
+  padding-left: 20px;
+  color: var(--c-text-2);
+  line-height: 24px;
+}
+.facet-about ul.guide li + li {
+  margin-top: 6px;
+}
+.facet-about .guide-when {
+  margin-top: 10px;
+  color: var(--c-text-2);
+  line-height: 24px;
+}
+.verdict .prose {
+  margin-top: 12px;
+  color: var(--c-text-2);
+  line-height: 24px;
+}
+.verdict .prose p + p {
+  margin-top: 10px;
+}
+.verdict a,
+.shop-about a {
+  color: var(--c-green-ink);
+}
+.shop-about .prose {
+  margin-top: 12px;
+  color: var(--c-text-2);
+  line-height: 24px;
+}
+.shop-about .prose p + p {
+  margin-top: 10px;
+}
+.shop-about dl.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin-top: 12px;
+}
+.shop-about dl.kv dt {
+  color: var(--c-text-2);
+}
+.shop-about dl.kv dd {
+  font-weight: 600;
+}

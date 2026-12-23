@@ -276,3 +276,13 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
   - Dokud nikdo nehlasuje (`priceMode`), řadí se záložky podle ceny: titulky a H1 `/nejzhavejsi/` a `/trendy/`
     to říkají, `/trendy/` (řazení podle %) je pak noindex, protože je to stejný seznam jako `/vyprodej/`.
   - `facetDeals` má cache v rámci buildu (detail akce se ptá na počty pro odkazy).
+- **Třetí kolo, hustší texty (23. 12.):**
+  - Průvodci kategorií `src/data/category-guides.ts` (ručně psané, jen obecně ověřitelná fakta: zákon, štítky,
+    normy; nic o podmínkách konkrétního obchodu) → „Jak nakupovat … ve slevě“ v `FacetAbout` (kotva `#rady`).
+  - Detail akce: `DealVerdict.astro` „Je to výhodná cena?“: cena a doprava, srovnání podle druhu, nejnižší
+    cena za N dní, pořadí v kategorii (jen horní polovina, nízké pořadí nic neříká, medián nafukují slevy
+    z ceníků), platnost, odkaz na rady kategorie.
+  - `/kupony/<obchod>/`: „Slevy v X v kostce“ (počty, nejvyšší a typická sleva, konec platnosti, složení
+    nabídek, kategorie zboží, práva spotřebitele).
+  - **Past: pojmenované entity ve feedech** (`&aacute;`, `&scaron;`): parser je dřív měnil na mezeru („Zlat
+    edice“). Opraveno v `parse.ts` (`decodeNamed`), 34 rozbitých popisů v D1 vyprázdněno, import je doplní.

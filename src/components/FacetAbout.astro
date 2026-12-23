@@ -8,6 +8,7 @@ import { formatCzk, plural } from '@/lib/format';
 import { priceView } from '@/lib/price-view';
 import { BUILD_NOW } from '@/lib/deals';
 import { couponShopIndexable } from '@/lib/coupons';
+import { CATEGORY_GUIDES } from '@/data/category-guides';
 
 interface Props { type: Exclude<FacetType, 'kupony' | 'zdarma'>; slug: string; name: string }
 const { type, slug, name } = Astro.props;
@@ -21,6 +22,7 @@ const subcats = (type === 'kategorie'
   ? CATEGORIES.filter((c) => c.parent === slug && facetIndexable('kategorie', c.slug)).map((c) => ({ slug: c.slug, name: c.name }))
   : st.cats.filter((c) => facetIndexable('kategorie', c.slug))).slice(0, 5);
 const top = st.top;
+const guide = type === 'kategorie' ? CATEGORY_GUIDES[slug] : undefined;
 const topPv = top ? priceView(top, BUILD_NOW) : null;
 const coupons = type === 'obchod' && couponShopIndexable(slug);
 const list = (items: { slug: string; name: string }[], base: string) => items.map((x, i) => ({ ...x, href: `/${base}/${x.slug}/`, sep: i === 0 ? '' : i === items.length - 1 ? ' a ' : ', ' }));
@@ -44,6 +46,13 @@ const list = (items: { slug: string; name: string }[], base: string) => items.ma
       {subcats.length > 0 && <p>{type === 'kategorie' ? 'Podkategorie' : 'Nejvíc akcí je v kategoriích'}: {list(subcats, 'kategorie').map((c) => <>{c.sep}<a href={c.href}>{c.name}</a></>)}.</p>}
       {coupons && <p>Slevové kódy do {name} máme zvlášť na stránce <a href={`/kupony/${slug}/`}>slevové kódy {name}</a>.</p>}
     </div>
+    {guide && (
+      <>
+        <h3 id="rady">Jak nakupovat {guide.acc} ve slevě</h3>
+        <ul class="guide">{guide.tips.map((t) => <li>{t}</li>)}</ul>
+        <p class="guide-when"><b>Kdy bývají slevy největší:</b> {guide.when}</p>
+      </>
+    )}
     <h3>Časté otázky</h3>
     <dl class="faq">
       {top && topPv?.price && topPv.badge && (
