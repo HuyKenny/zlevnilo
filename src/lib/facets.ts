@@ -1,4 +1,5 @@
-import { BRANDS, CATEGORIES, SHOPS } from '@/data/catalog';
+import { CATEGORIES, SHOPS } from '@/data/catalog';
+import { ALL_BRANDS, brandInfo } from './brands';
 import { ADULT_CATEGORY, ADULT_DEALS, BUILD_NOW, DEALS, USING_SAMPLE, isAdultShop, isNetworkCoupon } from './deals';
 import { isLive, saving, sortDeals } from './ranking';
 import { monthYear } from './coupons';
@@ -9,6 +10,7 @@ export type FacetType = 'kategorie' | 'obchod' | 'znacka' | 'kupony' | 'zdarma';
 
 /** A facet page is indexable only with enough live deals to be useful (thin pages stay noindex and out of the sitemap). */
 export const MIN_LIVE_FOR_INDEX = 2;
+export const MIN_LIVE_FOR_BRAND = 3;
 
 const inCat = (d: Deal, slug: string) => d.category === slug || CATEGORIES.find((c) => c.slug === d.category)?.parent === slug;
 
@@ -41,7 +43,8 @@ function computeFacetDeals(type: FacetType, slug: string): Deal[] {
 
 export function facetIndexable(type: FacetType, slug = ''): boolean {
   if (USING_SAMPLE || facetAdult(type, slug)) return false;
-  return facetDeals(type, slug).filter((d) => isLive(d, BUILD_NOW)).length >= MIN_LIVE_FOR_INDEX;
+  // brand pages from feed brands: one or two products of a brand make a thin page, three is the bar
+  return facetDeals(type, slug).filter((d) => isLive(d, BUILD_NOW)).length >= (type === 'znacka' ? MIN_LIVE_FOR_BRAND : MIN_LIVE_FOR_INDEX);
 }
 
 export interface FacetMeta { name: string; title: string; h1: string; lead: string; description: string; crumbs: { name: string; href?: string }[] }
@@ -85,7 +88,7 @@ export function facetStats(type: FacetType, slug = ''): FacetStats {
     minPrice: prices.length ? Math.min(...prices) : null,
     freeShipping: live.filter((d) => d.shipping === 0).length,
     shops: topCounts(live.map((d) => { const s = SHOPS.find((x) => x.slug === d.shop); return s && { slug: s.slug, name: s.name, n: 1 }; })),
-    brands: topCounts(live.map((d) => { const b = d.brand ? BRANDS.find((x) => x.slug === d.brand) : undefined; return b && { slug: b.slug, name: b.name, n: 1 }; })),
+    brands: topCounts(live.map((d) => { const b = brandInfo(d.brand); return b && { slug: b.slug, name: b.name, n: 1 }; })),
     cats: topCounts(live.map((d) => { const c = CATEGORIES.find((x) => x.slug === d.category); return c && { slug: c.slug, name: c.name, n: 1 }; })),
     top: pcts[0]?.d ?? null,
   };
@@ -109,7 +112,7 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
       description: st.live
         ? `${st.live} ${plural(st.live, AKCE)} v kategorii ${c.name} z ${st.shops.length} obchodů${st.maxPct && st.maxPct >= 5 ? `, slevy až −${st.maxPct} %` : ''}. Ceny ověřené proti dalším obchodům, nové akce několikrát denně.`
         : `Akce a slevy v kategorii ${c.name}. Ceny ověřené proti dalším obchodům, hlasování komunity.`,
-      crumbs: [{ name: 'Zlevnilo', href: '/' }, ...(parent ? [{ name: parent.name, href: `/kategorie/${parent.slug}/` }] : []), { name: c.name }],
+      crumbs: [{ name: 'Zlevnilo', href: '/' }, { name: 'Kategorie', href: '/kategorie/' }, ...(parent ? [{ name: parent.name, href: `/kategorie/${parent.slug}/` }] : []), { name: c.name }],
     };
   }
   if (type === 'obchod') {
@@ -129,7 +132,7 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
     };
   }
   if (type === 'znacka') {
-    const b = BRANDS.find((x) => x.slug === slug);
+    const b = brandInfo(slug);
     if (!b) return null;
     const st = facetStats(type, slug);
     return {
@@ -140,7 +143,7 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
       description: st.live
         ? `${st.live} ${plural(st.live, AKCE)} na ${b.name} z ${st.shops.length} českých e-shopů${st.maxPct && st.maxPct >= 5 ? `, slevy až −${st.maxPct} %` : ''}. Ceny porovnané s dalšími obchody.`
         : `Slevy na ${b.name}: akce z českých e-shopů s porovnáním cen.`,
-      crumbs: [{ name: 'Zlevnilo', href: '/' }, { name: 'Značky' }, { name: b.name }],
+      crumbs: [{ name: 'Zlevnilo', href: '/' }, { name: 'Značky', href: '/znacky/' }, { name: b.name }],
     };
   }
   if (type === 'kupony') {
@@ -166,5 +169,5 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
 export const facetSlugs: Record<'kategorie' | 'obchod' | 'znacka', string[]> = {
   kategorie: CATEGORIES.map((c) => c.slug),
   obchod: SHOPS.map((s) => s.slug),
-  znacka: BRANDS.map((b) => b.slug),
+  znacka: ALL_BRANDS.map((b) => b.slug),
 };

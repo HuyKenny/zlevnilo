@@ -10,7 +10,7 @@ import Icon from '@/components/Icon.astro';
 import { DEALS, BUILD_NOW } from '@/lib/deals';
 import { isLive, sortDeals } from '@/lib/ranking';
 import { fold } from '@/lib/format';
-import { CATEGORIES, SHOPS, BRANDS } from '@/data/catalog';
+import { CATEGORIES, SHOPS } from '@/data/catalog';
 
 // Client-side search over the static cards (no server, no per-search cost). Capped so the page stays light;
 // beyond a few hundred deals this moves to a prebuilt index (Pagefind) – see docs/provoz.md.
@@ -18,7 +18,7 @@ const CAP = 400;
 const list = sortDeals(DEALS, 'vse', BUILD_NOW).slice(0, CAP);
 const parentOf = (c: string) => CATEGORIES.find((x) => x.slug === c)?.parent ?? '';
 const words = (d: (typeof list)[number]) =>
-  fold([d.title, d.ean, d.summary, SHOPS.find((s) => s.slug === d.shop)?.name, BRANDS.find((b) => b.slug === d.brand)?.name, CATEGORIES.find((c) => c.slug === d.category)?.name, d.code].filter(Boolean).join(' '));
+  fold([d.title, d.ean, d.summary, SHOPS.find((s) => s.slug === d.shop)?.name, d.brandName, CATEGORIES.find((c) => c.slug === d.category)?.name, d.code].filter(Boolean).join(' '));
 ---
 <Base title="Hledat akce" description="Hledání v akcích a kupónech." noindex>
   <section class="hero">

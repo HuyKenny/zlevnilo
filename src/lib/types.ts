@@ -34,7 +34,10 @@ export interface Deal {
   /** Shipping in haléře: 0 = free, null/undefined = unknown (never shown as free). */
   shipping?: number | null;
   shop: string;
+  /** Brand slug (/znacka/<slug>/). */
   brand?: string;
+  /** Brand name as the feed writes it (cleaned by src/lib/brand-name.ts). */
+  brandName?: string;
   category: string;
   author: string;
   createdAt: string;

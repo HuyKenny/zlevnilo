@@ -18,7 +18,8 @@ import { priceView } from '@/lib/price-view';
 import { typo, formatDateTime, formatCzk, clipWords } from '@/lib/format';
 import { isLive } from '@/lib/ranking';
 import { NOTICES, MEDICINE_ADVICE } from '@/lib/notice';
-import { shopBySlug, categoryBySlug, brandBySlug } from '@/data/catalog';
+import { shopBySlug, categoryBySlug } from '@/data/catalog';
+import { brandInfo } from '@/lib/brands';
 import type { Deal } from '@/lib/types';
 
 export function getStaticPaths() {
@@ -30,16 +31,17 @@ const live = isLive(d, BUILD_NOW);
 const shop = shopBySlug(d.shop);
 const cat = categoryBySlug(d.category);
 const parent = cat?.parent ? categoryBySlug(cat.parent) : null;
-const brand = d.brand ? brandBySlug(d.brand) : null;
+const brand = brandInfo(d.brand) ?? null;
 const img = imageSrc(d.image, 400);
 const comments = COMMENTS.filter((c) => c.dealId === d.id);
 // related: live deals from the same category, then the same brand, then the parent category
 const adult = isAdult(d);
 const related = (adult ? ADULT_DEALS : FEED).filter((x) => x.id !== d.id && isLive(x, BUILD_NOW))
-  .map((x) => ({ x, s: (x.category === d.category ? 3 : 0) + (d.brand && x.brand === d.brand ? 2 : 0) + (parent && categoryBySlug(x.category)?.parent === parent.slug ? 1 : 0) }))
+  .map((x) => ({ x, s: (x.category === d.category ? 3 : 0) + (d.brand && x.brand === d.brand ? 2 : 0) + (parent && categoryBySlug(x.category)?.parent === parent.slug ? 1 : 0) + (x.shop === d.shop ? 0.5 : 0) }))
   .filter((r) => r.s > 0)
   .sort((a, b) => b.s - a.s || b.x.temperature - a.x.temperature)
-  .slice(0, live ? 3 : 5)
+  // 6 / 8 cards (was 3 / 5, 23. 12.): every deal page passes visitors and crawlers on to its neighbours, not only to listings
+  .slice(0, live ? 6 : 8)
   .map((r) => r.x);
 // links to the pages that rank for "<category> v akci", "akce <shop>", "<shop> slevový kód": indexable ones only
 const liveIn = (t: 'kategorie' | 'obchod' | 'znacka', slug: string) => facetDeals(t, slug).filter((x) => isLive(x, BUILD_NOW)).length;

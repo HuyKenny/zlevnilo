@@ -3,7 +3,8 @@ import path from 'node:path';
 import type { Comment, Deal, Discussion } from './types';
 import { slugify } from './format';
 import { temperatureOf } from './ranking';
-import { SHOPS } from '@/data/catalog';
+import { BRANDS, SHOPS } from '@/data/catalog';
+import { brandSlug } from './brand-name';
 
 /**
  * Build-time data source.
@@ -64,8 +65,12 @@ export const ALL_DEALS: Deal[] = file.deals.map((r) => {
     ? { ...r.comparison, checkedAt: r.comparison.checkedAt ?? ago(r.comparison.ageMin ?? 0) }
     : null;
   if (comparison) delete (comparison as { ageMin?: number }).ageMin;
+  // deals.brand holds the feed's brand name (older rows: a slug such as "jbl"); pages use the slug, cards and texts the name
+  const bslug = r.brand ? brandSlug(r.brand) : '';
   return {
     ...r,
+    brand: bslug || undefined,
+    brandName: bslug ? (BRANDS.find((b) => b.slug === bslug)?.name ?? r.brand) : undefined,
     slug: r.slug && /^[a-z0-9-]+$/.test(r.slug) ? r.slug : slugify(r.title),
     createdAt,
     expiresAt: r.expiresAt ?? (r.expiresInMin ? ahead(r.expiresInMin) : null),
