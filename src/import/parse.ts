@@ -58,10 +58,33 @@ const unescape = (v: unknown): string => {
 };
 const str = (v: unknown) => unescape(v).trim();
 /** Product names: some feeds escape twice ("Light &amp;amp; Sterilised"); one more pass is safe because pages escape on output. */
-const name = (v: unknown) => { const s = str(v); return /&(amp|quot|apos|lt|gt|#\d+|#x[0-9a-f]+);/i.test(s) ? decodeRefs(s) : s; };
+const name = (v: unknown) => { const s = str(v); return decodeNamed(/&(amp|quot|apos|lt|gt|#\d+|#x[0-9a-f]+);/i.test(s) ? decodeRefs(s) : s); };
 const https = (u: string) => (/^https:\/\//i.test(u) ? u : null);
 
-const NAMED: Record<string, string> = { nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', bdquo: '„', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', laquo: '«', raquo: '»', deg: '°', times: '×', bull: '•', middot: '·', reg: '®', trade: '™', copy: '©', euro: '€' };
+const NAMED: Record<string, string> = {
+  nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', shy: '', zwnj: '', zwj: '', ndash: '–', mdash: '—', minus: '−', hellip: '…',
+  bdquo: '„', ldquo: '“', rdquo: '”', sbquo: '‚', lsquo: '‘', rsquo: '’', laquo: '«', raquo: '»', deg: '°', times: '×',
+  divide: '÷', plusmn: '±', micro: 'µ', bull: '•', middot: '·', reg: '®', trade: '™', copy: '©', euro: '€', cent: '¢',
+  pound: '£', yen: '¥', sect: '§', para: '¶', ordm: 'º', ordf: 'ª', sup1: '¹', sup2: '²', sup3: '³', frac12: '½',
+  frac14: '¼', frac34: '¾', permil: '‰', prime: '′', Prime: '″', larr: '←', rarr: '→', uarr: '↑', darr: '↓', harr: '↔',
+  iexcl: '¡', iquest: '¿', szlig: 'ß', aelig: 'æ', AElig: 'Æ', oslash: 'ø', Oslash: 'Ø', eth: 'ð', ETH: 'Ð', thorn: 'þ',
+  THORN: 'Þ', oelig: 'œ', OElig: 'Œ', lstrok: 'ł', Lstrok: 'Ł', dstrok: 'đ', Dstrok: 'Đ', check: '✓', hearts: '♥',
+  amp: '&', quot: '"', apos: "'", lt: '<', gt: '>',
+};
+// accented letters by rule: "&aacute;" á, "&scaron;" š, "&uring;" ů, "&Ecaron;" Ě, "&lcaron;" ľ, "&odblac;" ő (HTML4 + HTML5
+// names). Feeds write them as named entities (4kids, bambule, Dr.Max…): dropping them left "Zlat edice" (22. 12. 2026).
+const MARKS: Record<string, string> = { acute: '\u0301', grave: '\u0300', circ: '\u0302', tilde: '\u0303', uml: '\u0308', ring: '\u030a', cedil: '\u0327', caron: '\u030c', dblac: '\u030b', ogon: '\u0328', dot: '\u0307' };
+const namedEntity = (n: string): string | undefined => {
+  const hit = NAMED[n] ?? NAMED[n.toLowerCase()];
+  if (hit !== undefined) return hit;
+  const m = n.match(/^([a-z])(acute|grave|circ|tilde|uml|ring|cedil|caron|dblac|ogon|dot)$/i);
+  if (!m) return undefined;
+  const c = `${m[1]}${MARKS[m[2]!.toLowerCase()]}`.normalize('NFC');
+  return c.length === 1 ? c : undefined; // only letters that really exist precomposed
+};
+/** Named HTML entities → characters; unknown names stay as they are (`unknown`) or become a space. */
+export const decodeNamed = (s: string, unknown: 'keep' | 'space' = 'keep') =>
+  s.replace(/&([a-z][a-z0-9]{1,9});/gi, (m, n: string) => namedEntity(n) ?? (unknown === 'keep' ? m : ' '));
 /**
  * Feed description → plain text that is safe to show: tags dropped (block tags become paragraph breaks), entities
  * decoded once more (many feeds escape HTML inside the XML), links/e-mails/phone numbers removed, cut at a sentence
@@ -75,7 +98,7 @@ export function cleanDescription(raw: unknown, max = 1200): string | null {
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6]|\/tr|li)\b[^>]*>/gi, '\n')
     .replace(/<[^>]{0,500}>/g, ' ')
-    .replace(/&([a-z]{2,8});/gi, (m, n: string) => NAMED[n.toLowerCase()] ?? ' ')
+    .replace(/&([a-z][a-z0-9]{1,9});/gi, (m, n: string) => namedEntity(n) ?? ' ')
     .replace(/https?:\/\/\S+|www\.\S+/gi, ' ')
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, ' ')
     .replace(/(\+?420)?\s?\d{3}\s?\d{3}\s?\d{3}\b/g, ' ')

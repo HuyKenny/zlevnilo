@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bestDescription, descriptionScore, stripShopTalk } from '../../src/import/describe';
-import { cleanDescription } from '../../src/import/parse';
+import { cleanDescription, decodeNamed } from '../../src/import/parse';
 
 const real =
   'Kulmofén Sencor SHS 9100RS kombinuje fén a kulmu v jednom přístroji. Rotační kartáč se otáčí oběma směry, takže vlny vytvoříte na obě strany hlavy. ' +
@@ -13,6 +13,13 @@ describe('feed description → plain text', () => {
     expect(t).not.toMatch(/<|&lt;|https?:|@|777/);
     expect(t).toContain('Výkon 1 000 W a ionizace');
     expect(t.split('\n\n').length).toBeGreaterThan(1);
+  });
+  it('decodes named accented letters instead of dropping them (feeds write "&aacute;", "&scaron;")', () => {
+    const raw = 'Zlat&aacute; edice je p&#345;ipravena p&aacute;nem Kouzeln&iacute;kem. Obsah balen&iacute;: kouzeln&aacute; h&#367;lka, &Scaron;a&scaron;ek, sloven&scaron;tina, &uring;, &Ecaron;, &lcaron;, -7&deg;C, &amp;eacute; a&nbsp;dal&scaron;&iacute;ch 150 trik&uring;.';
+    const t = cleanDescription(raw)!;
+    expect(t).toContain('Zlatá edice je připravena pánem Kouzelníkem');
+    expect(t).toContain('kouzelná hůlka, Šašek, slovenština, ů, Ě, ľ, -7°C, é a dalších 150 triků.');
+    expect(decodeNamed('Garmin VENU&reg; X1 &foo;')).toBe('Garmin VENU® X1 &foo;');
   });
   it('cuts at a sentence end and ignores stubs', () => {
     expect(cleanDescription(real.repeat(5))!.length).toBeLessThanOrEqual(1200);
