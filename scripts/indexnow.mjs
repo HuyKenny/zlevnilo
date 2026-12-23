@@ -14,11 +14,24 @@ const prevFile = process.argv[2];
 const before = prevFile && existsSync(prevFile) ? parse(readFileSync(prevFile, 'utf8')) : new Map();
 const urls = [...now].filter(([u, lm]) => before.get(u) !== lm).map(([u]) => u).slice(0, 10_000);
 if (!urls.length) { console.log('indexnow: nothing new'); process.exit(0); }
-const res = await fetch('https://api.indexnow.org/indexnow', {
+// right after `wrangler pages deploy` the new files take a little while to reach every edge: until the key file
+// answers, IndexNow says 403, so wait for it and retry
+const keyUrl = `https://${HOST}/${key}.txt`;
+for (let i = 0; i < 12; i++) {
+  const r = await fetch(`${keyUrl}?t=${Date.now()}`, { signal: AbortSignal.timeout(10_000) }).then((x) => (x.ok ? x.text() : ''), () => '');
+  if (r.trim() === key) break;
+  await new Promise((ok) => setTimeout(ok, 10_000));
+}
+const submit = () => fetch('https://api.indexnow.org/indexnow', {
   method: 'POST',
   headers: { 'content-type': 'application/json; charset=utf-8' },
-  body: JSON.stringify({ host: HOST, key, keyLocation: `https://${HOST}/${key}.txt`, urlList: urls }),
+  body: JSON.stringify({ host: HOST, key, keyLocation: keyUrl, urlList: urls }),
   signal: AbortSignal.timeout(30_000),
 }).catch((e) => ({ status: String(e) }));
+let res = await submit();
+for (let i = 0; i < 3 && res.status === 403; i++) {
+  await new Promise((ok) => setTimeout(ok, 30_000));
+  res = await submit();
+}
 // 200 = accepted, 202 = accepted while the key is being checked; anything else is logged, never fails the deploy
 console.log(`indexnow: ${urls.length} URLs → ${res.status}`);
