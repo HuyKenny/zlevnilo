@@ -134,6 +134,9 @@ for (const f of feeds) {
   }
 }
 
+const mem = (label: string) => console.log(`memory ${label}: heap ${Math.round(process.memoryUsage().heapUsed / 2 ** 20)} MB, rss ${Math.round(process.memoryUsage().rss / 2 ** 20)} MB`);
+mem(`after parsing (${offers.length} offers kept, ${Object.keys(preparedSnap).length} in the snapshot)`);
+
 // 2) evaluate against the previous snapshot
 const ignoreList = new Set(SHOPS.filter((x) => x.ignoreListPrice).map((x) => x.slug));
 const share = new Map([...listShare(offers), ...preparedShare]); // prepared shops: share over all their usable offers
@@ -419,8 +422,17 @@ console.log(`coupons: ${couponKeys.size} from the networks (${coupons.filter((c)
 const byKind = allCands.reduce<Record<string, number>>((a, c) => ((a[c.reason] = (a[c.reason] ?? 0) + 1), a), {});
 console.log(`by kind: ${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(', ')}`);
 console.log(`shops whose struck prices are ignored (>40 % "on sale" or set in catalog): ${[...share].filter(([k, v]) => v > 0.4 || ignoreList.has(k)).map(([k, v]) => `${k} ${Math.round(v * 100)} %`).join(', ') || '-'}`);
-const withHist = Object.values(prev).filter((e) => e.h).length;
-console.log(`price history: ${withHist} of ${Object.keys(prev).length} offers; by days ≥7: ${Object.values(prev).filter((e) => (e.h?.days ?? 0) >= 7).length}, ≥14: ${Object.values(prev).filter((e) => (e.h?.days ?? 0) >= 14).length}`);
+let prevN = 0, withHist = 0, hist7 = 0, hist14 = 0;
+for (const k in prev) {
+  prevN++;
+  const d = prev[k]!.h?.days;
+  if (d === undefined) continue;
+  withHist++;
+  if (d >= 7) hist7++;
+  if (d >= 14) hist14++;
+}
+console.log(`price history: ${withHist} of ${prevN} offers; by days ≥7: ${hist7}, ≥14: ${hist14}`);
+mem('at the end');
 // score = percent × √(Kč saved) × trust × lowest-price × demand × brand (see scoreOf)
 for (const r of rows)
   console.log(`  ${String(r.quality).padStart(5)} ${r.comp_kind.padEnd(10)} −${String(r.pct).padStart(2)} %  ${kc(r.price).padStart(12)}  t${r.why.trust} l${r.why.low} d${r.why.demand} b${r.why.brand}${r.low_days ? ` low${r.low_days}d` : ''}  ${r.shop.padEnd(8)} ${r.category.padEnd(16)} ${r.title.slice(0, 70)}`);

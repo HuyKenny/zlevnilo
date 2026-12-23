@@ -15,12 +15,16 @@ export function readSnapshot(file: string): Snapshot {
   const buf = zlib.gunzipSync(fs.readFileSync(file));
   if (buf[0] === 0x7b) return JSON.parse(buf.toString('utf8')) as Snapshot; // legacy JSON
   const snap: Snapshot = {};
+  // millions of lines share a handful of run timestamps: one string per timestamp instead of one per line (~150 MB)
+  const stamps = new Map<string, string>();
   for (let a = 0, b = buf.indexOf(10); a < buf.length; a = b + 1, b = buf.indexOf(10, a)) {
     if (b < 0) b = buf.length;
     if (b === a) continue;
     const [k, price, ship, seenAt, typ, days, lo1, lo2, blk] = buf.toString('utf8', a, b).split('\t');
     if (!k || !price) continue;
-    const e: SnapEntry = { price: Number(price), shipping: ship ? Number(ship) : null, seenAt: seenAt ?? '' };
+    let at = stamps.get(seenAt ?? '');
+    if (at === undefined) stamps.set(seenAt ?? '', (at = seenAt ?? ''));
+    const e: SnapEntry = { price: Number(price), shipping: ship ? Number(ship) : null, seenAt: at };
     if (typ && days) e.h = { typ: Number(typ), days: Number(days), lo1: Number(lo1), lo2: Number(lo2) || 0, blk: Number(blk) };
     snap[k] = e;
   }

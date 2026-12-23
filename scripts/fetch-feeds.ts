@@ -213,7 +213,10 @@ async function main() {
   const byShop = new Map<string, { shop: Shop; urls: string[] }>();
   for (const j of jobs) byShop.set(j.shop.slug, { shop: j.shop, urls: [...(byShop.get(j.shop.slug)?.urls ?? []), j.url] });
   const now = new Date();
-  await pool([...byShop.values()], WORKERS, async ({ shop, urls }) => {
+  // feeds a shop host refused (403/429: Shoptet and others throttle many fast requests from one cloud IP) get a second,
+  // slow pass at the end, one at a time; 23. 12. 2026 the runner got 403 from 166 shops that answer Malina fine
+  const refused: { shop: Shop; urls: string[] }[] = [];
+  const fetchShop = async ({ shop, urls }: { shop: Shop; urls: string[] }, lastTry: boolean) => {
     const t0 = Date.now();
     const file = path.join(OUT, `${shop.slug}.jsonl.gz`);
     const tmp = `${file}.tmp`;
@@ -254,6 +257,10 @@ async function main() {
     // keep the previous file when this run failed or shrank suspiciously (half-broken feed export)
     if ((error && st.offers === 0) || st.offers === 0 || (prev > 50 && st.offers < prev * 0.5)) {
       fs.rmSync(tmp, { force: true });
+      if (!lastTry && st.offers === 0 && /HTTP (403|429)/.test(error ?? '')) {
+        refused.push({ shop, urls });
+        return;
+      }
       const why = error ?? (st.offers === 0 ? 'no usable offers' : `shrank ${prev} → ${st.offers}`);
       report[shop.slug] = { ...(report[shop.slug] as object), lastError: why, lastErrorAt: now.toISOString() };
       log(`${shop.slug}: FAILED (${why}), previous file kept`);
@@ -261,8 +268,18 @@ async function main() {
     }
     fs.renameSync(tmp, file);
     report[shop.slug] = { kept: st.offers, skipped: st.skipped, ...(partial || error ? { partial: partial ?? error } : {}), items: st.items, noCzk: st.czkMiss, otherHost: st.hostMiss, mb: +(st.bytes / 1048576).toFixed(1), seconds, at: now.toISOString() };
-    log(`${shop.slug}: ${st.offers} offers of ${st.items} items in ${seconds}s${partial || error ? ` (cut: ${partial ?? error})` : ''}`);
-  });
+    log(`${shop.slug}: ${st.offers} offers of ${st.items} items in ${seconds}s${partial || error ? ` (cut: ${partial ?? error})` : ''}${lastTry ? ' (second pass)' : ''}`);
+  };
+  await pool([...byShop.values()], WORKERS, (j) => fetchShop(j, false));
+  if (refused.length) {
+    log(`${refused.length} feeds refused the first pass (403/429): second pass one by one`);
+    const RETRY_GAP_MS = Number(process.env.FEED_RETRY_GAP_MS ?? 4000);
+    await new Promise((r) => setTimeout(r, RETRY_GAP_MS * 5));
+    for (const j of refused.splice(0)) {
+      await fetchShop(j, true);
+      await new Promise((r) => setTimeout(r, RETRY_GAP_MS));
+    }
+  }
   fs.writeFileSync(reportFile, JSON.stringify(report, null, 1));
 }
 

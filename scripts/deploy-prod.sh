@@ -21,7 +21,10 @@ if [[ "${1:-}" != "--quick" ]]; then node scripts/fetch-coupons.ts || echo "fetc
 # the cached copy
 if [[ "${1:-}" != "--quick" ]]; then node scripts/ad-value.ts || echo "ad-value failed, previous values kept"; fi
 if [[ -f data/snapshot/ad-value.json && ! -f src/data/generated/ad-value.json ]]; then mkdir -p src/data/generated && cp data/snapshot/ad-value.json src/data/generated/; fi
-if [[ "${1:-}" != "--quick" ]]; then node --max-old-space-size=4096 scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-160}" --show-codes --apply-remote; fi
+# the import holds ~5 M feed offers plus their price history: heap = machine RAM minus 2.5 GB for gunzip buffers and
+# the rest of the system (GitHub runner 16 GB → ~13.5 GB; it ran out at a fixed 4 GB on 23. 12. 2026), never below 4 GB
+heap_mb=$(awk '/MemTotal/ {m = int($2 / 1024) - 2560; print (m < 4096 ? 4096 : m)}' /proc/meminfo 2>/dev/null || echo 4096)
+if [[ "${1:-}" != "--quick" ]]; then echo "import heap: ${heap_mb} MB"; node --max-old-space-size="$heap_mb" scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-160}" --show-codes --apply-remote; fi
 # alert e-mails queued by the import: sent by the site itself (provider key lives only in Pages secrets)
 if [[ "${1:-}" != "--quick" && -n "${CRON_SECRET:-}" ]]; then
   curl -fsS -m 120 -X POST -H "authorization: Bearer ${CRON_SECRET}" https://zlevnilo.cz/api/cron/outbox || echo "outbox send failed, rows stay queued"
