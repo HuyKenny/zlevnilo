@@ -77,7 +77,7 @@ async function ehub(): Promise<Coupon[]> {
       const till = day(v.validTill);
       if (till && till < today) continue;
       const shop = shopOf(String(v.destinationUrl ?? ''));
-      if (!shop?.ehub) continue;
+      if (!shop?.ehub || shop.noCoupons) continue;
       const text = clean(v.rules);
       if (text.length < 6) continue;
       const url = landing(shop, String(v.destinationUrl ?? ''));
@@ -90,7 +90,7 @@ async function ehub(): Promise<Coupon[]> {
 async function cj(): Promise<Coupon[]> {
   const key = process.env.CJ_API_KEY;
   if (!key) throw new Error('CJ_API_KEY not set');
-  const ours = new Map(SHOPS.filter((s) => s.cj).map((s) => [s.cj!, s]));
+  const ours = new Map(SHOPS.filter((s) => s.cj && !s.noCoupons).map((s) => [s.cj!, s]));
   const parser = new XMLParser({ processEntities: false, parseTagValue: false, isArray: (n) => n === 'link' });
   const out: Coupon[] = [];
   for (let page = 1; page <= 30; page++) {
@@ -165,7 +165,7 @@ async function dg(): Promise<Coupon[]> {
   const token = login.token ?? login.access_token ?? login.data?.token;
   if (!token) throw new Error('login without token');
   mask(token);
-  const ours = new Map(SHOPS.filter((s) => s.dg).map((s) => [s.dg!.c, s]));
+  const ours = new Map(SHOPS.filter((s) => s.dg && !s.noCoupons).map((s) => [s.dg!.c, s]));
   const out: Coupon[] = [];
   for (let page = 1; page <= 30; page++) {
     const d = await post(`/coupons/filter?page=${page}&per-page=100`, { ad_channel_id: DG_CHANNEL_ID, from_joined_campaigns: true, filter: [{ validity: { eq: 'present' } }] }, token);

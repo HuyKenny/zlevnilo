@@ -1,5 +1,5 @@
 // Downloads the products of every CJ shop in the catalog into data/feeds/cj/<shop>.jsonl.gz (one Offer per line).
-//   node scripts/fetch-cj.ts                 all CJ shops
+//   node scripts/fetch-cj.ts                 all CJ shops, the longest-unrefreshed first, within FETCH_CJ_BUDGET_MIN
 //   node scripts/fetch-cj.ts notino albi     only these shops
 //   FETCH_LIMIT=300 node scripts/fetch-cj.ts albi   small sample for local work
 // Needs CJ_API_KEY and CJ_CID in the environment (shared CJ account; values live in local/CI secrets, never in the repo).
@@ -17,6 +17,11 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'data/feeds/cj');
 const LIMIT = Number(process.env.FETCH_LIMIT ?? 0);
 const SHOP_BUDGET_MS = Number(process.env.FETCH_SHOP_BUDGET_S ?? 1800) * 1000;
+// Whole run: the nightly job has 240 min for CJ, the shops' feeds, the import and the build. With every joined CJ shop in
+// the catalog (24. 12. 2026) one night is not enough for all of them, so the run takes the shops in order of their last
+// good fetch (never fetched first) and stops starting new ones after this budget; the rest keep yesterday's file and
+// come first next night.
+const RUN_BUDGET_MS = Number(process.env.FETCH_CJ_BUDGET_MIN ?? 110) * 60_000;
 const { CJ_API_KEY, CJ_CID } = process.env;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -181,10 +186,27 @@ async function main() {
   if (!CJ_API_KEY || !CJ_CID) throw new Error('CJ_API_KEY and CJ_CID must be set');
   const only = process.argv.slice(2);
   // in the order given on the command line (small shops first gives early results)
-  const shops = only.length ? only.map((x) => SHOPS.find((s) => s.slug === x && s.cj)).filter((s) => s !== undefined) : SHOPS.filter((s) => s.cj);
   fs.mkdirSync(OUT, { recursive: true });
-  const report: { shop: string; ok: boolean; offers: number; error?: string; seconds?: number }[] = [];
-  for (const shop of shops) {
+  const rp = path.join(OUT, 'fetch-report.json');
+  type Row = { shop: string; ok: boolean; offers: number; error?: string; seconds?: number; at?: string };
+  const old = fs.existsSync(rp) ? (JSON.parse(fs.readFileSync(rp, 'utf8')).shops as Row[]) : [];
+  // last good fetch per shop: the report's own time, else the file's age (reports before 24. 12. had no per-shop time)
+  const lastOk = (slug: string) => {
+    const r = old.find((x) => x.shop === slug);
+    if (r?.ok && r.at) return Date.parse(r.at);
+    const f = path.join(OUT, `${slug}.jsonl.gz`);
+    return fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0;
+  };
+  const shops = only.length
+    ? only.map((x) => SHOPS.find((s) => s.slug === x && s.cj)).filter((s) => s !== undefined)
+    : SHOPS.filter((s) => s.cj).sort((a, b) => lastOk(a.slug) - lastOk(b.slug));
+  const report: Row[] = [];
+  const runStart = Date.now();
+  for (const [i, shop] of shops.entries()) {
+    if (!only.length && Date.now() - runStart > RUN_BUDGET_MS) {
+      log(`run budget used: ${shops.length - i} shops keep their previous file and go first next time`);
+      break;
+    }
     const dest = path.join(OUT, `${shop.slug}.jsonl.gz`);
     const prev = fs.existsSync(dest) ? countLines(dest) : 0;
     const t0 = Date.now();
@@ -201,15 +223,13 @@ async function main() {
       fs.renameSync(tmp, dest);
       const seconds = Math.round((Date.now() - t0) / 1000);
       log(`${shop.slug}: ${offers.length} offers in ${seconds}s (struck price on ${offers.filter((o) => o.listPrice !== null).length}, EAN on ${offers.filter((o) => o.ean).length})`);
-      report.push({ shop: shop.slug, ok: true, offers: offers.length, seconds });
+      report.push({ shop: shop.slug, ok: true, offers: offers.length, seconds, at: new Date().toISOString() });
     } catch (e) {
       if (String(e).includes('403')) refusing = true;
       log(`${shop.slug}: FAILED (${(e as Error).message}) — keeping previous file (${prev} offers)`);
       report.push({ shop: shop.slug, ok: false, offers: prev, error: (e as Error).message });
     }
   }
-  const rp = path.join(OUT, 'fetch-report.json');
-  const old = fs.existsSync(rp) ? (JSON.parse(fs.readFileSync(rp, 'utf8')).shops as typeof report) : [];
   const merged = new Map(old.map((r) => [r.shop, r]));
   for (const r of report) merged.set(r.shop, r);
   fs.writeFileSync(rp, JSON.stringify({ at: new Date().toISOString(), shops: [...merged.values()] }, null, 1));
