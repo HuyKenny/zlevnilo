@@ -35,6 +35,16 @@ describe('Heureka feed', () => {
     expect(l.coupon?.included).toBe(true);
     expect(effectivePrice(l)).toBe(l.price);
   });
+  it('reads the Heureka SALES_VOUCHER code with VOUCHER_PRICE as a code not in the price', () => {
+    const x = '<SHOP><SHOPITEM><ITEM_ID>314027</ITEM_ID><PRODUCTNAME><![CDATA[Funko POP! Kaiju]]></PRODUCTNAME><URL>https://www.smarty.cz/a-4p271861</URL>'
+      + '<PRICE_VAT><![CDATA[599]]></PRICE_VAT><SALES_VOUCHER><CODE><![CDATA[EXTRA30]]></CODE></SALES_VOUCHER><VOUCHER_PRICE><![CDATA[419]]></VOUCHER_PRICE></SHOPITEM>'
+      + '<SHOPITEM><ITEM_ID>2</ITEM_ID><PRODUCTNAME>B</PRODUCTNAME><URL>https://www.smarty.cz/b</URL><PRICE_VAT>500</PRICE_VAT><SALES_VOUCHER><CODE>X</CODE></SALES_VOUCHER><VOUCHER_PRICE>500</VOUCHER_PRICE></SHOPITEM></SHOP>';
+    const [a, b] = parseHeureka(x, 'smarty');
+    expect(a!.price).toBe(59900);
+    expect(a!.coupon).toEqual({ code: 'EXTRA30', amount: 18000, percent: null, included: false });
+    expect(effectivePrice(a!)).toBe(41900);
+    expect(b!.coupon).toBeNull(); // a "voucher price" that saves nothing is no code
+  });
   it('flags opened/used items as not new', () => {
     const l = parseHeureka(read('heureka-legenio.xml'), 'legenio').find((x) => x.offerId === 'L75290-R')!;
     expect(l.isNew).toBe(false);

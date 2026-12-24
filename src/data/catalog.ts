@@ -14,7 +14,9 @@ import DG from './shops-dognet.json' with { type: 'json' };
 export const SHOPS: Shop[] = ([
   // Alza's own affiliate program (Kenny 21. 12. 2026): 18 category feeds from affiliate.alza.cz, links with idp + banner_id
   { slug: 'alza', name: 'Alza.cz', domain: 'alza.cz', hosts: ['www.alza.cz', 'alza.cz'], defaultCategory: 'elektronika', linkParams: { idp: '9648', banner_id: '145760' } },
-  { slug: 'smarty', name: 'Smarty.cz', domain: 'smarty.cz', hosts: ['www.smarty.cz'] },
+  // Smarty (24. 12. 2026): feed from eHub (dotidot Heureka), links through AffiliatePort offer 776 (3.9 %, allows comparators
+  // and content sites; the eHub campaign bars coupon sites). Smarty allows one network per partner: AP, as on slozpc.
+  { slug: 'smarty', name: 'Smarty.cz', domain: 'smarty.cz', hosts: ['www.smarty.cz'], ap: { o: '776', deep: 'deep_link' }, noCoupons: true, defaultCategory: 'elektronika' },
   { slug: 'bscom', name: 'BScom', domain: 'bscom.cz', hosts: ['www.bscom.cz'] },
   { slug: 'legenio', name: 'Legenio', domain: 'legenio.cz', hosts: ['www.legenio.cz'] },
   { slug: 'pompo', name: 'Pompo', domain: 'pompo.cz', hosts: ['pompo.cz', 'www.pompo.cz'] },

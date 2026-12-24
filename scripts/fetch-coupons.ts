@@ -120,7 +120,7 @@ async function cj(): Promise<Coupon[]> {
 
 /** AffiliatePort: the public coupon board of AffiliateClub (no key), only offers that are shops in our catalog. */
 async function ap(): Promise<Coupon[]> {
-  const ours = new Map(SHOPS.filter((s) => s.ap).map((s) => [s.ap!.o, s]));
+  const ours = new Map(SHOPS.filter((s) => s.ap && !s.noCoupons).map((s) => [s.ap!.o, s]));
   const res = await fetch('https://board.affiliateclub.cz/api/public/coupons', { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const list = (await res.json()) as Record<string, unknown>[];

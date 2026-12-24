@@ -172,6 +172,11 @@ export function heurekaItem(it: Item, shop: string): Offer | null {
   // Optional extension used by some affiliate feeds: VOUCHER code with the price AFTER the voucher in PRICE_VAT.
   const vCode = str(it.VOUCHER_CODE);
   const list = parseMoney(str(it.PRICE_VAT_ORIGINAL)); // non-standard; null in plain Heureka feeds
+  // Heureka's own voucher elements (Smarty): <SALES_VOUCHER><CODE> + <VOUCHER_PRICE> = price after the code, PRICE_VAT
+  // stays the price without it, so the code is NOT in the price and counts as the difference
+  const svCode = str((it.SALES_VOUCHER as Item | undefined)?.CODE);
+  const svPrice = parseMoney(str(it.VOUCHER_PRICE));
+  const salesVoucher = svCode && svPrice != null && svPrice > 0 && svPrice < price ? { code: svCode, amount: price - svPrice, percent: null, included: false } : null;
   return {
     shop,
     offerId: str(it.ITEM_ID) || url,
@@ -187,7 +192,7 @@ export function heurekaItem(it: Item, shop: string): Offer | null {
     image: https(str(it.IMGURL)),
     description: cleanDescription(it.DESCRIPTION),
     category: str(it.CATEGORYTEXT) || null,
-    coupon: vCode ? { code: vCode, amount: parseMoney(str(it.VOUCHER_AMOUNT)), percent: null, included: str(it.VOUCHER_INCLUDED) !== '0' } : null,
+    coupon: vCode ? { code: vCode, amount: parseMoney(str(it.VOUCHER_AMOUNT)), percent: null, included: str(it.VOUCHER_INCLUDED) !== '0' } : salesVoucher,
   };
 }
 
