@@ -21,7 +21,7 @@ const SHOP_BUDGET_MS = Number(process.env.FETCH_SHOP_BUDGET_S ?? 1800) * 1000;
 // the catalog (24. 12. 2026) one night is not enough for all of them, so the run takes the shops in order of their last
 // good fetch (never fetched first) and stops starting new ones after this budget; the rest keep yesterday's file and
 // come first next night.
-const RUN_BUDGET_MS = Number(process.env.FETCH_CJ_BUDGET_MIN ?? 110) * 60_000;
+const RUN_BUDGET_MS = Number(process.env.FETCH_CJ_BUDGET_MIN ?? 150) * 60_000;
 const { CJ_API_KEY, CJ_CID } = process.env;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

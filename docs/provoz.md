@@ -91,6 +91,24 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
   zbylé obchody zkusí jednou a nechají si včerejší soubor, první úspěšná odpověď opakování zase zapne. Spouštění
   z Maliny kvůli zpoždění Kenny nechce (14. 11.).
 
+## Všichni partneři, u kterých jsme schválení (od 24. 12. 2026, Kenny)
+Kenny: „dej tam vždy všechny partnery, kde jsme joined… nejlepší nabídky musí být na webu."
+- **Každý schválený program je obchod v katalogu**, i když dnes nemá kupón ani feed: akce, kterou vloží návštěvník,
+  dostane náš odkaz a kupóny se objeví, jakmile je síť má. Generují to skripty ve workspace `scripts/zlevnilo/`:
+  `ehub-shops.py` (jen eHub záznamy feedů, dávky `data/feeds/probe1.json`, `probe2.json`…), `ap-shops.py`,
+  `dognet-shops.py` a nově `cj-shops.py` (→ `src/data/shops-cj.json`). Ručně psané obchody v `catalog.ts` mají přednost.
+- **„Jen produkty" (`noCoupons`)**: program zakazuje kupónové weby (eHub restrikce „Propagace na kupónových webech",
+  AffiliatePort bez typu 9/19, ale se srovnávači 20 nebo obsahovými weby 12). Obchod má produkty a ceny, ale
+  `fetch-coupons.ts` pro něj nestahuje kupóny žádné sítě. Smarty: feed z eHubu, odkaz přes AffiliatePort 776
+  (Smarty dovoluje jedinou síť na partnera). Kódy přímo ve feedu (Heureka `SALES_VOUCHER` + `VOUCHER_PRICE`) se
+  u produktu ukazují.
+- **CJ**: vyřazená tržiště a srovnávače (Allegro, Aukro, OnBuy, iprice), B2B Farnell, Picasee. Obchody nad 150 tis.
+  produktů (Martinus, XXXLutz, VidaXL, Factcool, Answear, Bezvasport, Argos) čekají, až se po prvních nocích změří
+  paměť importu (`cj-shops.py --max=…`). `fetch-cj.ts` bere obchody od nejdéle neobnoveného a po 150 minutách
+  (`FETCH_CJ_BUDGET_MIN`) další nezačne; zbytek má včerejší soubor a jde první příští noc.
+- **Feedy eHubu API nevydá**: URL dodává Kenny z panelu (nový záznam do `credentials/.zlevnilo-feeds.json` mezi
+  eHub záznamy, `fetch-feeds.ts --probe` → další `probeN.json`, `ehub-shops.py`, `set-feeds-secret.sh`).
+
 ## eHub obchody (od 21. 12. 2026)
 323 obchodů z eHubu (`src/data/shops-ehub.json`: název, doména, a_bid kampaně – vše veřejné). Feedy (Google Merchant nebo Heureka)
 stahuje `scripts/fetch-feeds.ts` proudově po položkách, 4 souběžně, s pojistkami: jen https a veřejné hosty, kontrola každého
