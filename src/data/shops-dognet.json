@@ -1,6 +1,32 @@
 {
  "shops": [
   {
+   "slug": "180celsius",
+   "name": "180celsius.com",
+   "domain": "180celsius.com",
+   "hosts": [
+    "180celsius.com",
+    "www.180celsius.com"
+   ],
+   "dg": {
+    "c": "6293"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "4fstore",
+   "name": "4fstore.cz (voucher publisher)",
+   "domain": "4fstore.cz",
+   "hosts": [
+    "4fstore.cz",
+    "www.4fstore.cz"
+   ],
+   "dg": {
+    "c": "6161"
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "4home",
    "name": "4Home.cz",
    "domain": "4home.cz",
@@ -183,6 +209,19 @@
    "defaultCategory": "elektronika"
   },
   {
+   "slug": "bonprix",
+   "name": "Bonprix.cz",
+   "domain": "bonprix.cz",
+   "hosts": [
+    "bonprix.cz",
+    "www.bonprix.cz"
+   ],
+   "dg": {
+    "c": "2819"
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "bubulakovo",
    "name": "Bubulákovo.cz",
    "domain": "bubulakovo.cz",
@@ -274,6 +313,32 @@
    "defaultCategory": "moda"
   },
   {
+   "slug": "colorland",
+   "name": "Colorland.com",
+   "domain": "colorland.com",
+   "hosts": [
+    "colorland.com",
+    "www.colorland.com"
+   ],
+   "dg": {
+    "c": "2363"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "craftiry",
+   "name": "Craftiry.com",
+   "domain": "craftiry.com",
+   "hosts": [
+    "craftiry.com",
+    "www.craftiry.com"
+   ],
+   "dg": {
+    "c": "5743"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
    "slug": "cricksydog",
    "name": "Cricksydog.cz",
    "domain": "cricksydog.cz",
@@ -285,6 +350,19 @@
     "c": "733"
    },
    "defaultCategory": "zvirata"
+  },
+  {
+   "slug": "croatiarevealed",
+   "name": "Croatiarevealed.com",
+   "domain": "croatiarevealed.com",
+   "hosts": [
+    "croatiarevealed.com",
+    "www.croatiarevealed.com"
+   ],
+   "dg": {
+    "c": "721"
+   },
+   "defaultCategory": "potraviny"
   },
   {
    "slug": "cropp",
@@ -432,6 +510,19 @@
    "adult": true
   },
   {
+   "slug": "electrolux",
+   "name": "Electrolux.cz",
+   "domain": "electrolux.cz",
+   "hosts": [
+    "electrolux.cz",
+    "www.electrolux.cz"
+   ],
+   "dg": {
+    "c": "527"
+   },
+   "defaultCategory": "domaci-spotrebice"
+  },
+  {
    "slug": "elmich",
    "name": "Elmich",
    "domain": "elmich.cz",
@@ -469,6 +560,19 @@
     "c": "2001"
    },
    "defaultCategory": "domaci-spotrebice"
+  },
+  {
+   "slug": "emp-shop",
+   "name": "EMP-shop.cz",
+   "domain": "emp-shop.cz",
+   "hosts": [
+    "emp-shop.cz",
+    "www.emp-shop.cz"
+   ],
+   "dg": {
+    "c": "1807"
+   },
+   "defaultCategory": "moda"
   },
   {
    "slug": "enervit",
@@ -534,6 +638,19 @@
     "c": "1471"
    },
    "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "fera24",
+   "name": "Fera24.cz",
+   "domain": "fera24.cz",
+   "hosts": [
+    "fera24.cz",
+    "www.fera24.cz"
+   ],
+   "dg": {
+    "c": "5169"
+   },
+   "defaultCategory": "zvirata"
   },
   {
    "slug": "fexi",
@@ -783,6 +900,19 @@
    "defaultCategory": "dum-zahrada"
   },
   {
+   "slug": "imunoklub",
+   "name": "Imunoklub.cz",
+   "domain": "imunoklub.cz",
+   "hosts": [
+    "imunoklub.cz",
+    "www.imunoklub.cz"
+   ],
+   "dg": {
+    "c": "1813"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
    "slug": "incacollagen",
    "name": "Incacollagen.cz",
    "domain": "incacollagen.cz",
@@ -965,6 +1095,19 @@
    "defaultCategory": "dum-zahrada"
   },
   {
+   "slug": "lapielshop",
+   "name": "Lapielshop.com",
+   "domain": "lapielshop.com",
+   "hosts": [
+    "lapielshop.com",
+    "www.lapielshop.com"
+   ],
+   "dg": {
+    "c": "5677"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
    "slug": "lovesexshop",
    "name": "Lovesexshop.cz",
    "domain": "lovesexshop.cz",
@@ -1057,6 +1200,32 @@
    "defaultCategory": "hracky"
   },
   {
+   "slug": "mangooutlet",
+   "name": "Mangooutlet.com",
+   "domain": "mangooutlet.com",
+   "hosts": [
+    "mangooutlet.com",
+    "www.mangooutlet.com"
+   ],
+   "dg": {
+    "c": "6239"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "mannavita",
+   "name": "Mannavita.com",
+   "domain": "mannavita.com",
+   "hosts": [
+    "mannavita.com",
+    "www.mannavita.com"
+   ],
+   "dg": {
+    "c": "5897"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
    "slug": "medvidkovehracky",
    "name": "Medvidkovehracky.cz",
    "domain": "medvidkovehracky.cz",
@@ -1146,6 +1315,31 @@
     "c": "5771"
    },
    "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "mobilfox",
+   "name": "cz.mobilfox.com",
+   "domain": "cz.mobilfox.com",
+   "hosts": [
+    "cz.mobilfox.com"
+   ],
+   "dg": {
+    "c": "5091"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "mohito",
+   "name": "Mohito.com",
+   "domain": "mohito.com",
+   "hosts": [
+    "mohito.com",
+    "www.mohito.com"
+   ],
+   "dg": {
+    "c": "2547"
+   },
+   "defaultCategory": "moda"
   },
   {
    "slug": "moonjewellery",
@@ -1276,6 +1470,19 @@
     "c": "6137"
    },
    "defaultCategory": "auto-moto"
+  },
+  {
+   "slug": "odimon",
+   "name": "Odimon.cz",
+   "domain": "odimon.cz",
+   "hosts": [
+    "odimon.cz",
+    "www.odimon.cz"
+   ],
+   "dg": {
+    "c": "483"
+   },
+   "defaultCategory": "sport"
   },
   {
    "slug": "olaola",
@@ -1603,6 +1810,19 @@
    "defaultCategory": "dum-zahrada"
   },
   {
+   "slug": "shirttuning",
+   "name": "Shirttuning.cz",
+   "domain": "shirttuning.cz",
+   "hosts": [
+    "shirttuning.cz",
+    "www.shirttuning.cz"
+   ],
+   "dg": {
+    "c": "1483"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
    "slug": "sixtol",
    "name": "Sixtol.cz",
    "domain": "sixtol.cz",
@@ -1773,6 +1993,32 @@
    "defaultCategory": "elektronika"
   },
   {
+   "slug": "symprove",
+   "name": "Symprove.cz",
+   "domain": "symprove.cz",
+   "hosts": [
+    "symprove.cz",
+    "www.symprove.cz"
+   ],
+   "dg": {
+    "c": "5309"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "tamaris",
+   "name": "Tamaris.com",
+   "domain": "tamaris.com",
+   "hosts": [
+    "tamaris.com",
+    "www.tamaris.com"
+   ],
+   "dg": {
+    "c": "1993"
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "tera",
    "name": "Tera.cz",
    "domain": "tera.cz",
@@ -1926,6 +2172,58 @@
     "c": "5951"
    },
    "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "watchclick",
+   "name": "Watchclick.com",
+   "domain": "watchclick.com",
+   "hosts": [
+    "watchclick.com",
+    "www.watchclick.com"
+   ],
+   "dg": {
+    "c": "549"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "wolt",
+   "name": "Wolt.com",
+   "domain": "wolt.com",
+   "hosts": [
+    "wolt.com",
+    "www.wolt.com"
+   ],
+   "dg": {
+    "c": "1023"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "worldwidesimcard",
+   "name": "Worldwidesimcard.com",
+   "domain": "worldwidesimcard.com",
+   "hosts": [
+    "worldwidesimcard.com",
+    "www.worldwidesimcard.com"
+   ],
+   "dg": {
+    "c": "5567"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "xupe",
+   "name": "Xupe.cz",
+   "domain": "xupe.cz",
+   "hosts": [
+    "www.xupe.cz",
+    "xupe.cz"
+   ],
+   "dg": {
+    "c": "5649"
+   },
+   "defaultCategory": "elektronika"
   },
   {
    "slug": "zarovky",

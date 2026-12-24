@@ -1,6 +1,62 @@
 {
  "shops": [
   {
+   "slug": "4stamp",
+   "name": "4stamp.eu",
+   "domain": "4stamp.eu",
+   "hosts": [
+    "4stamp.eu",
+    "www.4stamp.eu"
+   ],
+   "ap": {
+    "o": "1785",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "8a",
+   "name": "8a.cz",
+   "domain": "8a.cz",
+   "hosts": [
+    "8a.cz",
+    "www.8a.cz"
+   ],
+   "ap": {
+    "o": "1885",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport"
+  },
+  {
+   "slug": "adidas",
+   "name": "Adidas.cz",
+   "domain": "adidas.cz",
+   "hosts": [
+    "adidas.cz",
+    "www.adidas.cz"
+   ],
+   "ap": {
+    "o": "1775",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "ador",
+   "name": "Ador.com",
+   "domain": "ador.com",
+   "hosts": [
+    "ador.com",
+    "www.ador.com"
+   ],
+   "ap": {
+    "o": "1743",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "aeg",
    "name": "AEG.cz",
    "domain": "aeg.cz",
@@ -139,6 +195,21 @@
     "deep": "deep_link"
    },
    "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "appsumo",
+   "name": "AppSumo",
+   "domain": "appsumo.com",
+   "hosts": [
+    "appsumo.com",
+    "www.appsumo.com"
+   ],
+   "ap": {
+    "o": "1951",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "elektronika",
+   "noCoupons": true
   },
   {
    "slug": "autodoc",
@@ -294,6 +365,20 @@
    "defaultCategory": "moda"
   },
   {
+   "slug": "calzedonia",
+   "name": "Calzedonia.com",
+   "domain": "calzedonia.com",
+   "hosts": [
+    "calzedonia.com",
+    "www.calzedonia.com"
+   ],
+   "ap": {
+    "o": "1274",
+    "deep": null
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "candlemania",
    "name": "Candlemania.cz",
    "domain": "candlemania.cz",
@@ -317,6 +402,34 @@
    ],
    "ap": {
     "o": "1887",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "cheapoair",
+   "name": "CheapOAir.com",
+   "domain": "cheapoair.com",
+   "hosts": [
+    "cheapoair.com",
+    "www.cheapoair.com"
+   ],
+   "ap": {
+    "o": "2001",
+    "deep": null
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "chicme",
+   "name": "Chicme.com",
+   "domain": "chicme.com",
+   "hosts": [
+    "chicme.com",
+    "www.chicme.com"
+   ],
+   "ap": {
+    "o": "1368",
     "deep": "sub_id5"
    },
    "defaultCategory": "moda"
@@ -378,6 +491,48 @@
    "defaultCategory": "sport"
   },
   {
+   "slug": "darienzo",
+   "name": "D'Arienzo",
+   "domain": "darienzo.us.com",
+   "hosts": [
+    "darienzo.us.com",
+    "www.darienzo.us.com"
+   ],
+   "ap": {
+    "o": "1965",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "delonghi",
+   "name": "DeLonghi",
+   "domain": "delonghi.com",
+   "hosts": [
+    "delonghi.com",
+    "www.delonghi.com"
+   ],
+   "ap": {
+    "o": "1154",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "potraviny"
+  },
+  {
+   "slug": "diesel",
+   "name": "Diesel.com",
+   "domain": "diesel.com",
+   "hosts": [
+    "diesel.com",
+    "www.diesel.com"
+   ],
+   "ap": {
+    "o": "1740",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "domo-elektro",
    "name": "DOMO-ELEKTRO.cz",
    "domain": "domo-elektro.cz",
@@ -418,6 +573,20 @@
     "deep": "sub_id5"
    },
    "defaultCategory": "sport"
+  },
+  {
+   "slug": "ekouaer",
+   "name": "EKOUAER",
+   "domain": "ekouaer.com",
+   "hosts": [
+    "ekouaer.com",
+    "www.ekouaer.com"
+   ],
+   "ap": {
+    "o": "2002",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
   },
   {
    "slug": "ekster",
@@ -532,6 +701,20 @@
    "defaultCategory": "sport"
   },
   {
+   "slug": "f-secure",
+   "name": "F-secure",
+   "domain": "f-secure.com",
+   "hosts": [
+    "f-secure.com",
+    "www.f-secure.com"
+   ],
+   "ap": {
+    "o": "1983",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
    "slug": "fastketo",
    "name": "FastKeto.fit",
    "domain": "fastketo.fit",
@@ -560,6 +743,20 @@
    "defaultCategory": "dum-zahrada"
   },
   {
+   "slug": "fielmann",
+   "name": "Fielmann.cz",
+   "domain": "fielmann.cz",
+   "hosts": [
+    "fielmann.cz",
+    "www.fielmann.cz"
+   ],
+   "ap": {
+    "o": "1253",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
+  },
+  {
    "slug": "filsonstore",
    "name": "FILSONstore.cz",
    "domain": "filsonstore.cz",
@@ -586,6 +783,48 @@
     "deep": "deep_link"
    },
    "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "flora100",
+   "name": "Flora100.cz",
+   "domain": "flora100.cz",
+   "hosts": [
+    "flora100.cz",
+    "www.flora100.cz"
+   ],
+   "ap": {
+    "o": "1861",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "florea",
+   "name": "Florea.cz",
+   "domain": "florea.cz",
+   "hosts": [
+    "florea.cz",
+    "www.florea.cz"
+   ],
+   "ap": {
+    "o": "768",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "floreana",
+   "name": "Floreana.cz",
+   "domain": "floreana.cz",
+   "hosts": [
+    "floreana.cz",
+    "www.floreana.cz"
+   ],
+   "ap": {
+    "o": "1860",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "sluzby"
   },
   {
    "slug": "foreo",
@@ -628,6 +867,34 @@
     "deep": "sub_id5"
    },
    "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "garlo",
+   "name": "Garlo.cz",
+   "domain": "garlo.cz",
+   "hosts": [
+    "garlo.cz",
+    "www.garlo.cz"
+   ],
+   "ap": {
+    "o": "1587",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "geekbuying",
+   "name": "Geekbuying.com",
+   "domain": "geekbuying.com",
+   "hosts": [
+    "geekbuying.com",
+    "www.geekbuying.com"
+   ],
+   "ap": {
+    "o": "1220",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
   },
   {
    "slug": "getyourguide",
@@ -838,6 +1105,21 @@
    "defaultCategory": "dum-zahrada"
   },
   {
+   "slug": "infobus",
+   "name": "Infobus.eu",
+   "domain": "infobus.eu",
+   "hosts": [
+    "infobus.eu",
+    "www.infobus.eu"
+   ],
+   "ap": {
+    "o": "1359",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby",
+   "noCoupons": true
+  },
+  {
    "slug": "inpenezenky",
    "name": "Inpenezenky.cz",
    "domain": "inpenezenky.cz",
@@ -848,6 +1130,34 @@
    "ap": {
     "o": "1190",
     "deep": "deep_link"
+   },
+   "defaultCategory": "moda"
+  },
+  {
+   "slug": "intelligentlabs",
+   "name": "Intelligentlabs",
+   "domain": "cz.intelligentlabs.org",
+   "hosts": [
+    "cz.intelligentlabs.org"
+   ],
+   "ap": {
+    "o": "1333",
+    "deep": "deep_link"
+   },
+   "defaultCategory": "krasa-zdravi",
+   "noCoupons": true
+  },
+  {
+   "slug": "intimissimi",
+   "name": "Intimissimi.com",
+   "domain": "intimissimi.com",
+   "hosts": [
+    "intimissimi.com",
+    "www.intimissimi.com"
+   ],
+   "ap": {
+    "o": "1279",
+    "deep": null
    },
    "defaultCategory": "moda"
   },
@@ -1061,6 +1371,20 @@
    "defaultCategory": "moda"
   },
   {
+   "slug": "lapert",
+   "name": "Lapert",
+   "domain": "lapert.cz",
+   "hosts": [
+    "lapert.cz",
+    "www.lapert.cz"
+   ],
+   "ap": {
+    "o": "1949",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "hracky"
+  },
+  {
    "slug": "lego",
    "name": "Lego.com",
    "domain": "lego.com",
@@ -1085,6 +1409,20 @@
    "ap": {
     "o": "1166",
     "deep": "deep_link"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "loberon",
+   "name": "Loberon.cz",
+   "domain": "loberon.cz",
+   "hosts": [
+    "loberon.cz",
+    "www.loberon.cz"
+   ],
+   "ap": {
+    "o": "1820",
+    "deep": "sub_id5"
    },
    "defaultCategory": "dum-zahrada"
   },
@@ -1130,6 +1468,20 @@
    "defaultCategory": "sport"
   },
   {
+   "slug": "marcopolohotels",
+   "name": "Marco Polo Hotels",
+   "domain": "marcopolohotels.com",
+   "hosts": [
+    "marcopolohotels.com",
+    "www.marcopolohotels.com"
+   ],
+   "ap": {
+    "o": "1996",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
    "slug": "massivo",
    "name": "Massivo.cz",
    "domain": "massivo.cz",
@@ -1156,6 +1508,20 @@
     "deep": "sub_id5"
    },
    "defaultCategory": "moda"
+  },
+  {
+   "slug": "myheritage",
+   "name": "MyHeritage DNA",
+   "domain": "myheritage.com",
+   "hosts": [
+    "myheritage.com",
+    "www.myheritage.com"
+   ],
+   "ap": {
+    "o": "1927",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
   },
   {
    "slug": "mytrip",
@@ -1311,6 +1677,48 @@
    "defaultCategory": "sluzby"
   },
   {
+   "slug": "omanair",
+   "name": "Oman Air",
+   "domain": "omanair.com",
+   "hosts": [
+    "omanair.com",
+    "www.omanair.com"
+   ],
+   "ap": {
+    "o": "1910",
+    "deep": null
+   },
+   "defaultCategory": "sluzby"
+  },
+  {
+   "slug": "oneplus",
+   "name": "OnePlus",
+   "domain": "oneplus.com",
+   "hosts": [
+    "oneplus.com",
+    "www.oneplus.com"
+   ],
+   "ap": {
+    "o": "1948",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "elektronika"
+  },
+  {
+   "slug": "ooni",
+   "name": "Ooni",
+   "domain": "eu.ooni.com",
+   "hosts": [
+    "eu.ooni.com"
+   ],
+   "ap": {
+    "o": "2019",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "potraviny",
+   "noCoupons": true
+  },
+  {
    "slug": "ottocast",
    "name": "Ottocast",
    "domain": "ottocast.com",
@@ -1378,6 +1786,34 @@
     "deep": null
    },
    "defaultCategory": "moda"
+  },
+  {
+   "slug": "parfumdreams",
+   "name": "Parfumdreams",
+   "domain": "parfumdreams.cz",
+   "hosts": [
+    "parfumdreams.cz",
+    "www.parfumdreams.cz"
+   ],
+   "ap": {
+    "o": "1798",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "patpat",
+   "name": "PatPat.com",
+   "domain": "patpat.com",
+   "hosts": [
+    "patpat.com",
+    "www.patpat.com"
+   ],
+   "ap": {
+    "o": "1386",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "hracky"
   },
   {
    "slug": "pelago",
@@ -1506,6 +1942,19 @@
    "defaultCategory": "sluzby"
   },
   {
+   "slug": "roborock",
+   "name": "Roborock",
+   "domain": "cz.roborock.com",
+   "hosts": [
+    "cz.roborock.com"
+   ],
+   "ap": {
+    "o": "1922",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
    "slug": "roseskingdom",
    "name": "Roseskingdom.cz",
    "domain": "roseskingdom.cz",
@@ -1543,6 +1992,20 @@
    ],
    "ap": {
     "o": "1726",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "dum-zahrada"
+  },
+  {
+   "slug": "senetic",
+   "name": "Senetic.cz",
+   "domain": "senetic.cz",
+   "hosts": [
+    "senetic.cz",
+    "www.senetic.cz"
+   ],
+   "ap": {
+    "o": "953",
     "deep": "sub_id5"
    },
    "defaultCategory": "dum-zahrada"
@@ -1632,6 +2095,20 @@
    "defaultCategory": "sport"
   },
   {
+   "slug": "strawberrynet",
+   "name": "Strawberrynet.com",
+   "domain": "strawberrynet.com",
+   "hosts": [
+    "strawberrynet.com",
+    "www.strawberrynet.com"
+   ],
+   "ap": {
+    "o": "1291",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "krasa-zdravi"
+  },
+  {
    "slug": "stylevana",
    "name": "Stylevana.com",
    "domain": "stylevana.com",
@@ -1644,6 +2121,20 @@
     "deep": "sub_id5"
    },
    "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "superdry",
+   "name": "Superdry",
+   "domain": "superdry.de",
+   "hosts": [
+    "superdry.de",
+    "www.superdry.de"
+   ],
+   "ap": {
+    "o": "1747",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "moda"
   },
   {
    "slug": "superpotraviny-naturalis",
@@ -1687,6 +2178,21 @@
    "defaultCategory": "sluzby"
   },
   {
+   "slug": "tenways",
+   "name": "Tenways",
+   "domain": "tenways.com",
+   "hosts": [
+    "tenways.com",
+    "www.tenways.com"
+   ],
+   "ap": {
+    "o": "1854",
+    "deep": "sub_id5"
+   },
+   "defaultCategory": "sport",
+   "noCoupons": true
+  },
+  {
    "slug": "tetadrogerie",
    "name": "Teta drogerie",
    "domain": "tetadrogerie.cz",
@@ -1699,6 +2205,20 @@
     "deep": "deep_link"
    },
    "defaultCategory": "krasa-zdravi"
+  },
+  {
+   "slug": "tezenis",
+   "name": "Tezenis.com",
+   "domain": "tezenis.com",
+   "hosts": [
+    "tezenis.com",
+    "www.tezenis.com"
+   ],
+   "ap": {
+    "o": "1278",
+    "deep": null
+   },
+   "defaultCategory": "moda"
   },
   {
    "slug": "tipnet",
