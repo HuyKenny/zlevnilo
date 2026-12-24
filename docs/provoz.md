@@ -85,6 +85,11 @@ Zápisy do D1: ≤ 80 akcí × ~6 řádků (tabulka + indexy) ≈ 500 zápisů z
   Pád nepřepíše snapshot ani D1, web jen zůstane u akcí z minulého běhu; oprava = `import` (vezme feedy z cache noci).
 - **Feedy s 403:** část obchodů (hlavně Shoptet na vlastní doméně) občas odmítne runner GitHubu; 23. 12. to bylo 166 feedů,
   z jiné IP fungovaly. `fetch-feeds.ts` je na konci zkusí znovu po jednom s pauzou; při neúspěchu zůstává předchozí soubor.
+- **CJ s 403 (24. 12.):** GitHub pouští noční `schedule` 22:05 UTC se zpožděním 4–5 h (start 2:00–3:00 UTC), tedy
+  v době, kdy CJ používají jiné projekty. 24. 12. CJ odmítal všechno 4 h, ~10 min čekání na obchod → běh spadl na
+  timeout 240 min a nic se nenasadilo. Od té doby `fetch-cj.ts` po prvním obchodu, který skončí na 403, už neopakuje:
+  zbylé obchody zkusí jednou a nechají si včerejší soubor, první úspěšná odpověď opakování zase zapne. Spouštění
+  z Maliny kvůli zpoždění Kenny nechce (14. 11.).
 
 ## eHub obchody (od 21. 12. 2026)
 323 obchodů z eHubu (`src/data/shops-ehub.json`: název, doména, a_bid kampaně – vše veřejné). Feedy (Google Merchant nebo Heureka)
