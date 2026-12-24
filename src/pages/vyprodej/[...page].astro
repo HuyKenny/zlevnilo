@@ -7,6 +7,7 @@ import { saleDeals, saleIndexable, saleMeta, SALE_MIN_PCT } from '@/lib/sale';
 import { facetIndexable } from '@/lib/facets';
 import { CATEGORIES, SHOPS } from '@/data/catalog';
 import { plural } from '@/lib/format';
+import { liveSaleTypes } from '@/lib/sale-types';
 
 export function getStaticPaths() {
   return [{ params: { page: undefined } }, ...pageParams(saleDeals.length).map((n) => ({ params: { page: String(n) } }))];
@@ -24,6 +25,7 @@ const cats = count(saleDeals.map((d) => catOf(d.category)), CATEGORIES).filter((
 const shops = count(saleDeals.map((d) => d.shop), SHOPS).filter((s) => facetIndexable('obchod', s.slug)).slice(0, 6);
 const over50 = saleDeals.filter((d) => d.comparison && d.price !== null && d.price <= d.comparison.price / 2).length;
 const sep = (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' a ' : ', ');
+const kinds = liveSaleTypes();
 const crumbs = [{ name: 'Zlevnilo', href: '/' }, { name: m.name }];
 ---
 <ListingPage title={m.title} description={m.description} h1={m.h1} lead={m.lead} deals={items} page={page} pages={pages}
@@ -38,6 +40,7 @@ const crumbs = [{ name: 'Zlevnilo', href: '/' }, { name: m.name }];
           {over50 > 0 && <> Za polovinu původní ceny nebo levněji je {over50} {plural(over50, ['nabídka', 'nabídky', 'nabídek'])}.</>}
         </p>
         {cats.length > 0 && <p>Nejvíc zlevněného zboží je v kategoriích {cats.map((c, i) => <>{sep(i, cats.length)}<a href={`/kategorie/${c.slug}/`}>{c.name}</a> ({c.c})</>)}.</p>}
+        {kinds.length > 0 && <p>Výprodej podle druhu zboží: {kinds.map((k, i) => <>{sep(i, kinds.length)}<a href={`/vyprodej/${k.slug}/`}>{k.name.toLowerCase()}</a> ({k.n})</>)}.</p>}
         {shops.length > 0 && <p>Nejvíc výprodejových akcí mají obchody {shops.map((s, i) => <>{sep(i, shops.length)}<a href={`/obchod/${s.slug}/`}>{s.name}</a> ({s.c})</>)}.</p>}
       </div>
       <h3>Časté otázky</h3>

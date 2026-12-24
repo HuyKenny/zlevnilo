@@ -99,6 +99,13 @@ export function facetStats(type: FacetType, slug = ''): FacetStats {
 const AKCE: [string, string, string] = ['akce', 'akce', 'akcí'];
 const upTo = (st: FacetStats) => (st.maxPct !== null && st.maxPct >= 5 ? `slevy až −${st.maxPct} %` : 'aktuální slevy');
 
+// Shoppers search "<goods> výprodej" (LEGO výprodej 1 000/month, komody 1 400) far more than "<goods> v akci"
+// (Marketing Miner, 24. 12. 2026): the title leads with that phrase and keeps "akce" and the discount when they fit.
+const fitTitle = (name: string, st: FacetStats, month: string) => {
+  const up = upTo(st);
+  return [`${name} výprodej a akce – ${up} (${month})`, `${name} výprodej a akce – ${up}`, `${name} výprodej – ${up}`, `${name} výprodej a akce`].find((t) => t.length <= 60) ?? `${name} výprodej`;
+};
+
 export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
   const month = monthYear();
   if (type === 'kategorie') {
@@ -108,8 +115,8 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
     const st = facetStats(type, slug);
     return {
       name: c.name,
-      title: `${c.name} v akci – ${upTo(st)} (${month})`,
-      h1: `${c.name} v akci`,
+      title: fitTitle(c.name, st, month),
+      h1: `${c.name}: výprodej a akce`,
       lead: `Slevy v kategorii ${c.name.toLowerCase()}, od komunity a ze sledovaných obchodů. Ceny porovnáváme se stejným zbožím v dalších obchodech.`,
       description: st.live
         ? `${st.live} ${plural(st.live, AKCE)} v kategorii ${c.name} z ${st.shops.length} obchodů${st.maxPct && st.maxPct >= 5 ? `, slevy až −${st.maxPct} %` : ''}. Ceny ověřené proti dalším obchodům, nové akce několikrát denně.`
@@ -139,8 +146,8 @@ export function facetMeta(type: FacetType, slug = ''): FacetMeta | null {
     const st = facetStats(type, slug);
     return {
       name: b.name,
-      title: `${b.name} v akci – ${upTo(st)} (${month})`,
-      h1: `${b.name} v akci`,
+      title: fitTitle(b.name, st, month),
+      h1: `${b.name}: výprodej a akce`,
       lead: `Akce na zboží značky ${b.name} napříč sledovanými obchody, seřazené od nejnovějších.`,
       description: st.live
         ? `${st.live} ${plural(st.live, AKCE)} na ${b.name} z ${st.shops.length} českých e-shopů${st.maxPct && st.maxPct >= 5 ? `, slevy až −${st.maxPct} %` : ''}. Ceny porovnané s dalšími obchody.`

@@ -1,0 +1,78 @@
+---
+// Výprodej by kind of goods: "výprodej povlečení", "elektrokola výprodej" (src/lib/sale-types.ts). Built while the kind
+// has a live deal; indexable (sitemap, links) from SALE_TYPE_MIN_DEALS on.
+import ListingPage from '@/components/ListingPage.astro';
+import { paginate, pageParams } from '@/lib/listing';
+import { SALE_TYPES, saleTypeDeals, saleTypeIndexable, saleTypeMeta, liveSaleTypes, type SaleType } from '@/lib/sale-types';
+import { saleIndexable, saleSeason } from '@/lib/sale';
+import { facetIndexable } from '@/lib/facets';
+import { CATEGORIES, SHOPS } from '@/data/catalog';
+import { CATEGORY_GUIDES } from '@/data/category-guides';
+import { radyForCategory } from '@/data/rady';
+import { formatCzk, plural } from '@/lib/format';
+import { dealPath } from '@/lib/deals';
+
+export function getStaticPaths() {
+  return SALE_TYPES.flatMap((t) => {
+    const n = saleTypeDeals(t.slug).length;
+    if (!n) return [];
+    return [{ params: { typ: t.slug, page: undefined }, props: { t } }, ...pageParams(n).map((p) => ({ params: { typ: t.slug, page: String(p) }, props: { t } }))];
+  });
+}
+const { t } = Astro.props as { t: SaleType };
+const deals = saleTypeDeals(t.slug);
+const m = saleTypeMeta(t);
+const { items, page, pages } = paginate(deals, Number(Astro.params.page ?? 1));
+const base = `/vyprodej/${t.slug}/`;
+const cat = CATEGORIES.find((c) => c.slug === t.cat)!;
+const parent = cat.parent ? CATEGORIES.find((c) => c.slug === cat.parent) : undefined;
+const catLinks = [cat, parent].filter((c): c is NonNullable<typeof c> => !!c && facetIndexable('kategorie', c.slug));
+const shopCount = new Map<string, number>();
+for (const d of deals) shopCount.set(d.shop, (shopCount.get(d.shop) ?? 0) + 1);
+const shops = [...shopCount].sort((a, b) => b[1] - a[1]).map(([slug, n]) => ({ s: SHOPS.find((x) => x.slug === slug)!, n })).filter((x) => x.s).slice(0, 6);
+const cheapest = deals.filter((d) => d.price !== null && d.price > 0).sort((a, b) => a.price! - b.price!)[0];
+const top = deals[0];
+const related = liveSaleTypes().filter((x) => x.slug !== t.slug && (x.cat === t.cat || x.in.some((c) => t.in.includes(c)))).slice(0, 8);
+const guide = CATEGORY_GUIDES[cat.slug] ?? (parent ? CATEGORY_GUIDES[parent.slug] : undefined);
+const guideCat = CATEGORY_GUIDES[cat.slug] ? cat : parent;
+const rada = radyForCategory(cat.slug, cat.parent)[0];
+const sep = (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' a ' : ', ');
+const NAB: [string, string, string] = ['nabídka', 'nabídky', 'nabídek'];
+const crumbs = [{ name: 'Zlevnilo', href: '/' }, saleIndexable ? { name: saleSeason().name, href: '/vyprodej/' } : { name: 'Výprodej' }, { name: t.name }];
+---
+<ListingPage title={m.title} description={m.description} h1={m.h1} lead={`${t.name} ve slevě z českých e-shopů, od největší slevy. U každé nabídky uvádíme, s jakou cenou ji srovnáváme a kdy jsme ji naposledy ověřili.`}
+  deals={items} page={page} pages={pages} base={base} active="vyprodej" listTitle={`${t.name} ve výprodeji`} listLead="Od největší slevy. Skončené akce z výpisu mizí hned po kontrole."
+  crumbs={crumbs} noindex={!saleTypeIndexable(t.slug)} emptyText={`Teď tu žádné zlevněné ${t.name.toLowerCase()} nejsou.`}>
+  {page === 1 && deals.length > 0 && (
+    <section slot="bottom" class="panel facet-about" aria-labelledby="st-h">
+      <h2 id="st-h">{m.h1} v číslech</h2>
+      <div class="prose">
+        <p>
+          Teď máme <b>{deals.length} {plural(deals.length, NAB)}</b> z {m.shops} {plural(m.shops, ['obchodu', 'obchodů', 'obchodů'])}
+          {m.max !== null && m.max >= 5 && <>, největší sleva je <b>−{m.max} %</b>{m.median !== null && m.median !== m.max && <> a typická (medián) −{m.median} %</>}</>}.
+          {cheapest && <> Nejlevnější nabídka stojí {formatCzk(cheapest.price!)}: <a href={dealPath(cheapest)}>{cheapest.title}</a>.</>}
+        </p>
+        {shops.length > 0 && <p>Nejvíc zlevněných nabídek mají {shops.map((x, i) => <>{sep(i, shops.length)}{facetIndexable('obchod', x.s.slug) ? <a href={`/obchod/${x.s.slug}/`}>{x.s.name}</a> : x.s.name} ({x.n})</>)}.</p>}
+        {catLinks.length > 0 && <p>Další zlevněné zboží najdete v {catLinks.map((c, i) => <>{sep(i, catLinks.length)}kategorii <a href={`/kategorie/${c.slug}/`}>{c.name}</a></>)}.</p>}
+      </div>
+      <h3>Časté otázky</h3>
+      <dl class="faq">
+        {top && m.max !== null && m.max >= 5 && (<><dt>Kde jsou teď {t.name.toLowerCase()} nejvíc zlevněné?</dt>
+          <dd>Největší slevu (−{m.max} %) má teď <a href={dealPath(top)}>{top.title}</a>{SHOPS.find((s) => s.slug === top.shop) && <> v obchodě {SHOPS.find((s) => s.slug === top.shop)!.name}</>}. Slevu počítáme proti ceně, kterou u akce uvádíme: stejnému zboží v jiném obchodě, naší dřívější kontrole, nebo původní ceně obchodu.</dd></>)}
+        <dt>Jak poznám, že je sleva skutečná?</dt>
+        <dd>Obchod musí u slevy uvést nejnižší cenu za posledních 30 dní (§ 12a zákona o ochraně spotřebitele). My navíc cenu srovnáváme s dalšími obchody a s historií našich kontrol. <a href="/rady/jak-poznat-falesnou-slevu/">Jak poznat falešnou slevu</a></dd>
+        <dt>Jak dlouho výprodejová cena platí?</dt>
+        <dd>Obvykle do vyprodání zásob. Ceny kontrolujeme několikrát denně a skončené nabídky z výpisu odstraňujeme. Na konkrétní zboží si můžete <a href="/hlidani/">nastavit hlídání ceny</a>.</dd>
+      </dl>
+      {guide && guideCat && (<>
+        <h3>Na co si dát pozor</h3>
+        <ul class="guide">{guide.tips.slice(0, 2).map((tip) => <li>{tip}</li>)}</ul>
+        <p class="guide-when"><b>Kdy bývají slevy největší:</b> {guide.when} {facetIndexable('kategorie', guideCat.slug) && <a href={`/kategorie/${guideCat.slug}/#rady`}>Další rady ke kategorii {guideCat.name}</a>}{rada && <> · <a href={`/rady/${rada.slug}/`}>{rada.title}</a></>}</p>
+      </>)}
+      {related.length > 0 && (<>
+        <h3>Další výprodeje</h3>
+        <p>{related.map((x, i) => <>{sep(i, related.length)}<a href={`/vyprodej/${x.slug}/`}>výprodej {x.gen}</a> ({x.n})</>)}</p>
+      </>)}
+    </section>
+  )}
+</ListingPage>

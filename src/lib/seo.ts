@@ -7,6 +7,7 @@ import type { Deal } from './types';
 import { clipWords } from './format';
 import { priceView } from './price-view';
 import { saleDeals, saleIndexable } from './sale';
+import { SALE_TYPES, saleTypeDeals, saleTypeIndexable } from './sale-types';
 import { priceMode } from './listing';
 import { RADY } from '@/data/rady';
 
@@ -49,6 +50,7 @@ export function sitemapEntries(): { path: string; lastmod?: string }[] {
   for (const s of couponShops) byPath.set(`/kupony/${s.shop.slug}/`, newest(liveCoupons(s.shop.slug)));
   byPath.set('/zdarma/', newest(facetDeals('zdarma')));
   byPath.set('/vyprodej/', newest(saleDeals));
+  for (const t of SALE_TYPES) byPath.set(`/vyprodej/${t.slug}/`, newest(saleTypeDeals(t.slug)));
   for (const r of RADY) byPath.set(`/rady/${r.slug}/`, r.updated ?? r.published);
   for (const d of DEALS) byPath.set(dealPath(d), d.createdAt);
   return sitemapPaths().map((path) => {
@@ -70,6 +72,7 @@ export function sitemapPaths(): string[] {
   for (const s of couponShops) if (couponShopIndexable(s.shop.slug)) out.push(`/kupony/${s.shop.slug}/`);
   if (facetIndexable('zdarma')) out.push('/zdarma/');
   if (saleIndexable) out.push('/vyprodej/');
+  for (const t of SALE_TYPES) if (saleTypeIndexable(t.slug)) out.push(`/vyprodej/${t.slug}/`);
   for (const d of DEALS) if (dealIndexable(d)) out.push(dealPath(d));
   return out;
 }

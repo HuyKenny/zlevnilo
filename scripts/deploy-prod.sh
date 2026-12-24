@@ -28,7 +28,9 @@ if [[ -f data/snapshot/ad-value.json && ! -f src/data/generated/ad-value.json ]]
 # the import holds ~5 M feed offers plus their price history: heap = machine RAM minus 2.5 GB for gunzip buffers and
 # the rest of the system (GitHub runner 16 GB → ~13.5 GB; it ran out at a fixed 4 GB on 23. 12. 2026), never below 4 GB
 heap_mb=$(awk '/MemTotal/ {m = int($2 / 1024) - 2560; print (m < 4096 ? 4096 : m)}' /proc/meminfo 2>/dev/null || echo 4096)
-if [[ "${1:-}" != "--quick" ]]; then echo "import heap: ${heap_mb} MB"; node --max-old-space-size="$heap_mb" scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-160}" --show-codes --apply-remote; fi
+# --max: best deals taken per run (live ones that still qualify stay on top of it). 400 since 24. 12. 2026: 45 k offers pass
+# the thresholds and every live deal is a page people search for ("<goods> výprodej"); 160 kept the site at ~500 deals
+if [[ "${1:-}" != "--quick" ]]; then echo "import heap: ${heap_mb} MB"; node --max-old-space-size="$heap_mb" scripts/import.ts --cj --ehub --max "${ZL_MAX_DEALS:-400}" --show-codes --apply-remote; fi
 # alert e-mails queued by the import: sent by the site itself (provider key lives only in Pages secrets)
 if [[ "${1:-}" != "--quick" && -n "${CRON_SECRET:-}" ]]; then
   curl -fsS -m 120 -X POST -H "authorization: Bearer ${CRON_SECRET}" https://zlevnilo.cz/api/cron/outbox || echo "outbox send failed, rows stay queued"

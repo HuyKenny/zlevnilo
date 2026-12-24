@@ -318,3 +318,18 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
 - Výchozí kategorii obchodů s jasným sortimentem přebíjí `SHOP_CATEGORY` v `catalog.ts` (to, co hádají skripty sítí z jejich kategorií, bývá moc obecné).
 - Strop „jedna kategorie max. čtvrtina běhu“ počítá hlavní kategorie (podkategorie se sčítají k rodiči).
 - Stránka podkategorie se indexuje a ukáže v menu až se 2 živými akcemi. Živé akce, které jsou pořád ve feedech, se přeřadí při dalším importu (UPDATE category u živých kandidátů).
+
+## Výprodej podle druhu zboží + titulky na „výprodej“ (24. 12. 2026, Kenny: „brutálně onpage, 1 000 lidí denně“)
+- **Data (Marketing Miner, cs):** mimo potraviny lidé hledají „<zboží> výprodej“, ne „<zboží> v akci“: výprodej povlečení
+  8 500/měs., zahradní nábytek 2 500, komody 1 400, elektrokola 1 100, LEGO výprodej 1 000, „<obchod> výprodej“
+  (JYSK 2 300, Alza 1 700). „<zboží> akce“ jsou skoro jen potraviny z letáků, ty nemáme.
+- **`/vyprodej/<druh>/`** (`src/lib/sale-types.ts`, stránka `src/pages/vyprodej/[typ]/[...page].astro`): živé akce
+  jednoho druhu zboží (regex na název + povolené hlavní kategorie), od největší slevy, text z dat (počty, největší
+  a typická sleva, nejlevnější nabídka, obchody, otázky, 2 rady z průvodce kategorie). Indexuje se od 3 živých akcí
+  (`SALE_TYPE_MIN_DEALS`), jinak noindex a žádné odkazy; bez živé akce se stránka nestaví. Odkazy: rozcestník
+  `/vyprodej/`, text pod kategorií, „Další akce“ na detailu, sitemapa. Druh, který má vlastní kategorii (TV, LEGO,
+  matrace), se neopakuje — tam cílí stránka kategorie.
+- **Titulky kategorií a značek** „X výprodej a akce – slevy až −N % (měsíc rok)“ (zkracuje se do 60 znaků), H1
+  „X: výprodej a akce“, interní odkazy „X ve výprodeji“. Obchody zůstávají „X akce a výprodej – …“.
+- **Import bere 400 nejlepších akcí za běh** (`ZL_MAX_DEALS`, dřív 160): kandidátů je ~45 tisíc, se 160 držel web
+  ~500 živých akcí a stránky druhů zboží by zůstaly prázdné.

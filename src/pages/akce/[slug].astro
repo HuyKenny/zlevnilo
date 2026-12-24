@@ -1,4 +1,5 @@
 ---
+import { saleTypeDeals, saleTypeIndexable, saleTypesOf } from '@/lib/sale-types';
 import AdSlot from '@/components/AdSlot.astro';
 import ShopLogo from '@/components/ShopLogo.astro';
 import { guestMode } from '@/lib/features';
@@ -43,14 +44,15 @@ const related = (adult ? ADULT_DEALS : FEED).filter((x) => x.id !== d.id && isLi
   // 6 / 8 cards (was 3 / 5, 23. 12.): every deal page passes visitors and crawlers on to its neighbours, not only to listings
   .slice(0, live ? 6 : 8)
   .map((r) => r.x);
-// links to the pages that rank for "<category> v akci", "akce <shop>", "<shop> slevový kód": indexable ones only
+// links to the pages that rank for "<category> výprodej", "akce <shop>", "<shop> slevový kód": indexable ones only
 const liveIn = (t: 'kategorie' | 'obchod' | 'znacka', slug: string) => facetDeals(t, slug).filter((x) => isLive(x, BUILD_NOW)).length;
 const more = adult ? [] : [
-  ...(cat && facetIndexable('kategorie', cat.slug) ? [{ href: `/kategorie/${cat.slug}/`, text: `${cat.name} v akci`, n: liveIn('kategorie', cat.slug) }] : []),
-  ...(parent && facetIndexable('kategorie', parent.slug) ? [{ href: `/kategorie/${parent.slug}/`, text: `${parent.name} v akci`, n: liveIn('kategorie', parent.slug) }] : []),
-  ...(brand && facetIndexable('znacka', brand.slug) ? [{ href: `/znacka/${brand.slug}/`, text: `${brand.name} v akci`, n: liveIn('znacka', brand.slug) }] : []),
+  ...(cat && facetIndexable('kategorie', cat.slug) ? [{ href: `/kategorie/${cat.slug}/`, text: `${cat.name} ve výprodeji`, n: liveIn('kategorie', cat.slug) }] : []),
+  ...(parent && facetIndexable('kategorie', parent.slug) ? [{ href: `/kategorie/${parent.slug}/`, text: `${parent.name} ve výprodeji`, n: liveIn('kategorie', parent.slug) }] : []),
+  ...(brand && facetIndexable('znacka', brand.slug) ? [{ href: `/znacka/${brand.slug}/`, text: `${brand.name} ve výprodeji`, n: liveIn('znacka', brand.slug) }] : []),
   ...(shop && facetIndexable('obchod', shop.slug) ? [{ href: `/obchod/${shop.slug}/`, text: `Akce ${shop.name}`, n: liveIn('obchod', shop.slug) }] : []),
   ...(shop && couponShopIndexable(shop.slug) ? [{ href: `/kupony/${shop.slug}/`, text: `${shop.name} slevové kódy`, n: liveCoupons(shop.slug).length }] : []),
+  ...saleTypesOf(d).filter((t) => saleTypeIndexable(t.slug)).map((t) => ({ href: `/vyprodej/${t.slug}/`, text: `Výprodej ${t.gen}`, n: saleTypeDeals(t.slug).length })),
 ];
 const rel = d.affiliate ? 'sponsored noopener' : 'noopener nofollow';
 const crumbs = [

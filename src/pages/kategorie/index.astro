@@ -25,7 +25,7 @@ const total = tops.reduce((a, c) => a + c.n, 0);
   <div class="hub-grid">
     {tops.map((c) => (
       <section class="panel hub-cat">
-        <h2><a href={`/kategorie/${c.slug}/`}>{c.name} v akci</a> <small>{c.n} {plural(c.n, AKCE)}{c.maxPct !== null && c.maxPct >= 5 && <> · až −{c.maxPct} %</>}</small></h2>
+        <h2><a href={`/kategorie/${c.slug}/`}>{c.name} ve výprodeji</a> <small>{c.n} {plural(c.n, AKCE)}{c.maxPct !== null && c.maxPct >= 5 && <> · až −{c.maxPct} %</>}</small></h2>
         {c.subs.length > 0 && <ul>{c.subs.map((s) => <li><a href={`/kategorie/${s.slug}/`}>{s.name}</a> <small>({s.n})</small></li>)}</ul>}
       </section>
     ))}
