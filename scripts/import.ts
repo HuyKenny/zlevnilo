@@ -190,6 +190,11 @@ const CAT_RULES: [RegExp, string][] = [
   [/aromalampa/iu, 'dum-zahrada'],
   [/termo ?láhev|s miskou, talířem/iu, 'kuchyne'],
   [/elektrický hrnec/iu, 'domaci-spotrebice'],
+  // multi-range shops whose default is another category (Shopcom, Sportisimo): printers, hair tools, power tools
+  [/(?<!\p{L})(toner|cartridge|inkoust|tiskárn)/iu, 'elektronika'],
+  [/kulmofén|(?<!\p{L})kulm[ay]?(?!\p{L})|žehlička na vlasy/iu, 'domaci-spotrebice'],
+  [/(?<!\p{L})(pila|vrtačk[ay]|aku ?šroubovák|úhlová bruska)(?!\p{L})/iu, 'dum-zahrada'],
+  [/školní aktovk|aktovka|penál/iu, 'hracky'],
   [/geomag|stavebnicový model/iu, 'hracky'],
   [/(?<!\p{L})lego(?!\p{L})/iu, 'lego'],
   [/grafick[áé] kart|(?<!\p{L})(rtx|radeon|geforce)(?!\p{L})/iu, 'graficke-karty'],
