@@ -64,12 +64,19 @@ async function request<T>(query: string): Promise<T> {
   }
 }
 
+// Set when a shop failed on 403 after all retries: CJ keeps refusing us (24. 12. 2026 it refused every request for 4 h,
+// at ~10 min of back-off per shop the run hit the job timeout and never deployed). While set, a request gets no retries,
+// so the remaining shops fail in a second each and keep their previous files; the first answer that works clears it.
+let refusing = false;
+
 async function gql<T>(query: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await request<T>(query);
+      const r = await request<T>(query);
+      refusing = false;
+      return r;
     } catch (e) {
-      if (attempt === 6) throw e;
+      if (attempt === 6 || (refusing && String(e).includes('403'))) throw e;
       // CJ answers 403 for a while after bursts (and to parallel requests): back off hard, stay sequential
       const wait = (String(e).includes('403') ? 30_000 : 6_000) * (attempt + 1);
       log(`  CJ retry ${attempt + 1} in ${wait / 1000}s: ${(e as Error).message}`);
@@ -196,6 +203,7 @@ async function main() {
       log(`${shop.slug}: ${offers.length} offers in ${seconds}s (struck price on ${offers.filter((o) => o.listPrice !== null).length}, EAN on ${offers.filter((o) => o.ean).length})`);
       report.push({ shop: shop.slug, ok: true, offers: offers.length, seconds });
     } catch (e) {
+      if (String(e).includes('403')) refusing = true;
       log(`${shop.slug}: FAILED (${(e as Error).message}) — keeping previous file (${prev} offers)`);
       report.push({ shop: shop.slug, ok: false, offers: prev, error: (e as Error).message });
     }
