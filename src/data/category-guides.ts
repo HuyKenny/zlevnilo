@@ -179,4 +179,68 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     ],
     when: 'Služby a předplatné mají největší akce kolem Black Friday a na začátku roku.',
   },
+  // 24. 12. 2026: new categories
+  nabytek: {
+    acc: 'nábytek',
+    tips: [
+      'Změřte místo i cestu do bytu (dveře, výtah, schodiště). Rozměry v popisu bývají vnější, u sedaček rozložené i složené.',
+      'Ověřte, zda nábytek přijde smontovaný a zda je montáž v ceně. Doprava velkých kusů bývá placená zvlášť a často jen před dům.',
+      'I u nábytku z e-shopu máte 14 dní na odstoupení od smlouvy, náklady na vrácení objemného zboží ale obvykle nesete vy. Kolik stojí zpětná doprava, najdete v obchodních podmínkách.',
+    ],
+    when: 'Nábytek zlevňuje hlavně v lednu a při letních výprodejích kolekcí, zahradní nábytek na konci léta.',
+  },
+  'detske-zbozi': {
+    acc: 'dětské zboží',
+    tips: [
+      'Nové autosedačky se od září 2024 smějí v EU prodávat jen se schválením podle předpisu OSN R129 (i-Size). Podívejte se na oranžový štítek na sedačce.',
+      'U kočárků porovnávejte, co je v setu (hluboká korba, sportovní sedačka, autosedačka), hmotnost a rozměry po složení. Stejný model se prodává v různých kombinacích.',
+      'Hygienické zboží (dudlíky, odsávačky, lahve) v zapečetěném obalu po rozbalení vrátit nemusíte moci: zákon dovoluje odstoupení u takového zboží vyloučit.',
+    ],
+    when: 'Kočárky a autosedačky zlevňují při výměně modelových řad, obvykle začátkem roku; dětské oblečení a obuv na konci sezóny.',
+  },
+  'mobilni-telefony': {
+    acc: 'mobilní telefon',
+    tips: [
+      'Porovnávejte přesnou variantu: paměť, barvu a verzi pro EU. Dovozové kusy nemusí podporovat všechna česká pásma a mívají jiné záruční podmínky.',
+      'U použitých a repasovaných telefonů může prodejce zkrátit odpovědnost za vady na 12 měsíců. Délku najdete v popisu nabídky.',
+      'Nabíječka v balení u většiny nových modelů není, počítejte s ní v ceně.',
+    ],
+    when: 'Vlajkové modely zlevňují hlavně po uvedení nástupce (iPhone v září, Samsung Galaxy S začátkem roku) a kolem Black Friday.',
+  },
+  'notebooky-pocitace': {
+    acc: 'notebooky a počítače',
+    tips: [
+      'Kontrolujte celou konfiguraci (procesor, paměť, disk, displej): pod jedním názvem modelu se prodává řada variant s rozdílnou cenou.',
+      'Ověřte operační systém. Notebooky bez Windows (FreeDOS, Linux) bývají levnější, licence pak stojí navíc.',
+      'Česká klávesnice není samozřejmost u dovozových kusů, podívejte se do popisu.',
+    ],
+    when: 'Notebooky zlevňují kolem Black Friday, v lednu a v srpnu před začátkem školního roku.',
+  },
+  televize: {
+    acc: 'televizi',
+    tips: [
+      'Česká pozemní televize vysílá v DVB-T2 s kodekem HEVC (H.265). Bez jeho podpory budete potřebovat set-top box.',
+      'Porovnávejte přesné označení modelu: podobně pojmenované řady se liší panelem, obnovovací frekvencí i jasem.',
+      'Energetický štítek televizí uvádí spotřebu zvlášť pro běžný obraz (SDR) a pro HDR.',
+    ],
+    when: 'Televize zlevňují kolem Black Friday a na jaře, kdy výrobci uvádějí nové řady a doprodávají loňské.',
+  },
+  alkohol: {
+    acc: 'alkohol',
+    tips: [
+      'Alkohol se prodává jen lidem starším 18 let. Kurýr může při předání ověřit věk.',
+      'Porovnávejte cenu za litr: akce bývá na jiný objem lahve (0,5 l, 0,7 l, 1 l), než jaký znáte z obchodu.',
+      'U dárkových balení zkontrolujte, co je navíc (skleničky, krabice). Stejná lahev bez balení bývá levnější.',
+    ],
+    when: 'Nabídka je největší před Vánoci, výrazné slevy na dárková balení přicházejí v lednu.',
+  },
+  lekarna: {
+    acc: 'léky a zdravotnické potřeby',
+    tips: [
+      'Lékárna, která prodává léky přes internet, musí mít na webu společné logo EU s odkazem do seznamu SÚKL. Podle něj poznáte, že výdej je legální.',
+      'Porovnávejte cenu za tabletu nebo dávku: stejný lék se prodává v baleních s různým počtem kusů.',
+      'Doplňky stravy nejsou léky. Dozor nad nimi má Státní zemědělská a potravinářská inspekce jako nad potravinami a jejich účinky se neověřují jako u léčiv.',
+    ],
+    when: 'Léky na nachlazení bývají v akcích na podzim a v zimě, vitamíny a doplňky stravy často v lednu.',
+  },
 };

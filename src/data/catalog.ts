@@ -13,6 +13,35 @@ import DG from './shops-dognet.json' with { type: 'json' };
 // sells in CZK on its own host; marketplaces and comparators excluded). Products come from fetch-cj.ts like the rest.
 import CJX from './shops-cj.json' with { type: 'json' };
 
+/**
+ * Default category of shops with one clear range (24. 12. 2026), over what the network scripts guess from the network's
+ * own categories: products no rule places and the shop's coupons go here.
+ */
+const SHOP_CATEGORY: Record<string, string> = Object.fromEntries(Object.entries({
+  'nabytek': 'kondela nejlevnejsinabytek idea-nabytek estila-nabytek mujnabytek nabytkomanie tmnabytek asko-nabytek jannowak nabytekpaul rajnabytku scandishop nejfuton',
+  'matrace': 'dormeo dreamy',
+  'kancelarske-zidle': 'diablochairs ezidle kancelarskezidle',
+  'detske-zbozi': 'dvedeti modroocko',
+  'lekarna': 'drmax lekarna-cz mojelekarna lekarnalemon dialekarna lekarnaave benu',
+  'doplnky-stravy': 'naturalprotein nejlevnejsiprotein vitahit vivolifeprotein ecosupplements musclesupplements',
+  'alkohol': 'brasty destilerka svetnapoju topalkohol bottlesandstories',
+  'kava-caj': 'cafemontana cajova-zahrada cool-coffee fixicoffee kava-kromeriz manucafe manutea milenialcafe gourmetkava',
+  'rybareni': 'azfishing chytapust parys',
+  'cyklistika': 'tenways',
+  'osvetleni': 'led-zarovky-cz t-led zarovky decoled ledvance smdledzarovky',
+  'koupelna': 'bps-koupelny koupelny-sen levna-koupelna hezkakoupelna sanitino siko',
+  'hudebni-nastroje': 'kytary',
+  'zazitky': 'adrop firmanazazitky',
+  'sperky': 'brilianty ocelovesperky1 olivie klenotyaurum tous zlatnictvinoemi',
+  'naradi': 'mojedilna naradi-praha naradi-simon svarecky-obchod tomek-naradi',
+  'spodni-pradlo': 'luxusnipradlo moje-pradlo ponozkozrout calzedonia intimissimi tezenis vip-pradlo lanotte trenyrkarna',
+  'tasky-batohy': 'batohbobby nejkufry bagalio zapakuj kufrik',
+  'zahrada': 'ceskazahrada diskont-zahradkar okzahrady i-zahradninabytek',
+  'bytovy-textil': 'kobercekk povlecemevse dekoria-home hezkekoberce vyprodejpovleceni dekortextil',
+  'mobilni-telefony': 'iphonemarket jabkolevne promobily',
+  'prislusenstvi-k-telefonum': 'mobilfox mobilegear vsechnonamobil',
+}).flatMap(([cat, slugs]) => slugs.split(' ').map((slug) => [slug, cat])));
+
 // Shops we track. `hosts` = the only redirect targets /go/ may send a visitor to.
 export const SHOPS: Shop[] = ([
   // Alza's own affiliate program (Kenny 21. 12. 2026): 18 category feeds from affiliate.alza.cz, links with idp + banner_id
@@ -80,7 +109,8 @@ export const SHOPS: Shop[] = ([
   ...(AP.shops as Shop[]),
   ...(DG.shops as Shop[]),
   ...(CJX.shops as Shop[]),
-] as Shop[]).map((s) => (EHUB_EXISTING[s.slug] ? { ...s, ehub: EHUB_EXISTING[s.slug] } : s));
+] as Shop[]).map((s) => (EHUB_EXISTING[s.slug] ? { ...s, ehub: EHUB_EXISTING[s.slug] } : s))
+  .map((s) => (SHOP_CATEGORY[s.slug] ? { ...s, defaultCategory: SHOP_CATEGORY[s.slug] } : s));
 
 /** CJ website id of zlevnilo.cz (public: part of every CJ click link). */
 export const CJ_PID = '101965333';
@@ -98,31 +128,66 @@ export const DG_CHANNEL_ID = 28293;
 export const CJ_CLICK_HOSTS = ['www.anrdoezrs.net', 'www.dpbolvw.net', 'www.jdoqocy.com', 'www.kqzyfj.com', 'www.tkqlhce.com', 'www.emjcd.com'];
 
 export const CATEGORIES: Category[] = [
+  // top level = menu; subcategories (parent) get their own pages once they have live deals (facetIndexable).
+  // 24. 12. 2026 (Kenny: "další kategorie, které lidi nakupují"): split like Czech shops and Heureka do it.
   { slug: 'elektronika', name: 'Elektronika', icon: 'package' },
+  { slug: 'mobilni-telefony', name: 'Mobilní telefony', parent: 'elektronika' },
+  { slug: 'prislusenstvi-k-telefonum', name: 'Příslušenství k telefonům', parent: 'elektronika' },
+  { slug: 'notebooky-pocitace', name: 'Notebooky a počítače', parent: 'elektronika' },
   { slug: 'graficke-karty', name: 'Grafické karty', parent: 'elektronika' },
   { slug: 'disky-ssd', name: 'Disky a SSD', parent: 'elektronika' },
+  { slug: 'televize', name: 'Televize', parent: 'elektronika' },
   { slug: 'sluchatka', name: 'Sluchátka', parent: 'elektronika' },
+  { slug: 'fotoaparaty', name: 'Foto a kamery', parent: 'elektronika' },
+  { slug: 'herni-konzole-hry', name: 'Hry a konzole', parent: 'elektronika' },
+  { slug: 'chytre-hodinky', name: 'Chytré hodinky', parent: 'elektronika' },
+  { slug: 'domaci-spotrebice', name: 'Domácí spotřebiče', parent: 'elektronika' },
+  { slug: 'hudebni-nastroje', name: 'Hudební nástroje', parent: 'elektronika' },
+  { slug: 'dum-zahrada', name: 'Dům a zahrada', icon: 'sofa' },
+  { slug: 'zahrada', name: 'Zahrada', parent: 'dum-zahrada' },
+  { slug: 'naradi', name: 'Nářadí a dílna', parent: 'dum-zahrada' },
+  { slug: 'kuchyne', name: 'Kuchyně', parent: 'dum-zahrada' },
+  { slug: 'osvetleni', name: 'Osvětlení', parent: 'dum-zahrada' },
+  { slug: 'koupelna', name: 'Koupelna', parent: 'dum-zahrada' },
+  { slug: 'bytovy-textil', name: 'Bytový textil', parent: 'dum-zahrada' },
+  { slug: 'nabytek', name: 'Nábytek', icon: 'armchair' },
+  { slug: 'matrace', name: 'Matrace', parent: 'nabytek' },
+  { slug: 'kancelarske-zidle', name: 'Kancelářské a herní židle', parent: 'nabytek' },
+  { slug: 'moda', name: 'Móda', icon: 'shirt' },
+  { slug: 'obuv', name: 'Obuv', parent: 'moda' },
+  { slug: 'spodni-pradlo', name: 'Spodní prádlo a plavky', parent: 'moda' },
+  { slug: 'hodinky', name: 'Hodinky', parent: 'moda' },
+  { slug: 'sperky', name: 'Šperky', parent: 'moda' },
+  { slug: 'tasky-batohy', name: 'Kabelky, batohy a kufry', parent: 'moda' },
+  { slug: 'slunecni-bryle', name: 'Sluneční brýle', parent: 'moda' },
+  { slug: 'sport', name: 'Sport a outdoor', icon: 'dumbbell' },
+  { slug: 'cyklistika', name: 'Cyklistika', parent: 'sport' },
+  { slug: 'turistika', name: 'Turistika a kempování', parent: 'sport' },
+  { slug: 'fitness', name: 'Fitness a posilování', parent: 'sport' },
+  { slug: 'zimni-sporty', name: 'Zimní sporty', parent: 'sport' },
+  { slug: 'rybareni', name: 'Rybaření', parent: 'sport' },
+  { slug: 'krasa-zdravi', name: 'Krása a zdraví', icon: 'heart' },
+  { slug: 'kosmetika', name: 'Kosmetika', parent: 'krasa-zdravi' },
+  { slug: 'parfemy', name: 'Parfémy', parent: 'krasa-zdravi' },
+  { slug: 'pece-o-vlasy', name: 'Péče o vlasy', parent: 'krasa-zdravi' },
+  { slug: 'zubni-pece', name: 'Péče o zuby', parent: 'krasa-zdravi' },
+  { slug: 'doplnky-stravy', name: 'Vitamíny a doplňky stravy', parent: 'krasa-zdravi' },
+  { slug: 'lekarna', name: 'Lékárna', parent: 'krasa-zdravi' },
+  { slug: 'detske-zbozi', name: 'Dětské zboží', icon: 'baby' },
+  { slug: 'kocarky', name: 'Kočárky', parent: 'detske-zbozi' },
+  { slug: 'autosedacky', name: 'Autosedačky', parent: 'detske-zbozi' },
   { slug: 'hracky', name: 'Hračky', icon: 'gift' },
   { slug: 'lego', name: 'LEGO stavebnice', parent: 'hracky' },
   { slug: 'spolecenske-hry', name: 'Společenské hry', parent: 'hracky' },
-  { slug: 'domaci-spotrebice', name: 'Domácí spotřebiče', parent: 'elektronika' },
-  { slug: 'prislusenstvi-k-telefonum', name: 'Příslušenství k telefonům', parent: 'elektronika' },
-  { slug: 'sport', name: 'Sport a outdoor', icon: 'dumbbell' },
-  { slug: 'moda', name: 'Móda', icon: 'shirt' },
-  { slug: 'hodinky', name: 'Hodinky', parent: 'moda' },
-  { slug: 'obuv', name: 'Obuv', parent: 'moda' },
-  { slug: 'slunecni-bryle', name: 'Sluneční brýle', parent: 'moda' },
-  { slug: 'krasa-zdravi', name: 'Krása a zdraví', icon: 'heart' },
-  { slug: 'parfemy', name: 'Parfémy', parent: 'krasa-zdravi' },
-  { slug: 'zubni-pece', name: 'Péče o zuby', parent: 'krasa-zdravi' },
-  { slug: 'dum-zahrada', name: 'Dům a zahrada', icon: 'sofa' },
-  { slug: 'kuchyne', name: 'Kuchyně', parent: 'dum-zahrada' },
   { slug: 'zvirata', name: 'Chovatelské potřeby', icon: 'house' },
   { slug: 'potraviny', name: 'Potraviny a nápoje', icon: 'coffee' },
+  { slug: 'alkohol', name: 'Alkohol', parent: 'potraviny' },
+  { slug: 'kava-caj', name: 'Káva a čaj', parent: 'potraviny' },
   { slug: 'knihy', name: 'Knihy a papírnictví', icon: 'book-open' },
   { slug: 'auto-moto', name: 'Auto-moto', icon: 'car' },
   { slug: 'pneumatiky', name: 'Pneumatiky', parent: 'auto-moto' },
   { slug: 'sluzby', name: 'Služby a předplatné', icon: 'ticket' },
+  { slug: 'zazitky', name: 'Zážitky', parent: 'sluzby' },
   { slug: 'erotika', name: 'Erotika', icon: 'eye-off', hidden: true }, // 18+ only, see ADULT_CATEGORY in src/lib/deals.ts
 ];
 

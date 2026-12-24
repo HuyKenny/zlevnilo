@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import path from 'node:path';
-import { BRANDS, SHOPS, shopBySlug } from '../src/data/catalog.ts';
+import { BRANDS, CATEGORIES, SHOPS, shopBySlug } from '../src/data/catalog.ts';
 import { cleanBrand } from '../src/lib/brand-name.ts';
 import { alertMatches, type AlertCond } from '../src/lib/alert-match.ts';
 import { slugify } from '../src/lib/format.ts';
@@ -23,6 +23,7 @@ import { checkPage, mapPool, type PageState } from '../src/import/page-check.ts'
 import { DEFAULT_LIMITS, fetchFeed } from '../src/import/fetch.ts';
 import { effectivePrice, isMedicine, isPrescription, parseGoogle, parseHeureka, type Offer } from '../src/import/parse.ts';
 import { readSnapshot, writeSnapshot } from '../src/import/snapshot.ts';
+import { ruleCategory } from '../src/import/categories.ts';
 
 interface FeedConf { shop: string; type: 'google' | 'heureka' | 'prepared'; url: string; defaultCategory?: string; affiliate?: boolean; maxBytes?: number }
 
@@ -175,46 +176,15 @@ const CODE_LANE = Number(opt('--code-lane') ?? 12);
 const model = (o: Offer) => `${o.shop}|${variantKey(o.title).split(' ').slice(0, -1).join(' ')}`;
 const ADULT_LANE = Number(opt('--adult-lane') ?? 24);
 // Specific rules first; otherwise the shop's default category. (?<!\p{L}) = word start that also works with Czech letters.
-const CAT_RULES: [RegExp, string][] = [
-  [/smartwatch|chytré hodinky|niceboy watch|video baby monitor|videochůvičk|gps hodink|multisport|outdoorové hodinky/iu, 'elektronika'],
-  [/(?<!\p{L})hodinky(?!\p{L})|chronograf|automatic\b|powermatic/iu, 'hodinky'],
-  [/parfém|toaletní voda|kolínsk[áé]|eau de (parfum|toilette|cologne)/iu, 'parfemy'],
-  [/tělové mléko|sprchový gel|pleťov[ýá] krém/iu, 'krasa-zdravi'],
-  [/odsávačka (mateřského )?mléka|breast pump|zmile cosmetics/iu, 'krasa-zdravi'],
-  [/sonicare|zubní kartáč|ústní sprcha|oral-b|náhradní hlavic|zubní pasta|mezizubní/iu, 'zubni-pece'],
-  [/dětské boby|boby (twister|flash)/iu, 'sport'],
-  [/sluneční brýle|fotochromatick[éá] brýle/iu, 'slunecni-bryle'],
-  [/(?<!\p{L})(pneu|pneumatik[ay]?)(?!\p{L})|(?<!\d)\d{3}\/\d{2} ?Z?R ?\d{2}(?!\d)/iu, 'pneumatiky'],
-  [/(?<!\p{L})(kryt|pouzdro|obal)(?!\p{L}).{0,40}(iphone|galaxy|xiaomi|redmi|pixel|telefon|mobil)|ochrann[éá] sklo|tvrzen[éé] sklo|powerbank|(?<!\p{L})magsafe/iu, 'prislusenstvi-k-telefonum'],
-  [/pro okrasné ryby|tetra pond|krmivo pro ryby/iu, 'zvirata'],
-  [/aromalampa/iu, 'dum-zahrada'],
-  [/termo ?láhev|s miskou, talířem/iu, 'kuchyne'],
-  [/elektrický hrnec/iu, 'domaci-spotrebice'],
-  // multi-range shops whose default is another category (Shopcom, Sportisimo): printers, hair tools, power tools
-  [/(?<!\p{L})(toner|cartridge|inkoust|tiskárn)/iu, 'elektronika'],
-  [/kulmofén|(?<!\p{L})kulm[ay]?(?!\p{L})|žehlička na vlasy/iu, 'domaci-spotrebice'],
-  [/(?<!\p{L})(pila|vrtačk[ay]|aku ?šroubovák|úhlová bruska)(?!\p{L})/iu, 'dum-zahrada'],
-  [/školní aktovk|aktovka|penál/iu, 'hracky'],
-  [/geomag|stavebnicový model/iu, 'hracky'],
-  [/(?<!\p{L})lego(?!\p{L})/iu, 'lego'],
-  [/grafick[áé] kart|(?<!\p{L})(rtx|radeon|geforce)(?!\p{L})/iu, 'graficke-karty'],
-  [/(?<!\p{L})(ssd|nvme)(?!\p{L})/iu, 'disky-ssd'],
-  [/sluchátk/iu, 'sluchatka'],
-  [/společensk[áé] hr|deskov[áé] hr|(?<!\p{L})puzzle(?!\p{L})/iu, 'spolecenske-hry'],
-  [/vysavač|pračk|lednic|myčk[ay] nádobí|mikrovlnn|kávovar|varn[áé] konvic|(?<!\p{L})fén|žehličk|holicí strojek|zastřihovač|epilátor|tlakov[áý] čistič|vysokotlak/iu, 'domaci-spotrebice'],
-  [/kuchyň|kuchyn|nádobí|(?<!\p{L})hrn(ec|ce|ek)(?!\p{L})|pánev|pánve|příbor/iu, 'kuchyne'],
-  [/krmivo|granule|pro ps[ay]|pro kočk|chovatel/iu, 'zvirata'],
-  [/hračk/iu, 'hracky'],
-  // footwear last: "boty" also appears in sports and toy titles that earlier rules already placed
-  [/(?<!\p{L})(boty|obuv|obuvi|tenisky|sandál[ey]?|pantofle|kotníkov[éá]|lodičky|kozačky|sněhule|žabky)(?!\p{L})/iu, 'obuv'],
-];
-const categoryFor = (o: Offer, f?: FeedConf) => ADULT_SHOPS.has(o.shop) ? 'erotika' : CAT_RULES.find(([re]) => re.test(`${o.category ?? ''} ${o.title}`))?.[1] ?? f?.defaultCategory ?? 'elektronika';
+const categoryFor = (o: Offer, f?: FeedConf) => ADULT_SHOPS.has(o.shop) ? 'erotika' : ruleCategory(o.category, o.title) ?? f?.defaultCategory ?? 'elektronika';
 function selectCands(all: Candidate[]): Candidate[] {
   // erotic shops (hidden 18+ category) never take front-page slots: own lane, same thresholds and per-shop limit
   const adult = capCandidates(all.filter((c) => ADULT_SHOPS.has(c.offer.shop)), PER_SHOP, ADULT_LANE, live);
   const good = all.filter((c) => !ADULT_SHOPS.has(c.offer.shop));
-  // variety: one category never takes more than a quarter of the run
-  const capped = capCandidates(good, PER_SHOP, MAX, live, (o) => categoryFor(o, feeds.find((x) => x.shop === o.shop)), Math.ceil(MAX / 4));
+  // variety: one top-level category never takes more than a quarter of the run
+  // the cap counts top-level categories (a subcategory such as "Mobily" counts toward "Elektronika")
+  const top = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.parent ?? slug;
+  const capped = capCandidates(good, PER_SHOP, MAX, live, (o) => top(categoryFor(o, feeds.find((x) => x.shop === o.shop))), Math.ceil(MAX / 4));
   // Products that qualify only thanks to a shop's coupon code rank low (small items, the code's own percent), so they get
   // a small lane of their own on top of the cap: same thresholds, same per-shop limit.
   const perShopUsed = new Map<string, number>();

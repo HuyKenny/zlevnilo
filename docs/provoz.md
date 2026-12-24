@@ -311,3 +311,10 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
     edice“). Opraveno v `parse.ts` (`decodeNamed`), rozbité popisy v D1 vyprázdněné (`body = ''`). Feedy CJ se
     stahují jen v plném nočním běhu, do té doby mají v cache starý rozbitý text: `looksMangled` (describe.ts) ho nikdy
     nevybere, popis se doplní až z čerstvého stažení.
+
+## Kategorie (rozšířeno 24. 12. 2026, Kenny)
+- 15 hlavních kategorií (nově **Nábytek** a **Dětské zboží**) a 43 podkategorií podle toho, jak sortiment dělí české obchody a Heureka. Seznam: `CATEGORIES` v `src/data/catalog.ts`.
+- Produkt zařadí `src/import/categories.ts` (`ruleCategory`): první pravidlo, které sedí na „kategorie z feedu + název“, jinak výchozí kategorie obchodu. Konkrétní pravidla jsou nad obecnými (kryt na iPhone → příslušenství, zahradní nábytek → zahrada). Léky podle kategorie feedu → Lékárna. Testy: `tests/unit/categories.test.ts`; nové pravidlo = nový řádek v testu.
+- Výchozí kategorii obchodů s jasným sortimentem přebíjí `SHOP_CATEGORY` v `catalog.ts` (to, co hádají skripty sítí z jejich kategorií, bývá moc obecné).
+- Strop „jedna kategorie max. čtvrtina běhu“ počítá hlavní kategorie (podkategorie se sčítají k rodiči).
+- Stránka podkategorie se indexuje a ukáže v menu až se 2 živými akcemi. Živé akce, které jsou pořád ve feedech, se přeřadí při dalším importu (UPDATE category u živých kandidátů).
