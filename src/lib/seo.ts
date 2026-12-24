@@ -8,6 +8,7 @@ import { clipWords } from './format';
 import { priceView } from './price-view';
 import { saleDeals, saleIndexable } from './sale';
 import { priceMode } from './listing';
+import { RADY } from '@/data/rady';
 
 const clippedCount = new Map<string, number>();
 const dealTitleParts = (d: Deal) => {
@@ -48,6 +49,7 @@ export function sitemapEntries(): { path: string; lastmod?: string }[] {
   for (const s of couponShops) byPath.set(`/kupony/${s.shop.slug}/`, newest(liveCoupons(s.shop.slug)));
   byPath.set('/zdarma/', newest(facetDeals('zdarma')));
   byPath.set('/vyprodej/', newest(saleDeals));
+  for (const r of RADY) byPath.set(`/rady/${r.slug}/`, r.updated ?? r.published);
   for (const d of DEALS) byPath.set(dealPath(d), d.createdAt);
   return sitemapPaths().map((path) => {
     const t = byPath.get(path);
@@ -61,6 +63,7 @@ export function sitemapPaths(): string[] {
   const out = ['/', '/nejzhavejsi/', ...(priceMode ? [] : ['/trendy/']), '/vse/', '/jak-to-funguje/', '/komunita/', '/hlidani/'];
   if (hasDiscussion) out.push('/diskuze/');
   out.push('/kategorie/');
+  out.push('/rady/', ...RADY.map((r) => `/rady/${r.slug}/`));
   if (facetSlugs.znacka.filter((s) => facetIndexable('znacka', s)).length >= 5) out.push('/znacky/');
   for (const t of ['kategorie', 'obchod', 'znacka'] as const) for (const s of facetSlugs[t]) if (facetIndexable(t, s)) out.push(`/${t}/${s}/`);
   if (liveCoupons().length >= 2) out.push('/kupony/');

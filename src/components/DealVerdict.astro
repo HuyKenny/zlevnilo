@@ -8,6 +8,7 @@ import { isLive, saving } from '@/lib/ranking';
 import { formatCzk, formatDate, formatDateTime, percentOff, plural } from '@/lib/format';
 import { categoryBySlug, shopBySlug } from '@/data/catalog';
 import { CATEGORY_GUIDES } from '@/data/category-guides';
+import { radyForCategory } from '@/data/rady';
 import type { Deal } from '@/lib/types';
 
 interface Props { deal: Deal }
@@ -29,6 +30,7 @@ const sorted = [...peers].sort((a, b) => a - b);
 const median = sorted.length ? sorted[Math.floor(sorted.length / 2)]! : null;
 const guide = cat ? CATEGORY_GUIDES[cat.slug] ?? (cat.parent ? CATEGORY_GUIDES[cat.parent] : undefined) : undefined;
 const guideCat = cat && CATEGORY_GUIDES[cat.slug] ? cat : cat?.parent ? categoryBySlug(cat.parent) : null;
+const rada = cat ? radyForCategory(cat.slug, cat.parent)[0] : undefined;
 const zPrep = (n: number) => (/^[47]\d?$/.test(String(n)) ? 'ze' : 'z'); // "ze 4", "ze 7", "z 12"
 const shopName = shop?.name ?? (d.shop.includes('.') ? d.shop : null);
 ---
@@ -57,7 +59,8 @@ const shopName = shop?.name ?? (d.shop.includes('.') ? d.shop : null);
           {' '}Chcete-li počkat na nižší cenu, <a href={`/hlidani/?q=${encodeURIComponent(d.title.split(/\s+/).slice(0, 4).join(' '))}`}>nastavte si hlídání</a>.
         </p>
       )}
-      {guide && guideCat && facetIndexable('kategorie', guideCat.slug) && <p>Na co si dát pozor při nákupu: <a href={`/kategorie/${guideCat.slug}/#rady`}>jak nakupovat {guide.acc} ve slevě</a>.</p>}
+      {guide && guideCat && facetIndexable('kategorie', guideCat.slug) && <p>Na co si dát pozor při nákupu: <a href={`/kategorie/${guideCat.slug}/#rady`}>jak nakupovat {guide.acc} ve slevě</a>{rada && <>, podrobně v článku <a href={`/rady/${rada.slug}/`}>{rada.title.split(':')[0]!.toLowerCase()}</a></>}.</p>}
+      {rada && !(guide && guideCat && facetIndexable('kategorie', guideCat.slug)) && <p>Na co si dát pozor při nákupu: <a href={`/rady/${rada.slug}/`}>{rada.title.split(':')[0]!.toLowerCase()}</a>.</p>}
     </div>
   </section>
 )}

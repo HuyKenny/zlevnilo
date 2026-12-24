@@ -1,0 +1,23 @@
+---
+// /rady/: hand-written buying advice (src/data/rady.ts), newest first.
+import SimplePage from '@/components/SimplePage.astro';
+import { RADY } from '@/data/rady';
+import { formatDate } from '@/lib/format';
+const list = [...RADY].sort((a, b) => (b.updated ?? b.published).localeCompare(a.updated ?? a.published));
+---
+<SimplePage title="Rady k nákupu ve slevách: falešné slevy, vracení, kdy nakupovat" description="Praktické rady k nákupu ve slevách: jak poznat falešnou slevu, jak vrátit a reklamovat zboží z akce, kdy nakupovat elektroniku, hodinky, pneumatiky a parfémy."
+  h1="Rady k nákupu ve slevách" lead="Krátké a ověřitelné: co říká zákon, na co se dívat u konkrétního zboží a kdy se vyplatí počkat." canonical="/rady/"
+  crumbs={[{ name: 'Zlevnilo', href: '/' }, { name: 'Rady' }]} active="rady" wide>
+  <ul class="rady-list">
+    {list.map((r) => (
+      <li class="panel">
+        <a href={`/rady/${r.slug}/`} class="rady-card">
+          <img src={`/img/rady/${r.slug}.webp`} alt={r.photo.alt} width="1200" height="675" loading="lazy" decoding="async" />
+          <span class="rady-t">{r.title}</span>
+        </a>
+        <p>{r.perex}</p>
+        <p class="sub"><time datetime={r.updated ?? r.published}>{formatDate(r.updated ?? r.published)}</time></p>
+      </li>
+    ))}
+  </ul>
+</SimplePage>

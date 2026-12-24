@@ -23,7 +23,7 @@ interface Props {
   noindex?: boolean;
   ogImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  active?: 'kategorie' | 'kupony' | 'zdarma' | 'vyprodej' | 'akce' | 'diskuze' | 'komunita' | null;
+  active?: 'kategorie' | 'kupony' | 'zdarma' | 'vyprodej' | 'akce' | 'diskuze' | 'komunita' | 'rady' | null;
   prev?: string | null;
   next?: string | null;
   /** Erotic goods: age check first (photos blurred until confirmed), never indexed. */
@@ -137,6 +137,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
           <a class="tag" href="/vse/" aria-current={active === 'akce' ? 'page' : undefined}><Icon name="tag" />Akce</a>
           {hasDiscussion && (<a class="tag" href="/diskuze/" aria-current={active === 'diskuze' ? 'page' : undefined}><Icon name="messages-square" />Diskuze</a>)}
           <a class="tag" href="/komunita/" aria-current={active === 'komunita' ? 'page' : undefined}><Icon name="users" />Komunita</a>
+          <a class="tag" href="/rady/" aria-current={active === 'rady' ? 'page' : undefined}><Icon name="book-open" />Rady</a>
         </div>
       </nav>
     </header>
@@ -159,6 +160,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
             {saleIndexable && (<li><a href="/vyprodej/">{saleSeason().name}</a></li>)}
             {hasFree && (<li><a href="/zdarma/">Zdarma</a></li>)}
             <li><a href="/vse/">Všechny akce</a></li>
+            <li><a href="/rady/">Rady k nákupu</a></li>
             {hasAdult && (<li><a href="/kategorie/erotika/" rel="nofollow">Pro dospělé (18+)</a></li>)}
           </ul>
         </div>
@@ -204,6 +206,7 @@ const topCats = availableCategories.filter(c => !c.parent && facetIndexable('kat
         {topCats.map((c) => <a href={`/kategorie/${c.slug}/`}><Icon name={c.icon ?? 'tag'} />{c.name}</a>)}
         <h2>Další</h2>
         {hasCoupons && (<a href="/kupony/"><Icon name="ticket" />Kupóny</a>)}
+        <a href="/rady/"><Icon name="book-open" />Rady k nákupu</a>
         {saleIndexable && (<a href="/vyprodej/"><Icon name="percent" />{saleLabel}</a>)}
         {hasFree && (<a href="/zdarma/"><Icon name="gift" />Zdarma</a>)}
         {hasDiscussion && (<a href="/diskuze/"><Icon name="messages-square" />Diskuze</a>)}

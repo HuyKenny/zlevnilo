@@ -9,6 +9,7 @@ import { priceView } from '@/lib/price-view';
 import { BUILD_NOW } from '@/lib/deals';
 import { couponShopIndexable } from '@/lib/coupons';
 import { CATEGORY_GUIDES } from '@/data/category-guides';
+import { radyForCategory } from '@/data/rady';
 
 interface Props { type: Exclude<FacetType, 'kupony' | 'zdarma'>; slug: string; name: string }
 const { type, slug, name } = Astro.props;
@@ -28,6 +29,7 @@ const siblings = parentCat ? CATEGORIES.filter((c) => c.parent === parentCat.slu
 const lc = (n: string) => (/^\p{Lu}\p{Lu}/u.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1)); // "LEGO stavebnice" stays
 const top = st.top;
 const guide = type === 'kategorie' ? CATEGORY_GUIDES[slug] : undefined;
+const rady = type === 'kategorie' ? radyForCategory(slug, self?.parent).slice(0, 2) : [];
 const topPv = top ? priceView(top, BUILD_NOW) : null;
 const coupons = type === 'obchod' && couponShopIndexable(slug);
 const list = (items: { slug: string; name: string }[], base: string) => items.map((x, i) => ({ ...x, href: `/${base}/${x.slug}/`, sep: i === 0 ? '' : i === items.length - 1 ? ' a ' : ', ' }));
@@ -50,6 +52,7 @@ const list = (items: { slug: string; name: string }[], base: string) => items.ma
       )}
       {subcats.length > 0 && <p>{type === 'kategorie' ? 'Podkategorie' : 'Nejvíc akcí je v kategoriích'}: {list(subcats, 'kategorie').map((c) => <>{c.sep}<a href={c.href}>{c.name}</a></>)}.</p>}
       {parentCat && facetIndexable('kategorie', parentCat.slug) && <p>Další slevy najdete v kategorii <a href={`/kategorie/${parentCat.slug}/`}>{parentCat.name}</a>{siblings.length > 0 && <>, příbuzné jsou {list(siblings, 'kategorie').map((c) => <>{c.sep}<a href={c.href}>{lc(c.name)} v akci</a></>)}</>}.</p>}
+      {rady.length > 0 && <p>Než koupíte, přečtěte si {rady.map((r, i) => <>{i > 0 && ' a '}<a href={`/rady/${r.slug}/`}>{r.title.split(':')[0]!.toLowerCase()}</a></>)}.</p>}
       {coupons && <p>Slevové kódy do {name} máme zvlášť na stránce <a href={`/kupony/${slug}/`}>slevové kódy {name}</a>.</p>}
     </div>
     {guide && (

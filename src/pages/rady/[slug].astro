@@ -1,0 +1,67 @@
+---
+// One /rady/ article: hand-written text (src/data/rady.ts) + live deals from its category, refreshed with every build.
+import Base from '@/layouts/Base.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import DealCard from '@/components/DealCard.astro';
+import { RADY, radaBySlug } from '@/data/rady';
+import { categoryBySlug } from '@/data/catalog';
+import { radyHtml } from '@/lib/rady-links';
+import { facetDeals, facetIndexable } from '@/lib/facets';
+import { BUILD_NOW } from '@/lib/deals';
+import { isLive, sortDeals } from '@/lib/ranking';
+import { formatDate } from '@/lib/format';
+
+export function getStaticPaths() {
+  return RADY.map((r) => ({ params: { slug: r.slug } }));
+}
+const r = radaBySlug(Astro.params.slug!)!;
+const site = Astro.site!;
+const url = new URL(`/rady/${r.slug}/`, site).href;
+const img = new URL(`/img/rady/${r.slug}.webp`, site).href;
+const cat = r.cat ? categoryBySlug(r.cat) : undefined;
+const catOk = !!cat && facetIndexable('kategorie', cat.slug);
+const liveAll = catOk ? facetDeals('kategorie', cat!.slug).filter((d) => isLive(d, BUILD_NOW)) : [];
+const deals = sortDeals(liveAll, 'oblibene', BUILD_NOW).slice(0, 6);
+const related = r.related.map(radaBySlug).filter((x) => !!x);
+const crumbs = [{ name: 'Zlevnilo', href: '/' }, { name: 'Rady', href: '/rady/' }, { name: r.title.split(':')[0]! }];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article', headline: r.title, description: r.description, image: img,
+    datePublished: r.published, dateModified: r.updated ?? r.published, mainEntityOfPage: url, inLanguage: 'cs',
+    author: { '@type': 'Person', '@id': 'https://huy.cz/#kenny', name: 'Ha Duy Huy', url: 'https://huy.cz/' },
+    publisher: { '@type': 'Organization', name: 'Zlevnilo.cz', url: site.href, logo: { '@type': 'ImageObject', url: new URL('/brand/apple-touch-icon.png', site).href } },
+  },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: new URL(c.href, site).href } : {}) })) },
+];
+---
+<Base title={r.title} description={r.description} canonical={`/rady/${r.slug}/`} ogImage={`/img/rady/${r.slug}.webp`} jsonLd={jsonLd} active="rady">
+  <Crumbs items={crumbs} />
+  <article class="doc rada">
+    <header style="margin-bottom:16px">
+      <h1>{r.title}</h1>
+      <p class="lead">{r.perex}</p>
+      <p class="sub">Ha Duy Huy · <time datetime={r.updated ?? r.published}>{formatDate(r.updated ?? r.published)}</time></p>
+    </header>
+    <figure class="rada-foto">
+      <img src={`/img/rady/${r.slug}.webp`} alt={r.photo.alt} width="1200" height="675" fetchpriority="high" decoding="async" />
+      <figcaption>Foto: <a href={r.photo.url} rel="nofollow noopener" target="_blank">{r.photo.by} / Pexels</a></figcaption>
+    </figure>
+    <div class="panel prose">
+      {r.sections.map((s) => (<><h2>{s.h}</h2><Fragment set:html={radyHtml(s.html)} /></>))}
+    </div>
+    {deals.length > 0 && (
+      <section class="rada-deals" aria-labelledby="rd-h">
+        <h2 id="rd-h">{cat!.name} v akci právě teď</h2>
+        <ol class="cards">{deals.map((d) => <li><DealCard deal={d} /></li>)}</ol>
+        <p><a href={`/kategorie/${cat!.slug}/`}>Všechny akce v kategorii {cat!.name}</a> ({liveAll.length})</p>
+      </section>
+    )}
+    {related.length > 0 && (
+      <nav class="panel rada-rel" aria-labelledby="rr-h">
+        <h2 id="rr-h">Další rady</h2>
+        <ul>{related.map((x) => <li><a href={`/rady/${x!.slug}/`}>{x!.title}</a></li>)}</ul>
+        <p><a href="/rady/">Všechny rady k nákupu ve slevách</a></p>
+      </nav>
+    )}
+  </article>
+</Base>
