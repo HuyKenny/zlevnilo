@@ -333,3 +333,10 @@ Kenny: „musíme mít na webu best nabídky… algoritmus, který vybere ty nej
   „X: výprodej a akce“, interní odkazy „X ve výprodeji“. Obchody zůstávají „X akce a výprodej – …“.
 - **Import bere 400 nejlepších akcí za běh** (`ZL_MAX_DEALS`, dřív 160): kandidátů je ~45 tisíc, se 160 držel web
   ~500 živých akcí a stránky druhů zboží by zůstaly prázdné.
+
+## Slevové kódy z kuponmatu (27. 12. 2026, Kenny: „ano rozšiř“ — zlevnilo smí konkurovat kuponmatu)
+- `scripts/fetch-coupons.ts` má pátý zdroj `km`: veřejné repo HuyKenny/kuponmat-cz (`data/posts-coupon.jsonl` + `terms.jsonl` z raw.githubusercontent; lokálně `KM_DATA_DIR`). Klíč `km-c:<id kuponmatu>`, import je bere jako kupóny (vyprší, když z listu zmizí).
+- Bere jen kódy, které kuponmat našel MIMO sítě (`muj_*`, ruční, Affial…); kódy z eHubu/CJ/AP/Dognetu taháme sami s vlastními ID. Stejný kód od sítě má přednost (dedup obchod+kód).
+- Vynechává: obchody mimo katalog, `noCoupons` (program zakazuje kupónové weby), 18+ obchody, exkluzivní kódy kuponmatu (`exclusive` nebo „kuponmat“ v kódu/textu), kódy s víc zápornými hlasy, kódy bez konce platnosti starší 120 dní (sezónní — Vánoce, jaro, Black Friday… — 45 dní).
+- Odkaz vždy NÁŠ affil (`ourLink`); obchody jen z CJ dostanou holý textový odkaz našeho website id (`link-search link-type=Text Link`, jedno volání na 50 inzerentů).
+- Při spuštění 27. 12.: ~36 nových kódů u 24 obchodů (bez CJ obchodů, ty přibudou v Actions s CJ klíčem). Kódy u obchodů mimo náš katalog (Zalando, Expert, Myprotein, Nespresso…) zatím ne — chtělo by to obchody bez affilu s čistým odkazem.

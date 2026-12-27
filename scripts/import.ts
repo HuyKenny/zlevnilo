@@ -441,7 +441,7 @@ if (APPLY) {
   const stillGood = new Set(goodCands.map((c) => `${c.offer.shop}:${c.offer.offerId}`)); // one variant per model
   const active = d1json(`SELECT id, shop, source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string }[];
   // network coupons expire when they leave the network's list; product deals when they stop qualifying
-  const isCoupon = (k: string) => /^(ehub-v|cj-l|ap-c|dg-c):/.test(k);
+  const isCoupon = (k: string) => /^(ehub-v|cj-l|ap-c|dg-c|km-c):/.test(k);
   const expire = active.filter((d) => (isCoupon(d.source_key) ? couponsFetched && !couponKeys.has(d.source_key) : okShops.has(d.shop) && !stillGood.has(d.source_key)));
   if (expire.length) {
     fs.writeFileSync(path.join(outDir, 'last-expire.sql'), expire.map((d) => `UPDATE deals SET status = 'expired', expires_at = ${q(nowIso)} WHERE id = ${d.id};`).join('\n') + '\n');
