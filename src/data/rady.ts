@@ -53,7 +53,7 @@ export const RADY: Rada[] = [
         h: 'Jak to ověřit za minutu',
         html: `<ol>
 <li>Zkopírujte přesný název modelu (ne jen „sluchátka Sony“) a podívejte se, za kolik ho prodávají jiné obchody.</li>
-<li>Porovnávejte cenu i s dopravou a se stejným stavem zboží. Rozbalené nebo repasované kusy mají jinou cenu i kratší reklamační lhůtu.</li>
+<li>Porovnávejte cenu i s dopravou a se stejným stavem zboží. Rozbalené nebo repasované kusy mají jinou cenu i kratší reklamační lhůtu. Když cena nesedí ani proti použitým kusům, přečtěte si o [[rady:podvody-na-bazaru|podvodech na bazaru]].</li>
 <li>Když máte čas, nastavte si [[/hlidani/|hlídání ceny]] a počkejte, jestli cena ještě klesne. U většiny zboží se akce opakují.</li>
 </ol>`,
       },
@@ -171,7 +171,7 @@ export const RADY: Rada[] = [
       },
       {
         h: 'Co sledovat právě teď',
-        html: `<p>Platné akce na elektroniku máme rozdělené na [[kategorie:elektronika|elektroniku v akci]], [[kategorie:sluchatka|sluchátka ve slevě]] a [[kategorie:prislusenstvi-k-telefonum|příslušenství k telefonům]]. Když na konkrétní model chcete počkat, nastavte si [[/hlidani/|hlídání ceny]], ozveme se, až se objeví akce.</p>`,
+        html: `<p>Platné akce na elektroniku máme rozdělené na [[kategorie:elektronika|elektroniku v akci]], [[kategorie:sluchatka|sluchátka ve slevě]] a [[kategorie:prislusenstvi-k-telefonum|příslušenství k telefonům]]. Když na konkrétní model chcete počkat, nastavte si [[/hlidani/|hlídání ceny]], ozveme se, až se objeví akce. Studenti ať předtím zkontrolují i [[rady:isic-slevy|slevy s průkazem ISIC]].</p>`,
       },
     ],
     related: ['jak-poznat-falesnou-slevu', 'hlidani-ceny-jak-funguje', 'vraceni-a-reklamace-zbozi-ze-slevy'],
@@ -326,6 +326,143 @@ export const RADY: Rada[] = [
       },
     ],
     related: ['jak-poznat-falesnou-slevu', 'kdy-nakupovat-elektroniku-levne', 'povanocni-vyprodeje-2026'],
+  },
+  {
+    slug: 'podvody-na-bazaru',
+    title: 'Podvody na bazaru: jak poznat falešného kupujícího i prodejce',
+    description: 'Kupující posílá kurýra a chce číslo karty? Jak fungují podvody na Bazoši, Sbazaru, Vintedu a Marketplace, jak je poznat a co dělat, když jste kartu zadali.',
+    perex: 'Peníze za prodanou věc dostanete na číslo účtu. Nikdo k tomu nepotřebuje číslo vaší karty, její platnost ani kód ze zadní strany. Kdo je chce, chce vaše peníze. Tahle jedna věta odhalí většinu podvodů na bazarech.',
+    published: '2026-12-28',
+    photo: { alt: 'Žena sedí v kavárně s telefonem a platební kartou v ruce', by: 'Vitaly Gariev', url: 'https://www.pexels.com/photo/woman-shopping-online-with-credit-card-and-phone-36715577/' },
+    forCategories: [],
+    sections: [
+      {
+        h: 'Falešný kupující s kurýrem',
+        html: `<p>Nejčastější podvod míří na ty, kdo prodávají. Probíhá skoro pokaždé stejně:</p>
+<ol>
+<li>Krátce po vložení inzerátu napíše zájemce, obvykle přes WhatsApp nebo Messenger. Na stav věci se moc neptá a cenu nesmlouvá.</li>
+<li>Vyzvednout si ji nemůže. Je v cizině nebo nakupuje pro příbuzné, a tak pošle kurýra.</li>
+<li>Přijde odkaz na stránku, která vypadá jako web dopravce nebo bazaru. Prý tam potvrdíte přijetí peněz.</li>
+<li>Stránka chce číslo karty, platnost a kód CVC. Někdy i přihlášení do banky nebo kód z SMS.</li>
+<li>Podvodník kartou zaplatí, nebo si ji přidá do svého telefonu. Kód z SMS, který jste opsali, tu platbu potvrdil.</li>
+</ol>
+<p>Cena zboží nerozhoduje. Advokátní kancelář <a href="https://dostupnyadvokat.cz/blog/podvody-na-internetovych-bazarech" rel="nofollow noopener">Dostupný advokát</a> popisuje případ stolku za 50 Kč, u kterého byl „kupující“ ochotný dát 600 Kč za kurýra. O stolek mu nešlo.</p>`,
+      },
+      {
+        h: 'Falešný prodejce',
+        html: `<p>Druhá strana je starší a jednodušší. Lákavá cena, platba předem a pak ticho. <a href="https://www.kb.cz/cs/podpora/bezpecnost/typy-utoku/triky-u-bazaroveho-zbozi" rel="nofollow noopener">Komerční banka</a> uvádí jako varovné znaky příliš nízkou cenu, zálohu nebo celou částku předem, zboží údajně v zahraničí a text lámanou češtinou.</p>
+<p>Než pošlete peníze, udělejte tři věci:</p>
+<ul>
+<li><b>Prověřte fotku.</b> Nahrajte ji do vyhledávání podle obrázku. Když je stejná na zahraničním webu, prodejce věc nemá.</li>
+<li><b>Vyžádejte si vlastní snímek.</b> Třeba věc vedle papírku s dnešním datem. Kdo ji má doma, zvládne to za minutu.</li>
+<li><b>Hledejte telefon a číslo účtu.</b> Zadejte je do vyhledávače v uvozovkách. Podvedení lidé je zveřejňují.</li>
+</ul>`,
+      },
+      {
+        h: 'Přeplatek, falešné potvrzení a další varianty',
+        html: `<ul>
+<li><b>Přeplatek.</b> Kupující pošle potvrzení o vyšší částce a chce rozdíl zpátky. Žádné peníze nedorazily, potvrzení je obrázek.</li>
+<li><b>Snímek platby.</b> „Už jsem to poslal, tady máte důkaz.“ Důkazem je jen částka na vašem účtu.</li>
+<li><b>Dobírka.</b> Za balík zaplatíte dřív, než ho otevřete. Uvnitř může být cokoli. Oproti platbě předem ale aspoň víte, že balík existuje.</li>
+<li><b>„Bezpečná platba“ mimo bazar.</b> Některé bazary mají vlastní platbu s ochranou. Platí jen tehdy, když ji spustíte v jejich aplikaci. Odkaz ve zprávě k ní nikdy nevede.</li>
+</ul>`,
+      },
+      {
+        h: 'Jak prodat a koupit bezpečně',
+        html: `<p><b>Když prodáváte:</b> pište si jen přes chat bazaru, dejte kupujícímu číslo účtu a zboží odešlete, až peníze uvidíte ve svém bankovnictví. Dopravce objednejte sami. Při osobním předání použijte hotovost nebo okamžitou platbu, kterou si na místě zkontrolujete.</p>
+<p><b>Když kupujete:</b> dražší věci přebírejte osobně a vyzkoušejte je. U telefonu ověřte, že je odhlášený z účtu původního majitele. Na odlehlé místo nechoďte, stačí kavárna nebo nákupní centrum.</p>
+<p>Počítejte i s tím, že od soukromé osoby nemáte čtrnáctidenní lhůtu na vrácení. Ta platí při nákupu na dálku od podnikatele, jak vysvětlujeme v článku [[rady:vraceni-a-reklamace-zbozi-ze-slevy|vrácení a reklamace zboží ze slevy]].</p>`,
+      },
+      {
+        h: 'Zadali jste kartu? Postup na prvních deset minut',
+        html: `<ol>
+<li><b>Zablokujte kartu</b> v mobilní aplikaci banky. Jde to hned, nečekejte na operátora.</li>
+<li><b>Zavolejte do banky</b> na číslo z karty nebo z jejího webu, ne na číslo ze zprávy. Řekněte, co přesně jste zadali. Když šlo i o přihlášení do bankovnictví, nechte zablokovat také to.</li>
+<li><b>Projděte platby a limity.</b> Zeptejte se na reklamaci plateb, které jste neudělali.</li>
+<li><b>Uložte důkazy:</b> inzerát, celou konverzaci, adresu stránky, číslo telefonu a účtu. Podvodníci profil rychle mažou.</li>
+<li><b>Podejte trestní oznámení</b> na kterékoli služebně, i kvůli malé částce. Stejný účet mohl okrást víc lidí.</li>
+</ol>
+<p>Pozor na pokračování. Za pár dní může zavolat „bankéř“ nebo „policista“, že peníze zachrání, když je převedete na bezpečný účet. Žádný takový účet neexistuje. Zavěste a zavolejte do banky sami.</p>`,
+      },
+      {
+        h: 'Kdy se bazar vůbec vyplatí',
+        html: `<p>Použitá věc má smysl, když ušetří dost na to, aby vyvážila chybějící záruku. U elektroniky nejdřív zjistěte cenu nového kusu v akci. Rozdíl bývá překvapivě malý, zvlášť u [[kategorie:sluchatka|sluchátek]], [[kategorie:mobilni-telefony|mobilů]] a [[kategorie:notebooky-pocitace|notebooků]] po uvedení nové řady. Kdy ceny padají, popisujeme v článku [[rady:kdy-nakupovat-elektroniku-levne|kdy nakupovat elektroniku levně]].</p>
+<p>Podobně podezřelou „slevu“ potkáte i v e-shopech, které existují pár týdnů. Jak ji odhalit, najdete v návodu [[rady:jak-poznat-falesnou-slevu|jak poznat falešnou slevu]].</p>`,
+      },
+    ],
+    related: ['jak-poznat-falesnou-slevu', 'vraceni-a-reklamace-zbozi-ze-slevy', 'kdy-nakupovat-elektroniku-levne'],
+  },
+  {
+    slug: 'isic-slevy',
+    title: 'ISIC slevy: kde platí, kolik průkaz stojí a kdy se vyplatí',
+    description: 'Přehled slev na ISIC: Tesco 10 %, Samsung až 20 %, vlaky a autobusy za polovinu. Kolik průkaz stojí, jak ho prodloužit a kdy je jiná akce výhodnější.',
+    perex: 'Průkaz ISIC stojí při objednání online 400 Kč a platí nejdéle 16 měsíců. Zaplatí se vám rychle, když dojíždíte nebo chodíte na velké nákupy do Tesca. Kvůli jedné slevě na notebook si ho ale nepořizujte dřív, než porovnáte cenu jinde.',
+    published: '2026-12-28',
+    photo: { alt: 'Tři studenti s taškami jdou přes univerzitní kampus', by: 'George Pak', url: 'https://www.pexels.com/photo/group-of-people-walking-on-a-sidewalk-7972324/' },
+    cat: 'elektronika',
+    forCategories: [],
+    sections: [
+      {
+        h: 'Kde platí ISIC slevy',
+        html: `<p>Partnery a výši slev uvádí oficiální web ISIC. Tady jsou ty, které využije nejvíc lidí (stav k 28. 12. 2026):</p>
+<table>
+<thead><tr><th>Kde</th><th>Sleva</th><th>Podmínka</th></tr></thead>
+<tbody>
+<tr><td>Vlaky a autobusy</td><td>50 % ze základního jízdného</td><td>studenti do 26 let, vnitrostátní spoje</td></tr>
+<tr><td>Tesco</td><td>10 % na celý nákup</td><td>od 18 let, jednou týdně, kupón v aplikaci Clubcard</td></tr>
+<tr><td>Samsung e-shop</td><td>až 20 %</td><td>ověření průkazu na studentském portálu</td></tr>
+<tr><td>iWant (Apple)</td><td>až 15 %</td><td>podle produktu</td></tr>
+<tr><td>ASUS e-shop</td><td>až 25 %</td><td>vybrané produkty</td></tr>
+<tr><td>Datart</td><td>studentské ceny</td><td>registrovaný průkaz a přihlášení</td></tr>
+<tr><td>Teta</td><td>30 % na privátní značky</td><td></td></tr>
+<tr><td>IKEA</td><td>15 % na Druhý život nábytku</td><td></td></tr>
+<tr><td>Pelikan.cz</td><td>500 Kč na zpáteční letenky</td><td></td></tr>
+<tr><td>Humanic</td><td>10 % v prodejnách</td><td></td></tr>
+</tbody>
+</table>
+<p>Nabídky se během roku mění a některé mají datum konce. Před nákupem si proto otevřete <a href="https://www.isic.cz/slevy" rel="nofollow noopener">aktuální seznam slev na isic.cz</a>.</p>`,
+      },
+      {
+        h: 'KFC, McDonald’s a Alza',
+        html: `<p>Na tyhle tři se lidé ptají nejčastěji. KFC a Alzu jmenuje sám ISIC mezi místy, kde se průkaz uplatní. U rychlého občerstvení nejde o procenta z účtu, ale o zvýhodněná menu, která se několikrát do roka obmění. Aktuální nabídku proto hledejte v aplikaci Alive nebo přímo u pokladny. Staré články s konkrétní cenou twisteru neberte vážně.</p>
+<p>U Alzy číslo průkazu nepatří do políčka pro slevový kód. Nejdřív ho přidejte ke svému účtu a nechte ověřit, studentské ceny se ukážou potom. Než zaplatíte, srovnejte je s běžnými akcemi na stránce [[obchod:alza|slevy v Alze]].</p>`,
+      },
+      {
+        h: 'Kolik ISIC stojí a jak dlouho platí',
+        html: `<table>
+<thead><tr><th></th><th>Průkaz ze školy</th><th>Průkaz objednaný online</th></tr></thead>
+<tbody>
+<tr><td>Cena</td><td>určuje škola, bývá nižší</td><td>400 Kč</td></tr>
+<tr><td>Platnost</td><td>až 16 měsíců, od září do prosince dalšího roku</td><td>až 16 měsíců, od září do prosince dalšího roku</td></tr>
+<tr><td>Prodloužení</td><td>ano, každý rok</td><td>ne, kupuje se nový</td></tr>
+<tr><td>Vstup do školy a menzy</td><td>ano</td><td>ne</td></tr>
+</tbody>
+</table>
+<p>Z toho plyne jednoduchá rada: nejdřív se zeptejte ve škole. Online průkaz kupujte na začátku školního roku. Kdo zaplatí 400 Kč až na jaře, dostane za stejné peníze o půl roku kratší platnost.</p>
+<p>ISIC je pro denní studium na střední, vyšší odborné a vysoké škole. Žáci základních škol mají ISIC Scholar, učitelé ITIC a lidé do 26 let bez nároku na ISIC průkaz IYTC. Podrobnosti jsou na <a href="https://www.isic.cz/prukazy/prukaz-isic" rel="nofollow noopener">stránce průkazu</a>.</p>`,
+      },
+      {
+        h: 'Končí vám platnost 31. prosince?',
+        html: `<p>Průkazy vydané loni na podzim končí s koncem roku. Školní průkaz prodlouží škola, která ho vydala. Střední školy už jedou digitálně, takže se nová platnost ukáže v aplikaci Alive a žádnou známku nelepíte. Vysoké školy na to přecházejí postupně. Průkaz koupený online prodloužit nejde.</p>`,
+      },
+      {
+        h: 'Poloviční jízdné: na co si dát pozor',
+        html: `<p>Sleva 50 % je státem nařízená. Kdo má 6 až 18 let, dostane ji i bez studia. Od 18 do 26 let musíte doložit denní studium a k tomu ISIC slouží. Platí po celý rok včetně prázdnin a u všech vlakových dopravců.</p>
+<p>Tři věci překvapí:</p>
+<ul>
+<li><b>Počítá se ze základního jízdného.</b> ISIC uvádí příklad Praha–Plzeň: základní cena 165 Kč, studentská 83 Kč. Běžná jízdenka přitom stojí kolem 100 Kč, takže reálně ušetříte méně než polovinu.</li>
+<li><b>Jen druhá třída.</b> U RegioJetu neplatí v Business, u Leo Expressu v Business a Premium.</li>
+<li><b>MHD je zvlášť.</b> Slevu ve městech si určují města a kraje samy.</li>
+</ul>`,
+      },
+      {
+        h: 'Kdy je lepší obyčejná sleva',
+        html: `<p>„Až 20 %“ znamená, že většina zboží má slevu menší. Studentskou cenu navíc nemusí jít spojit s jinou akcí. U [[kategorie:notebooky-pocitace|notebooků]] a [[kategorie:mobilni-telefony|mobilů]] ji proto porovnejte s cenou stejného modelu jinde.</p>
+<p>Příklad: notebook za 20 000 Kč se studentskou slevou 10 % vyjde na 18 000 Kč. Když ho jiný obchod v povánoční akci prodává za 17 500 Kč, ISIC vám nepomohl. Co zlevňuje v lednu, shrnuje přehled [[rady:povanocni-vyprodeje-2026|povánočních výprodejů]], a pokud na nákup nespěcháte, nastavte si [[/hlidani/|hlídání ceny]].</p>
+<p>U Tesca je to naopak. Deset procent platí i na zlevněné zboží a na ceny s Clubcard, takže se sčítá. Kupón z aplikace Clubcard jde ale uplatnit jen jednou týdně, proto si ho nechte na velký nákup. Některé zboží má výjimku, seznam je na <a href="https://www.isic.cz/tesco/" rel="nofollow noopener">stránce slevy v Tescu</a>. Kdo takhle za měsíc utratí 1 500 Kč, má průkaz zpátky za necelé tři měsíce.</p>`,
+      },
+    ],
+    related: ['povanocni-vyprodeje-2026', 'kdy-nakupovat-elektroniku-levne', 'jak-poznat-falesnou-slevu'],
   },
 ];
 
