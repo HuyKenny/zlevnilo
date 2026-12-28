@@ -414,10 +414,10 @@ export const RADY: Rada[] = [
 <tr><td>iWant (Apple)</td><td>až 15 %</td><td>podle produktu</td></tr>
 <tr><td>ASUS e-shop</td><td>až 25 %</td><td>vybrané produkty</td></tr>
 <tr><td>Datart</td><td>studentské ceny</td><td>registrovaný průkaz a přihlášení</td></tr>
-<tr><td>Teta</td><td>30 % na privátní značky</td><td></td></tr>
-<tr><td>IKEA</td><td>15 % na Druhý život nábytku</td><td></td></tr>
-<tr><td>Pelikan.cz</td><td>500 Kč na zpáteční letenky</td><td></td></tr>
-<tr><td>Humanic</td><td>10 % v prodejnách</td><td></td></tr>
+<tr><td>Teta</td><td>30 % na privátní značky</td><td>–</td></tr>
+<tr><td>IKEA</td><td>15 % na Druhý život nábytku</td><td>–</td></tr>
+<tr><td>Pelikan.cz</td><td>500 Kč na zpáteční letenky</td><td>–</td></tr>
+<tr><td>Humanic</td><td>10 % v prodejnách</td><td>–</td></tr>
 </tbody>
 </table>
 <p>Nabídky se během roku mění a některé mají datum konce. Před nákupem si proto otevřete <a href="https://www.isic.cz/slevy" rel="nofollow noopener">aktuální seznam slev na isic.cz</a>.</p>`,
