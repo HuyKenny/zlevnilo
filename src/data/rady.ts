@@ -136,7 +136,8 @@ export const RADY: Rada[] = [
       {
         h: 'Rozbalené, použité a repasované zboží',
         html: `<p>U použitého zboží může obchod zkrátit reklamační lhůtu na 12 měsíců, musí to ale uvést. Rozbalené zboží vrácené jiným zákazníkem bývá prodávané jako použité, proto se u akcí „rozbaleno“ vyplatí podívat, jakou lhůtu obchod dává. Na odstoupení do 14 dnů to vliv nemá, to platí i pro použité zboží koupené online.</p>
-<p>Platné akce na elektroniku včetně rozbalených kusů najdete v kategorii [[kategorie:elektronika|elektronika v akci]], přehled všech kategorií na stránce [[/kategorie/|kategorie slev]].</p>`,
+<p>Platné akce na elektroniku včetně rozbalených kusů najdete v kategorii [[kategorie:elektronika|elektronika v akci]], přehled všech kategorií na stránce [[/kategorie/|kategorie slev]].</p>
+<p>Kupujete mimo EU? Kolik si připlatíte a jak se zboží vrací, ukazuje článek [[rady:temu-clo-a-poplatky|Temu, clo a poplatky]].</p>`,
       },
     ],
     related: ['povanocni-vyprodeje-2026', 'jak-poznat-falesnou-slevu', 'kdy-nakupovat-elektroniku-levne'],
@@ -171,7 +172,8 @@ export const RADY: Rada[] = [
       },
       {
         h: 'Co sledovat právě teď',
-        html: `<p>Platné akce na elektroniku máme rozdělené na [[kategorie:elektronika|elektroniku v akci]], [[kategorie:sluchatka|sluchátka ve slevě]] a [[kategorie:prislusenstvi-k-telefonum|příslušenství k telefonům]]. Když na konkrétní model chcete počkat, nastavte si [[/hlidani/|hlídání ceny]], ozveme se, až se objeví akce. Studenti ať předtím zkontrolují i [[rady:isic-slevy|slevy s průkazem ISIC]].</p>`,
+        html: `<p>Platné akce na elektroniku máme rozdělené na [[kategorie:elektronika|elektroniku v akci]], [[kategorie:sluchatka|sluchátka ve slevě]] a [[kategorie:prislusenstvi-k-telefonum|příslušenství k telefonům]]. Když na konkrétní model chcete počkat, nastavte si [[/hlidani/|hlídání ceny]], ozveme se, až se objeví akce. Studenti ať předtím zkontrolují i [[rady:isic-slevy|slevy s průkazem ISIC]].</p>
+<p>Na televize, telefony a spotřebiče bývá navíc peněžní bonus od výrobce. Jak ho získat, vysvětluje článek [[rady:cashback-jak-funguje|cashback]].</p>`,
       },
     ],
     related: ['jak-poznat-falesnou-slevu', 'hlidani-ceny-jak-funguje', 'vraceni-a-reklamace-zbozi-ze-slevy'],
@@ -463,6 +465,167 @@ export const RADY: Rada[] = [
       },
     ],
     related: ['povanocni-vyprodeje-2026', 'kdy-nakupovat-elektroniku-levne', 'jak-poznat-falesnou-slevu'],
+  },
+  {
+    slug: 'temu-clo-a-poplatky',
+    title: 'Temu: clo, poplatky, doručení a vrácení zboží v roce 2027',
+    description: 'Kolik se na Temu platí clo a manipulační poplatek, kdy je zásilka bez cla, jak funguje platba, doručení a vrácení a kdy je české zboží nakonec levnější.',
+    perex: 'Temu bývalo nejlevnější při nákupu spousty drobností najednou. Teď je to naopak. Za každý druh zboží ze země mimo EU se počítá clo 3 eura a poplatek 2 eura, takže levná drobnost může stát dvakrát tolik.',
+    published: '2026-12-31',
+    photo: { alt: 'Člověk skenuje telefonem štítek na krabici se zásilkou', by: 'Kampus Production', url: 'https://www.pexels.com/photo/person-taking-photo-of-the-qr-code-7289717/' },
+    forCategories: [],
+    sections: [
+      {
+        h: 'Kolik je clo z Temu a z Číny',
+        html: `<p>Do konce června 2026 byly zásilky do 150 eur bez cla. To skončilo. Dnes se platí:</p>
+<ul>
+<li><b>Clo 3 € za položku</b> od 1. července 2026, v přepočtu asi 75 Kč. S DPH je to kolem 90 Kč.</li>
+<li><b>Manipulační poplatek 2 € za položku</b> od 1. listopadu 2026, tedy asi 50 Kč.</li>
+<li><b>DPH 21 %</b> z ceny zboží, ta se platila už dřív.</li>
+</ul>
+<p>Položka není kus ani balík. Je to jeden druh zboží podle celního sazebníku. Rozhoduje i materiál: tričko z bavlny a tričko z vlny jsou dvě položky.</p>
+<table>
+<thead><tr><th>Co objednáte</th><th>Položek</th><th>Clo</th><th>Poplatek</th></tr></thead>
+<tbody>
+<tr><td>3 stejné sklenice</td><td>1</td><td>3 €</td><td>2 €</td></tr>
+<tr><td>sklenice a talíř</td><td>2</td><td>6 €</td><td>4 €</td></tr>
+<tr><td>sklenice, talíř a sluneční brýle</td><td>3</td><td>9 €</td><td>6 €</td></tr>
+</tbody>
+</table>
+<p>U zásilek nad 150 eur se místo paušálu použije běžná celní sazba podle druhu zboží. Dárek od člověka člověku je do 45 eur bez cla.</p>`,
+      },
+      {
+        h: 'Kdy se clo neplatí',
+        html: `<p>Když zboží odchází ze skladu v Evropské unii. Celním řízením už prošlo a podruhé se neclí. Na Temu proto hledejte u zboží údaj o místním nebo evropském skladu. Bývá tam i kratší doba doručení.</p>
+<p>Poplatky většinou zaplatíte rovnou v košíku a nic dalšího řešit nemusíte. Podívejte se na konečnou částku těsně před platbou, ne na cenu ve výpisu.</p>
+<p>Přišla vám SMS, že máte doplatit clo přes odkaz? Neklikejte. Stav zásilky si ověřte v aplikaci obchodu nebo přímo u dopravce. Jak podobné triky fungují, popisuje článek o [[rady:podvody-na-bazaru|podvodech na bazaru]].</p>`,
+      },
+      {
+        h: 'Vyplatí se to ještě? Příklad',
+        html: `<p>Kryt na telefon za 60 Kč, kabel za 80 Kč a ponožky za 70 Kč dají dohromady 210 Kč. Jsou to tři položky z Číny, takže přibude až 270 Kč na cle s DPH a asi 150 Kč na poplatcích. Z 210 Kč je zhruba 630 Kč.</p>
+<p>Část nákladů může nést prodejce nebo je schovat do ceny. Porovnávejte proto vždycky konečnou částku. [[kategorie:prislusenstvi-k-telefonum|Příslušenství k telefonům]] nebo [[kategorie:sluchatka|sluchátka]] z českého obchodu vyjdou často podobně, dorazí zítra a reklamovat je budete v češtině.</p>
+<p>Smysl dává spíš víc kusů jednoho druhu, protože clo se platí jen jednou.</p>`,
+      },
+      {
+        h: 'Jak se na Temu platí a jak dlouho čekat',
+        html: `<ul>
+<li><b>Minimální objednávka</b> je podle údajů na webu Temu 220 Kč.</li>
+<li><b>Platba:</b> karta, Google Pay nebo PayPal. Dobírku přehledy platebních metod neuvádějí.</li>
+<li><b>Doručení:</b> obvykle jeden až dva týdny, z evropského skladu rychleji.</li>
+<li><b>Doprava:</b> u většiny objednávek zdarma.</li>
+</ul>
+<p>Kartu si v účtu neukládejte. Nejlepší je jednorázová virtuální karta, kterou umí vytvořit většina bankovních aplikací.</p>`,
+      },
+      {
+        h: 'Vrácení zboží',
+        html: `<p>Temu u většiny zboží nabízí vrácení do 90 dnů. U části elektroniky je lhůta kratší a některé věci, třeba spodní prádlo, vrátit nejdou. První vrácení z každé objednávky je zdarma, další ze stejné objednávky už platíte. Proto posílejte všechno najednou.</p>
+<p>Vyfoťte zboží i štítek, než balík předáte, a potvrzení o podání si nechte. Lhůtu 14 dnů na odstoupení od smlouvy vám dává zákon i u obchodu mimo EU, který míří na české zákazníky. Podrobněji to rozebírá článek o [[rady:vraceni-a-reklamace-zbozi-ze-slevy|vracení a reklamaci]].</p>`,
+      },
+      {
+        h: 'Co na Temu radši nekupovat',
+        html: `<ul>
+<li><b>Nabíječky, adaptéry a svítidla do zásuvky.</b> Špatná izolace může způsobit požár.</li>
+<li><b>Hračky pro malé děti</b> s magnety, knoflíkovou baterií nebo drobnými díly.</li>
+<li><b>Kosmetiku a doplňky stravy</b> bez složení v češtině.</li>
+<li><b>Helmy, autosedačky a ochranné pomůcky.</b> Bez ověřené certifikace nemají cenu.</li>
+<li><b>Značkové zboží za zlomek ceny.</b> Pravděpodobně jde o napodobeninu.</li>
+</ul>
+<p>Není to jen opatrnost. Evropská komise dala v květnu 2026 Temu pokutu 200 milionů eur, protože podcenilo rizika nelegálních výrobků. Od České obchodní inspekce dostalo pokutu milion korun.</p>`,
+      },
+      {
+        h: 'Časté otázky',
+        html: `<p><b>Je Temu bezpečné?</b> Peníze za nedoručený balík vám obvykle vrátí. Kvalita a bezpečnost zboží se ale hodně liší. Čtěte recenze s fotkami a rozměry v popisu.</p>
+<p><b>Platí se clo i z AliExpressu a Sheinu?</b> Ano, pravidla jsou stejná pro všechny obchody mimo EU.</p>
+<p><b>Jsou slevové kupony na Temu pravé?</b> Jen ty přímo v aplikaci nebo z ověřeného webu. Odkazy ze zpráv a kola štěstí na sociálních sítích lákají hlavně na vaše údaje.</p>
+<p>Zdroje: <a href="https://www.mesec.cz/clanky/clo-na-levne-balicky-z-asie-startuje-co-to-znamena-pro-zakaznika/" rel="nofollow noopener">Měšec.cz</a>, <a href="https://trade.ec.europa.eu/access-to-markets/cs/news/eu-uplatnuje-na-zasilky-elektronickeho-obchodu-nizke-hodnoty-clo-ve-vysi-3-eur-na-kus" rel="nofollow noopener">Evropská komise</a>, <a href="https://www.skrblik.cz/?p=203633" rel="nofollow noopener">Skrblík.cz</a>, <a href="https://www.temu.com/cz/bgt_purchase_protection.html" rel="nofollow noopener">podmínky Temu</a>, <a href="https://coi.gov.cz/wp-content/uploads/2026/05/2026-05-29-COI-TEMU.docx" rel="nofollow noopener">ČOI</a>. Ověřeno 31. 12. 2026.</p>`,
+      },
+    ],
+    related: ['vraceni-a-reklamace-zbozi-ze-slevy', 'podvody-na-bazaru', 'jak-poznat-falesnou-slevu'],
+  },
+  {
+    slug: 'cashback-jak-funguje',
+    title: 'Cashback: jak funguje, kdy peníze přijdou a kdy ne',
+    description: 'Co je cashback, jak funguje u portálů, výrobců a bank, od jaké částky vám peníze vyplatí a proč odměna někdy nepřijde. S příkladem výpočtu.',
+    perex: 'Cashback znamená, že zaplatíte plnou cenu a část peněz dostanete později zpátky. Zní to jako sleva, ale jeden rozdíl je podstatný: sleva platí hned, na cashback musíte něco udělat a počkat.',
+    published: '2026-12-31',
+    photo: { alt: 'Žena drží dlouhou účtenku nad otevřenou peněženkou', by: 'kaboompics', url: 'https://www.pexels.com/photo/a-person-holding-a-wallet-4968388/' },
+    forCategories: ['elektronika'],
+    sections: [
+      {
+        h: 'Tři druhy cashbacku',
+        html: `<table>
+<thead><tr><th>Druh</th><th>Co musíte udělat</th><th>Kolik se vrací</th></tr></thead>
+<tbody>
+<tr><td>Cashbackový portál</td><td>přejít do obchodu přes portál</td><td>nejčastěji 1 až 10 %</td></tr>
+<tr><td>Akce výrobce</td><td>zaregistrovat nákup a poslat účtenku</td><td>pevná částka podle modelu</td></tr>
+<tr><td>Banka nebo karta</td><td>zapnout nabídku a zaplatit kartou</td><td>procenta u vybraných obchodů</td></tr>
+</tbody>
+</table>
+<p>Druhy se někdy dají spojit. Pračku s akcí výrobce můžete koupit přes portál a zaplatit kartou s odměnou. Vždycky ale ověřte podmínky všech tří.</p>`,
+      },
+      {
+        h: 'Jak funguje cashbackový portál',
+        html: `<ol>
+<li>Zdarma se zaregistrujete a přihlásíte.</li>
+<li>Najdete obchod a <b>přejdete do něj odkazem z portálu</b>.</li>
+<li>Nakoupíte ve stejném okně prohlížeče.</li>
+<li>Odměna se objeví jako čekající a po uplynutí lhůty na vrácení ji obchod potvrdí.</li>
+<li>Peníze si pošlete na účet.</li>
+</ol>
+<p>Portál dostane od obchodu provizi a o část se s vámi podělí. Proto je registrace zdarma. Kdo za cashback chce poplatek předem, tomu se vyhněte.</p>`,
+      },
+      {
+        h: 'Od kolika peněz vyplácí',
+        html: `<table>
+<thead><tr><th>Portál</th><th>Nejnižší výplata</th><th>Na co si dát pozor</th></tr></thead>
+<tbody>
+<tr><td>Tipli</td><td>od 1 Kč</td><td>uvítací bonus až po nasbírání určité částky</td></tr>
+<tr><td>Plná peněženka</td><td>od 1 Kč</td><td>porovnejte odměny u svých obchodů, liší se</td></tr>
+<tr><td>Refundo</td><td>od 25 Kč</td><td>u malých nákupů počkáte na výplatu déle</td></tr>
+<tr><td>Hamty</td><td>od 1 Kč</td><td>roční poplatek až 240 Kč se strhává z odměn</td></tr>
+</tbody>
+</table>
+<p>Údaje uvádí přehled Skrblíka z prosince 2026 a mohou se změnit. Vyberte si jeden portál, kde jsou vaše obvyklé obchody. Když budete střídat tři, snadno ztratíte přehled a na bonusy nikde nedosáhnete.</p>`,
+      },
+      {
+        h: 'Cashback od výrobce: Samsung, LG, Bosch a další',
+        html: `<p>U [[kategorie:elektronika|elektroniky]] a domácích spotřebičů vracejí peníze i sami výrobci. Jde o časově omezené akce na konkrétní modely. Postup bývá stejný:</p>
+<ul>
+<li>zkontrolujte, že je v seznamu <b>přesné označení modelu</b> i <b>obchod</b>, kde kupujete,</li>
+<li>schovejte účtenku a vyfoťte štítek s výrobním číslem, než vyhodíte krabici,</li>
+<li>nákup zaregistrujte na webu výrobce co nejdřív.</li>
+</ul>
+<p>Lhůta bývá krátká. U akce Samsungu, která skončila 30. září 2026, bylo na registraci jen 14 dnů od koupě. Kdo ji zmeškal, nedostal nic. Akce navíc může skončit dřív, když se rozdělí všechny bonusy.</p>`,
+      },
+      {
+        h: 'Příklad: sleva, nebo cashback?',
+        html: `<p>Televize stojí v jednom obchodě 15 000 Kč s cashbackem 1 500 Kč od výrobce. Jinde ji mají rovnou za 13 700 Kč.</p>
+<ul>
+<li><b>S cashbackem</b> zaplatíte nakonec 13 500 Kč, ale 1 500 Kč uvidíte třeba až za dva měsíce a musíte si o ně říct.</li>
+<li><b>Se slevou</b> zaplatíte 13 700 Kč a máte hotovo.</li>
+</ul>
+<p>Za dvě stovky rozdílu nemusí papírování stát. Počítejte vždy s cenou, kterou zaplatíte dnes, a s cashbackem jako s bonusem. Jestli je i ta výchozí cena poctivá, poznáte podle návodu, [[rady:jak-poznat-falesnou-slevu|jak odhalit falešnou slevu]]. Na nižší cenu si můžete počkat přes [[/hlidani/|hlídání ceny]].</p>`,
+      },
+      {
+        h: 'Proč cashback nepřišel',
+        html: `<ul>
+<li><b>Nešli jste přes odkaz portálu.</b> Zpětně to obvykle nejde napravit.</li>
+<li><b>Blokování reklam nebo anonymní okno.</b> Na dobu nákupu je vypněte.</li>
+<li><b>Cizí slevový kód.</b> Některé obchody pak odměnu neuznají. Spočítejte si, jestli není [[/kupony/|slevový kód]] výhodnější.</li>
+<li><b>Vyřazené zboží.</b> Obchod nemusí dávat cashback na celý sortiment.</li>
+<li><b>Vrácený nákup.</b> Když zboží pošlete zpět, odměna zmizí.</li>
+</ul>
+<p>Chybějící odměnu reklamujte u portálu, ne v obchodě. Přiložte číslo objednávky, datum a částku.</p>`,
+      },
+      {
+        h: 'Časté otázky',
+        html: `<p><b>Je cashback podvod?</b> U známých portálů ne. Varovné znamení je poplatek předem, slib vysokého výdělku za přivedené lidi nebo žádost o přihlášení do banky.</p>
+<p><b>Za jak dlouho peníze přijdou?</b> Obvykle za několik týdnů, protože obchod čeká, jestli zboží nevrátíte.</p>
+<p><b>Vyplatí se kvůli cashbacku utratit víc?</b> Ne. Tři procenta z věci, kterou nepotřebujete, jsou pořád devadesát sedm procent ztráty.</p>
+<p>Zdroj podmínek portálů: <a href="https://www.skrblik.cz/nakupovani/nakupovani-na-internetu/cashback-vraceni-casti-penez-z-nakupu-na-internetu/" rel="nofollow noopener">Skrblík.cz</a>. Ověřeno 31. 12. 2026.</p>`,
+      },
+    ],
+    related: ['jak-poznat-falesnou-slevu', 'hlidani-ceny-jak-funguje', 'kdy-nakupovat-elektroniku-levne'],
   },
 ];
 
