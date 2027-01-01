@@ -31,8 +31,18 @@ const BLOCK = 30;
 /** Day number in Prague (CET; an hour off in summer does not matter for nightly runs). */
 export const dayOf = (iso: string) => Math.floor((Date.parse(iso) + 3_600_000) / DAY);
 
-/** History as of `nowIso`: the previous entry's last price folded in when it is from an earlier day. */
-export function foldHist(prev: SnapEntry | undefined, nowIso: string): Hist | undefined {
+/** More than five times up or down is a unit error of a feed, not a price move (1. 1. 2027: tyres were read a thousand times dearer). */
+const sameScale = (a: number, b: number) => a < b * 5 && b < a * 5;
+
+/**
+ * History as of `nowIso`: the previous entry's last price folded in when it is from an earlier day.
+ * With today's `price`, a past that is out of scale with it is dropped: it would pretend discounts for weeks.
+ */
+export function foldHist(prev: SnapEntry | undefined, nowIso: string, price?: number): Hist | undefined {
+  if (prev && price !== undefined && price > 0) {
+    if (prev.h && !sameScale(prev.h.typ, price)) return undefined;
+    if (!sameScale(prev.price, price)) return prev.h;
+  }
   if (!prev || !prev.seenAt) return prev?.h;
   const pd = dayOf(prev.seenAt);
   if (!(pd < dayOf(nowIso))) return prev.h;

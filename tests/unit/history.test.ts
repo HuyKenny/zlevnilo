@@ -21,6 +21,13 @@ function history(prices: number[], key = offer('a', '1', 0)): Snapshot {
 }
 
 describe('price history', () => {
+  it('a past out of scale with the price of today is an error of the feed, not a discount', () => {
+    const h = { typ: 643143984, days: 7, lo1: 321407200, lo2: 0, blk: 1 };
+    expect(foldHist({ price: 321407200, shipping: null, seenAt: at(1), h }, at(2), 321407)).toBeUndefined();
+    const ok = { typ: 330000, days: 7, lo1: 321407, lo2: 0, blk: 1 };
+    expect(foldHist({ price: 321407200, shipping: null, seenAt: at(1), h: ok }, at(2), 321407)).toBe(ok);
+    expect(foldHist({ price: 330000, shipping: null, seenAt: at(1), h: ok }, at(2), 321407)!.days).toBe(8);
+  });
   it('folds each day once: a second run on the same day changes nothing', () => {
     const e: SnapEntry = { price: 1000, shipping: null, seenAt: at(0) };
     const h1 = foldHist(e, at(1))!;

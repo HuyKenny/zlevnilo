@@ -133,7 +133,7 @@ export function evaluate(
   const usable = offers.filter((o) => o.inStock && o.isNew && o.price > 0 && comparable(o));
   const worth = (o: Offer) => effectivePrice(o) >= t.minPrice;
   const out = new Map<string, Draft>();
-  const histOf = (o: Offer): Hist | undefined => foldHist(prev[snapKey(o)], nowIso);
+  const histOf = (o: Offer): Hist | undefined => foldHist(prev[snapKey(o)], nowIso, effectivePrice(o));
   const withCode = (o: Offer): Offer => {
     if (o.coupon) return o;
     const c = codeFor(o);
@@ -292,7 +292,7 @@ export function nextSnapshot(offers: Offer[], seenAt: string, prev: Snapshot = {
 }
 
 export function snapEntry(o: Offer, seenAt: string, prev: Snapshot): SnapEntry {
-  const h = foldHist(prev[snapKey(o)], seenAt);
+  const h = foldHist(prev[snapKey(o)], seenAt, effectivePrice(o));
   return h ? { price: effectivePrice(o), shipping: o.shipping, seenAt, h } : { price: effectivePrice(o), shipping: o.shipping, seenAt };
 }
 
