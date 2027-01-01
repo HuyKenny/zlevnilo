@@ -173,13 +173,22 @@ export function evaluate(
 
   // 2) a drop at the same shop: below the typical price of our own daily history once we have a week of it, before that
   //    below the price at the last check (item price, + delivery when known both times)
+  //    One wrong day in a feed lifts the average for weeks (1. 1. 2027: a tyre for 6 693 Kč, "usually 20 567 Kč"), so a big
+  //    drop needs a witness: no other shop sells the same EAN for about this price, and either we never saw it this cheap
+  //    before or the shop itself states a regular price near our average.
+  const spike = (o: Offer, h: Hist, pct: number) => {
+    const price = effectivePrice(o);
+    if (pct >= 40 && o.ean && (byEan.get(o.ean) ?? []).some((x) => x.shop !== o.shop && effectivePrice(x) <= price * 1.25)) return true;
+    const low = h.lo2 ? Math.min(h.lo1, h.lo2) : h.lo1;
+    return pct >= 50 && low <= price * 1.05 && !(o.listPrice !== null && o.listPrice >= h.typ * 0.8);
+  };
   for (const o of usable) {
     const p = prev[snapKey(o)];
     if (!p || out.has(snapKey(o)) || !worth(o)) continue;
     const h = histOf(o);
     if (h && h.days >= t.histDays) {
       const pct = pctBelow(effectivePrice(o), h.typ);
-      if (pct >= t.lastCheckPct && pct <= t.maxPlausiblePct) {
+      if (pct >= t.lastCheckPct && pct <= t.maxPlausiblePct && !spike(o, h, pct)) {
         const c = withCode(o);
         out.set(snapKey(o), { offer: c, total: effectivePrice(c), reason: 'last_check', compPrice: h.typ, pct: pctBelow(effectivePrice(c), h.typ), sameDelivery: false, shopList: o.listPrice, compDays: h.days });
       }

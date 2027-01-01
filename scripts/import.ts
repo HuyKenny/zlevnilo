@@ -438,11 +438,15 @@ if (APPLY) {
   const d1 = (file: string) => execFileSync('npx', ['wrangler', 'd1', 'execute', d1Name, ...d1Target, '--yes', '--file', file], { cwd: ROOT, stdio: 'pipe' });
   if (sql.length) d1(path.join(outDir, 'last-run.sql'));
   // expire imported deals that no longer qualify (price back up, sold out, gone) — only for shops fetched OK in this run
-  const stillGood = new Set(goodCands.map((c) => `${c.offer.shop}:${c.offer.offerId}`)); // one variant per model
-  const active = d1json(`SELECT id, shop, source_key FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string }[];
+  // one variant per model. A live deal that did not fit under the caps is not rewritten below, so it stays only with an
+  // unchanged price (until 1. 1. 2027 such deals kept an old one, e.g. a tyre for 1 867 239 Kč)
+  const written = new Set(rows.map((r) => r.source_key));
+  const stillGood = new Map(goodCands.map((c) => [`${c.offer.shop}:${c.offer.offerId}`, effectivePrice(c.offer)]));
+  const keeps = (d: { source_key: string; price: number | null }) => written.has(d.source_key) || (stillGood.has(d.source_key) && stillGood.get(d.source_key) === d.price);
+  const active = d1json(`SELECT id, shop, source_key, price FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string; price: number | null }[];
   // network coupons expire when they leave the network's list; product deals when they stop qualifying
   const isCoupon = (k: string) => /^(ehub-v|cj-l|ap-c|dg-c|km-c):/.test(k);
-  const expire = active.filter((d) => (isCoupon(d.source_key) ? couponsFetched && !couponKeys.has(d.source_key) : okShops.has(d.shop) && !stillGood.has(d.source_key)));
+  const expire = active.filter((d) => (isCoupon(d.source_key) ? couponsFetched && !couponKeys.has(d.source_key) : okShops.has(d.shop) && !keeps(d)));
   if (expire.length) {
     fs.writeFileSync(path.join(outDir, 'last-expire.sql'), expire.map((d) => `UPDATE deals SET status = 'expired', expires_at = ${q(nowIso)} WHERE id = ${d.id};`).join('\n') + '\n');
     d1(path.join(outDir, 'last-expire.sql'));

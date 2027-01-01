@@ -34,6 +34,14 @@ describe('price history', () => {
     expect(h1).toMatchObject({ typ: 1000, days: 1, lo1: 1000 });
     expect(foldHist({ ...e, seenAt: at(1), h: h1 }, at(1))).toBe(h1);
   });
+  it('an average lifted by one wrong day is no discount, a fresh drop is', () => {
+    const run = (prices: number[], now: number, extra: Offer[] = []) => evaluate([offer('a', '1', now, { ean: '4548515036627' }), ...extra], history(prices), undefined, undefined, undefined, undefined, { now: at(prices.length) });
+    const spiked = [700000, 690000, 2900000, ...Array(6).fill(690000)];
+    expect(run(spiked, 400000).length).toBe(1); // really cheaper than ever
+    expect(run([...Array(6).fill(1800000), 660000, 660000, 660000], 660000).filter((c) => c.pct >= 50)).toHaveLength(0);
+    expect(run(Array(9).fill(1300000), 660000, [offer('b', '9', 700000, { ean: '4548515036627' })])).toHaveLength(0);
+    expect(run(Array(9).fill(1300000), 660000)).toHaveLength(1);
+  });
   it('typical price follows the daily prices, lowest of the window survives a block change', () => {
     const s = history([1000, 1000, 800, 1000, ...Array(70).fill(1000)]);
     const h = foldHist(s['a:1'], at(75))!;
