@@ -215,10 +215,10 @@ if (PREPARED && !flag('--no-page-check')) {
     const want = [...new Set([...selectCands(good), ...good.filter((c) => live.has(snapKey(c.offer)))])].filter((c) => !checked.has(snapKey(c.offer)));
     if (!want.length) break;
     await mapPool(want, 8, async (c) => {
-      const { state, status } = await checkPage(c.offer.url);
+      const { state, status } = await checkPage(c.offer.url, c.offer.price);
       checked.set(snapKey(c.offer), state);
       if (state === 'unknown') unknownBy.set(`${c.offer.shop} ${status}`, (unknownBy.get(`${c.offer.shop} ${status}`) ?? 0) + 1);
-      if (state === 'gone' || state === 'moved' || (state === 'unknown' && staleFeed.has(c.offer.shop))) dead.add(snapKey(c.offer));
+      if (state === 'gone' || state === 'moved' || state === 'price' || (state === 'unknown' && staleFeed.has(c.offer.shop))) dead.add(snapKey(c.offer));
     });
     // a shop that redirects most feed URLs (tracking or old URL scheme) is not trusted on "moved"
     const byShop = new Map<string, { n: number; moved: number }>();
@@ -235,7 +235,7 @@ if (PREPARED && !flag('--no-page-check')) {
     }
   }
   const count = (st: PageState) => [...checked.values()].filter((x) => x === st).length;
-  console.log(`product pages: ${checked.size} checked — ${count('gone')} gone (404), ${count('moved')} redirected away, ${count('unknown')} unknown (blocked/slow); ${dead.size} skipped or expired`);
+  console.log(`product pages: ${checked.size} checked — ${count('gone')} gone (404), ${count('moved')} redirected away, ${count('price')} with another price, ${count('unknown')} unknown (blocked/slow); ${dead.size} skipped or expired`);
   console.log(`  unknown by shop/status: ${[...unknownBy].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}×${n}`).join(', ') || '-'}`);
   for (const k of dead) console.log(`  page ${checked.get(k)}: ${k} ${goodAll.find((c) => snapKey(c.offer) === k)?.offer.url ?? ''}`);
 }
@@ -302,7 +302,10 @@ function summary(c: Candidate): string {
 }
 
 const q = (v: unknown) => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
-const rows = cands.map((c) => {
+// Today's top list plus every live deal that still qualifies: those outside the caps used to keep the price, the code and the
+// "last verified" date of the day they were added (1. 1. 2027: 276 of 714 live deals, some from 21. 12.).
+const picked = new Set(cands.map((c) => snapKey(c.offer)));
+const rows = [...cands, ...goodCands.filter((c) => live.has(snapKey(c.offer)) && !picked.has(snapKey(c.offer)))].map((c) => {
   const o = c.offer;
   const f = feeds.find((x) => x.shop === o.shop);
   return {
@@ -438,15 +441,14 @@ if (APPLY) {
   const d1 = (file: string) => execFileSync('npx', ['wrangler', 'd1', 'execute', d1Name, ...d1Target, '--yes', '--file', file], { cwd: ROOT, stdio: 'pipe' });
   if (sql.length) d1(path.join(outDir, 'last-run.sql'));
   // expire imported deals that no longer qualify (price back up, sold out, gone) — only for shops fetched OK in this run
-  // one variant per model. A live deal that did not fit under the caps is not rewritten below, so it stays only with an
-  // unchanged price (until 1. 1. 2027 such deals kept an old one, e.g. a tyre for 1 867 239 Kč)
-  const written = new Set(rows.map((r) => r.source_key));
-  const stillGood = new Map(goodCands.map((c) => [`${c.offer.shop}:${c.offer.offerId}`, effectivePrice(c.offer)]));
-  const keeps = (d: { source_key: string; price: number | null }) => written.has(d.source_key) || (stillGood.has(d.source_key) && stillGood.get(d.source_key) === d.price);
-  const active = d1json(`SELECT id, shop, source_key, price FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string; price: number | null }[];
+  // one variant per model; every live deal that still qualifies has just been rewritten with today's price
+  const stillGood = new Set(rows.map((r) => r.source_key));
+  // a shop whose feed has not worked for days: its deals cannot be verified any more
+  const unverified = new Date(Date.parse(nowIso) - 3 * 86400_000).toISOString();
+  const active = d1json(`SELECT id, shop, source_key, checked_at FROM deals WHERE origin = 'import' AND status = 'active' AND source_key IS NOT NULL`) as { id: number; shop: string; source_key: string; checked_at: string | null }[];
   // network coupons expire when they leave the network's list; product deals when they stop qualifying
   const isCoupon = (k: string) => /^(ehub-v|cj-l|ap-c|dg-c|km-c):/.test(k);
-  const expire = active.filter((d) => (isCoupon(d.source_key) ? couponsFetched && !couponKeys.has(d.source_key) : okShops.has(d.shop) && !keeps(d)));
+  const expire = active.filter((d) => (isCoupon(d.source_key) ? couponsFetched && !couponKeys.has(d.source_key) : !stillGood.has(d.source_key) && (okShops.has(d.shop) || (d.checked_at ?? '') < unverified)));
   if (expire.length) {
     fs.writeFileSync(path.join(outDir, 'last-expire.sql'), expire.map((d) => `UPDATE deals SET status = 'expired', expires_at = ${q(nowIso)} WHERE id = ${d.id};`).join('\n') + '\n');
     d1(path.join(outDir, 'last-expire.sql'));
