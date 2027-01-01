@@ -220,6 +220,18 @@ if (PREPARED && !flag('--no-page-check')) {
       if (state === 'unknown') unknownBy.set(`${c.offer.shop} ${status}`, (unknownBy.get(`${c.offer.shop} ${status}`) ?? 0) + 1);
       if (state === 'gone' || state === 'moved' || state === 'price' || (state === 'unknown' && staleFeed.has(c.offer.shop))) dead.add(snapKey(c.offer));
     });
+    // a shop whose feed is below its own prices on several pages is wrong everywhere, also where the page check saw nothing
+    const wrong = new Map<string, number>();
+    const seen = new Map<string, number>();
+    for (const [k, st] of checked) {
+      const shop = k.slice(0, k.indexOf(':'));
+      if (st === 'price') wrong.set(shop, (wrong.get(shop) ?? 0) + 1);
+      if (st === 'price' || st === 'ok') seen.set(shop, (seen.get(shop) ?? 0) + 1);
+    }
+    for (const c of good) {
+      const n = wrong.get(c.offer.shop) ?? 0;
+      if (n >= 3 && n / seen.get(c.offer.shop)! >= 0.4) dead.add(snapKey(c.offer));
+    }
     // a shop that redirects most feed URLs (tracking or old URL scheme) is not trusted on "moved"
     const byShop = new Map<string, { n: number; moved: number }>();
     for (const [k, st] of checked) {
