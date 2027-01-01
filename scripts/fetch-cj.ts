@@ -102,9 +102,9 @@ const hostOf = (u: string) => {
 export function toOffer(shop: Shop, p: CjProduct, now = new Date()): (Offer & { go: string | null }) | null {
   if (!p.title || !p.link || !p.price || p.price.currency !== 'CZK') return null;
   if (!shop.hosts.includes(hostOf(p.link))) return null; // product links must stay on the shop's own hosts
-  const regular = parseMoney(p.price.amount);
+  const regular = parseMoney(p.price.amount, true);
   if (!regular) return null;
-  const sale = p.salePrice ? parseMoney(p.salePrice.amount) : null;
+  const sale = p.salePrice ? parseMoney(p.salePrice.amount, true) : null;
   const t = now.getTime();
   const inWindow =
     (!p.salePriceEffectiveDateStart || Date.parse(p.salePriceEffectiveDateStart) <= t) &&

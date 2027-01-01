@@ -108,9 +108,11 @@ describe('variants', () => {
 
 describe('offers that are not comparable', () => {
   it('short-dated, second quality and adult items are recognised', () => {
-    for (const t of ['Canagan Cat Dry Scottish Salmon 1,5 kg PO EXPIRACI 8/26', 'VICHY krém 50 ml Datum spotřeby: 12/26', 'BBURAGO FERRARI 1:18 - II.jakost'])
+    for (const t of ['Canagan Cat Dry Scottish Salmon 1,5 kg PO EXPIRACI 8/26', 'VICHY krém 50 ml Datum spotřeby: 12/26', 'BBURAGO FERRARI 1:18 - II.jakost',
+      'Apple iPhone 15 128GB modrý (Kategorie C)', 'Dell Latitude 7420 repasovaný notebook', 'Použitý objektiv Canon', 'Samsung Galaxy S23 - zánovní'])
       expect(NOT_COMPARABLE.test(t)).toBe(true);
     expect(ADULT.test('Willi Vibrátor tělové barvy')).toBe(true);
+    expect(NOT_COMPARABLE.test('Pilník k opakovanému použití') || NOT_COMPARABLE.test('Nádoba 1 l, třída A+')).toBe(false);
     expect(NOT_COMPARABLE.test('Numoco dámské šaty - výprodej') || ADULT.test('Sencor kulmofén')).toBe(false);
   });
 });

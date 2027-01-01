@@ -120,14 +120,18 @@ export function cleanDescription(raw: unknown, max = 1200): string | null {
   return out.length >= 80 ? out : null;
 }
 
+/** Shops whose feeds write prices with up to four decimals, trailing zeros cut: their "899.072" is 899,07 Kč. */
+const LONG_DECIMALS = new Set(['originalnipneu', 'kvalitex']);
+
 export type Item = Record<string, unknown>;
 /** Value of a Google field with or without the g: prefix (stream parsing strips prefixes). */
 const gv = (it: Item, k: string) => str(it[`g:${k}`] ?? it[k]);
 
 /** One Google Merchant item (RSS item or Atom entry) → Offer, or null when it lacks a usable CZK price or https link. */
 export function googleItem(it: Item, shop: string, now = new Date()): Offer | null {
-  const regular = parseMoney(gv(it, 'price'));
-  const sale = parseMoney(gv(it, 'sale_price'));
+  const dec = LONG_DECIMALS.has(shop);
+  const regular = parseMoney(gv(it, 'price'), dec);
+  const sale = parseMoney(gv(it, 'sale_price'), dec);
   let saleActive = sale != null;
   const eff = gv(it, 'sale_price_effective_date');
   if (sale != null && eff.includes('/')) {
@@ -140,7 +144,7 @@ export function googleItem(it: Item, shop: string, now = new Date()): Offer | nu
   const url = https(gv(it, 'link') || str(linkAttr));
   if (!url) return null;
   const ships = [it['g:shipping'] ?? it.shipping].flat().filter(Boolean) as Item[];
-  const shipPrices = ships.map((s) => parseMoney(str(s['g:price'] ?? s.price))).filter((x): x is number => x != null);
+  const shipPrices = ships.map((s) => parseMoney(str(s['g:price'] ?? s.price), dec)).filter((x): x is number => x != null);
   return {
     shop,
     offerId: gv(it, 'id') || url,
@@ -163,15 +167,16 @@ export function googleItem(it: Item, shop: string, now = new Date()): Offer | nu
 /** One Heureka SHOPITEM → Offer. PRICE_VAT is the final price; DELIVERY gives per-carrier prices. */
 export function heurekaItem(it: Item, shop: string): Offer | null {
   // AffiliatePort re-exports (LEGO from Rakuten) carry the retail price in PRICE with CURRENCY CZK and no PRICE_VAT
-  const price = parseMoney(str(it.PRICE_VAT)) ?? (/^CZK$/i.test(str(it.CURRENCY).trim()) ? parseMoney(str(it.PRICE)) : null);
+  const dec = LONG_DECIMALS.has(shop);
+  const price = parseMoney(str(it.PRICE_VAT), dec) ?? (/^CZK$/i.test(str(it.CURRENCY).trim()) ? parseMoney(str(it.PRICE), dec) : null);
   if (price == null || price <= 0) return null;
   const url = https(str(it.URL));
   if (!url) return null;
-  const deliveries = ([it.DELIVERY].flat().filter(Boolean) as Item[]).map((d) => parseMoney(str(d.DELIVERY_PRICE))).filter((x): x is number => x != null);
+  const deliveries = ([it.DELIVERY].flat().filter(Boolean) as Item[]).map((d) => parseMoney(str(d.DELIVERY_PRICE), dec)).filter((x): x is number => x != null);
   const dd = str(it.DELIVERY_DATE);
   // Optional extension used by some affiliate feeds: VOUCHER code with the price AFTER the voucher in PRICE_VAT.
   const vCode = str(it.VOUCHER_CODE);
-  const list = parseMoney(str(it.PRICE_VAT_ORIGINAL)); // non-standard; null in plain Heureka feeds
+  const list = parseMoney(str(it.PRICE_VAT_ORIGINAL), dec); // non-standard; null in plain Heureka feeds
   // Heureka's own voucher elements (Smarty): <SALES_VOUCHER><CODE> + <VOUCHER_PRICE> = price after the code, PRICE_VAT
   // stays the price without it, so the code is NOT in the price and counts as the difference
   const svCode = str((it.SALES_VOUCHER as Item | undefined)?.CODE);

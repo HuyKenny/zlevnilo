@@ -20,8 +20,8 @@ export function isStaleListing(o: Offer): boolean {
     && !!o.image?.startsWith('https://img.4kids.cz/Images/');
 }
 
-/** Short-dated, second-quality or opened goods: their price says nothing about the regular product. */
-export const NOT_COMPARABLE = /po expiraci|datum spot[řr]eby|minimáln[íi] trvanlivost|\bII\.?\s*jakost|druhá jakost|rozbalen|poškozen|bazarov|vystaven[éý] kus|vystaven[áéý] na prodejn/iu;
+/** Short-dated, second-quality, opened or used goods ("iPhone 15 (Kategorie C)" was compared with new ones): their price says nothing about the regular product. */
+export const NOT_COMPARABLE = /po expiraci|datum spot[řr]eby|minimáln[íi] trvanlivost|\bII\.?\s*jakost|druhá jakost|rozbalen|poškozen|bazarov|vystaven[éý] kus|vystaven[áéý] na prodejn|\((?:kategorie|stav|t[řr][íi]da|grade)\s+[a-d][+-]?\)|repasovan|renovovan|refurbish|použit(?:ý|á|é)(?!\p{L})|zánovn|second[\s-]?hand/iu;
 /** Adult products stay off a general deals site, whichever shop sells them. */
 export const ADULT = /vibrátor|dildo|erotick|lubrika[čc]n|análn|penisov|masturbát|sexuáln[íi] pomůc/iu;
 /** Erotic shops (catalog `adult`): their goods go only to the hidden 18+ category, so the adult filter does not apply. */

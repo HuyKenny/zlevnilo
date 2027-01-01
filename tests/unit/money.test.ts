@@ -17,7 +17,11 @@ describe('parseMoney → haléře, no floats', () => {
     ['2919.8525 CZK', 291985],
     ['10242,7570', 1024276],
     ['1.299', 129900],
+    // 1. 1. 2027: a tyre for 3 214 072 Kč was the first deal of the homepage
+    ['3214.072', 321407],
+    ['12864,145', 1286415],
   ])('%s', (raw, want) => expect(parseMoney(raw)).toBe(want));
+  it.each([['899.072', 89907], ['209.500', 20950], ['1299.00', 129900], ['1299', 129900]])('decimal source: %s', (raw, want) => expect(parseMoney(raw, true)).toBe(want));
   it.each([['12.99 EUR'], ['abc'], [''], [null], ['-5'], ['1e9']])('rejects %s', (raw) => expect(parseMoney(raw)).toBeNull());
   it('0.1 + 0.2 style sums stay exact', () => expect(parseMoney('0,10')! + parseMoney('0,20')!).toBe(30));
 });
